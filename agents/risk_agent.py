@@ -21,6 +21,7 @@ Write four short parts of 1 to 3 sentences each:
 Rules:
 - These facts describe the past. Do not predict future moves or losses.
 - Do not call the stock safe, or suitable for anyone.
+- The overview must agree with the "Overall bumpiness" fact.
 - If a fact says "not enough data", say so. Do not guess."""
 
 
@@ -33,6 +34,10 @@ def describe_facts(facts):
     else:
         drawdown = f"{abs(fall):.2f}%, from the close on {facts['peak_date']} to the close on {facts['low_date']}"
     market_fall = facts["market_max_drawdown"]
+    bumpier = MISSING
+    if facts["market_volatility"] is not None:
+        is_more = facts["volatility"] > facts["market_volatility"]
+        bumpier = f"the stock was {'more' if is_more else 'not more'} volatile than {market}"
     beta = MISSING
     if facts["beta"] is not None:
         side = "opposite" if facts["beta"] < 0 else "same"
@@ -40,12 +45,14 @@ def describe_facts(facts):
         beta = (
             f"{show(facts['beta'])}. On average, when {market} moved 1%, the stock moved "
             f"{show(abs(facts['beta']))}% in the {side} direction. "
-            f"That is {abs(extra):.0f}% {'less' if extra < 0 else 'more'} movement than {market}"
+            f"This market-linked part is {abs(extra):.0f}% {'smaller' if extra < 0 else 'larger'} than the move of "
+            f"{market} itself. Beta does not show how bumpy the stock was overall, volatility does"
         )
     return "\n".join([
         f"Period: {facts['first_date']} to {facts['last_date']}, daily closing prices",
         f"Volatility of the stock, as a yearly figure: {show(facts['volatility'], '%')}",
         f"Volatility of {market}, as a yearly figure: {show(facts['market_volatility'], '%')}",
+        f"Overall bumpiness: {bumpier}",
         f"Max drawdown, the biggest fall from a peak: {drawdown}",
         f"Max drawdown of {market} in the same period: {show(None if market_fall is None else abs(market_fall), '%')}",
         f"Latest close compared with the highest close of the period: {compare(facts['percent_from_peak'])}",

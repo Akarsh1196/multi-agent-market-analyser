@@ -18,12 +18,19 @@ def test_facts_explain_beta_and_its_direction():
     text = describe_facts(get_risk(PRICES, MARKET, "Fake Index")["data"])
     assert "Beta against Fake Index: -2.00." in text
     assert "when Fake Index moved 1%, the stock moved 2.00% in the opposite direction" in text
-    assert "That is 100% more movement than Fake Index" in text
+    assert "This market-linked part is 100% larger than the move of Fake Index itself" in text
+    assert "the stock was more volatile than Fake Index" in text
+
+
+def test_calmer_stock_is_described_as_not_more_volatile():
+    text = describe_facts(get_risk(MARKET, PRICES, "Fake Index")["data"])
+    assert "the stock was not more volatile than Fake Index" in text
+    assert "50% smaller than the move of Fake Index itself" in text
 
 
 def test_missing_market_is_described_as_missing():
     text = describe_facts(get_risk(PRICES, None, None)["data"])
-    assert text.count("not enough data") == 4 and "None" not in text
+    assert text.count("not enough data") == 5 and "None" not in text
 
 
 def test_price_that_never_fell_has_no_drawdown_text():
