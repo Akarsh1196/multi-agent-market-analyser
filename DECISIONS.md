@@ -26,8 +26,8 @@ Short notes on why things are the way they are. Keep this under one page.
 - **Company numbers come from Yahoo only.** No free source that clearly allows automated use was found for Indian companies.
 - **All numbers are plain maths** in `analysis/`. Trend, support and resistance are simple rules, not AI.
 - **Beta** uses one year of daily returns against the Nifty 50, Sensex or S&P 500.
-- **The stock's biggest fall is compared with the index on the same dates.** Those dates are the stock's worst, so this makes the index look calmer.
-- **"Slower growth"** means the latest year is at least 1 point below the average (a simple limit, not tuned). The answer is rejected if it leaves this out.
+- **The stock's biggest fall is compared with the index on the same dates.** They are the stock's worst dates, so the index looks calmer.
+- **"Slower growth"** means the latest year is at least 1 point below the average (not tuned). An answer that leaves it out is rejected.
 - **Price-to-book is dropped when the share price and the reports use different currencies.** Yahoo gave 68.2 for TSM, where about 11 is right.
 - **Quarterly revenue growth is dropped when there is no yearly revenue to check it with** (HDFCBANK.NS showed 80.8%).
 
@@ -38,9 +38,9 @@ Short notes on why things are the way they are. Keep this under one page.
 - **Do not test it on Financial PhraseBank.** FinBERT was trained on it. Use FiQA in Phase 4, after checking for overlap.
 
 ## Manager
-- **Python finds where the areas agree and disagree** (`analysis/signals.py`), and the LLM explains it. When the LLM had to find it with numbered facts, 9 of 12 answers failed the checks, and it invented links such as "debt" and "supply deals".
-- **Only price trend, business growth and headline mood are compared.** News uses the same headlines as Sentiment, and risk has a size, not a direction. "Positive" describes the past. It is not a rating.
-- **Python writes the warnings and the disclaimer,** so the LLM cannot leave them out. If an agent fails, the report names it and continues.
+- **Python finds where the areas agree and disagree** (`analysis/signals.py`), and the LLM explains it. When the LLM had to find it, 9 of 12 answers failed the checks, and it invented links.
+- **Only price trend, business growth and headline mood are compared.** News shares its headlines with Sentiment, and risk has no direction. "Positive" describes the past and is not a rating.
+- **Python writes the warnings and the disclaimer.** If an agent fails, the report names it and continues.
 
 ## Rules in code, because the prompt alone was not enough
 - Every figure must be in the facts, and "above/below" or "grew/fell" must keep its direction (`agents/numbers.py`).
