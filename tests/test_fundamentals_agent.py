@@ -35,7 +35,7 @@ def test_change_says_the_direction():
 def test_growth_and_cash_are_described():
     text = describe(make_years(100e9, 110e9, 121e9), total_debt=30e9, total_cash=100e9)
     assert "Revenue in the year to 2025-03-31: 121.00 billion INR. This is 10.00% higher than the year before" in text
-    assert "Over 2 years it was on average 10.00% higher than the previous year" in text
+    assert "Over 2 years it was on average 10.00% higher than the previous year. It rose in 2 of the last 2 years" in text
     assert "cash is larger by 70.00 billion INR" in text
 
 
@@ -60,6 +60,20 @@ def test_wrong_figure_or_direction_is_rejected():
     llm = FakeLLM(make_answer("Profit per share grew by 15%."), make_answer("Profit per share fell by 15%."))
     answer = run_fundamentals_agent("Fake Motors", analysis, llm)
     assert answer["ok"] and answer["llm_calls"] == 2 and "opposite direction" in llm.prompts[1]
+
+
+@pytest.mark.parametrize("words", ["The share is expensive.", "It has a very high price-to-book ratio."])
+def test_opinion_about_the_price_is_rejected(words):
+    analysis = get_analysis(make_fundamentals(make_years(100, 110, 120)))
+    answer = run_fundamentals_agent("Fake Motors", analysis, FakeLLM(make_answer(words), make_answer(words)))
+    assert "nothing to compare the price with" in answer["error"]
+
+
+@pytest.mark.parametrize("revenues, ok", [((100, 110, 120), True), ((100, 90, 120), False)])
+def test_consistent_growth_needs_a_rise_every_year(revenues, ok):
+    analysis = get_analysis(make_fundamentals(make_years(*revenues)))
+    bad = make_answer("Revenue shows consistent growth.")
+    assert run_fundamentals_agent("Fake Motors", analysis, FakeLLM(bad, bad))["ok"] is ok
 
 
 def test_failed_data_means_no_llm_call():

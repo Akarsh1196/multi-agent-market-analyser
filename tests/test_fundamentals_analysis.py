@@ -46,7 +46,13 @@ def test_a_missing_year_is_not_called_one_year_growth():
 
 
 def test_no_years_gives_no_numbers():
-    assert set(yearly_changes([], "revenue").values()) == {None}
+    assert set(yearly_changes([], "revenue").values()) == {None, 0}
+
+
+def test_years_with_a_rise_are_counted():
+    result = yearly_changes(make_years(100, 90, 120, 130), "revenue")
+    assert (result["rises"], result["compared"]) == (2, 3)
+    assert yearly_changes(make_years(100, None, 121), "revenue")["compared"] == 0
 
 
 def test_fractions_become_percent_and_cash_is_compared_with_debt():

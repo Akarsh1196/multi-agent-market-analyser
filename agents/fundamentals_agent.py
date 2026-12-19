@@ -1,12 +1,20 @@
 """Fundamentals agent: explains numbers that analysis/fundamentals.py already calculated."""
 
+import re
+
 from agents.facts import MISSING, change, check_figures, money, show
-from agents.runner import make_failure, run_agent
+from agents.runner import RuleBroken, make_failure, run_agent
 from agents.schemas import FundamentalsOutput
 
 NAME = "fundamentals"
 ROLE = "Company analyst"
 GOAL = "Explain the numbers of a company's business to someone who is new to investing"
+
+# Calling a price high or low needs something to compare it with, and we have nothing.
+PRICE_OPINION = re.compile(
+    r"\b(cheap|expensive|overvalued|undervalued|overpriced|underpriced|bargain|attractive|premium"
+    r"|(?:high|low) (?:price-to-book|p/e|valuation))\b", re.IGNORECASE)
+EVERY_YEAR = re.compile(r"\b(consistent|consistently|steady|steadily)\b", re.IGNORECASE)
 
 TASK = """Explain these facts about {company}:
 
@@ -20,7 +28,10 @@ Write five short parts of 1 to 4 sentences each:
 - margins: how much of its revenue the company keeps, and its return on equity
 
 Rules:
-- Do not call the share cheap, expensive, fairly priced or attractive. There is nothing here to compare it with.
+- Do not call the share or any ratio cheap, expensive, high, low or a premium. There is nothing here to compare it with.
+- Do not call growth consistent or steady if the facts show a year without a rise.
+- Do not call margins stable or improving. The facts only give one period.
+- Missing data says nothing about the company. It only means that our source does not have it.
 - Do not give reasons for a change, or compare with other companies. The facts do not contain them.
 - Use the explanations of the terms that are given in the facts.
 - If a fact says "not enough data" or "does not apply", say so. Do not guess."""
@@ -52,6 +63,8 @@ def _year(name, values, currency):
     text += f". This is {change(values['one_year'], 'the year before')}"
     if values["per_year"] is not None:
         text += f". Over {values['years']} years it was on average {change(values['per_year'], 'the previous year')}"
+    if values["compared"] > 1:
+        text += f". It rose in {values['rises']} of the last {values['compared']} years"
     return text
 
 
@@ -106,12 +119,26 @@ def describe_facts(facts):
     ])
 
 
+def check_words(output, data):
+    """Reject opinions about the price, and "consistent" growth when a year went down."""
+    text = " ".join(output.model_dump().values())
+    # Only words from our own lists are repeated, so this cannot carry injected text.
+    if found := PRICE_OPINION.search(text):
+        raise RuleBroken(f'do not say "{found[0].lower()}", there is nothing to compare the price with')
+    had_a_fall = any(data[name]["rises"] < data[name]["compared"] for name in ("revenue", "net_income"))
+    if had_a_fall and (found := EVERY_YEAR.search(text)):
+        raise RuleBroken(f'do not say "{found[0].lower()}", the facts show a year without a rise')
+
+
 def run_fundamentals_agent(company, analysis, llm):
     """analysis is the result of analysis.fundamentals.get_analysis()."""
     if not analysis["ok"]:
         return make_failure(NAME, analysis["error"])
     facts = describe_facts(analysis["data"])
     task = TASK.format(company=company, facts=facts)
-    return run_agent(
-        NAME, ROLE, GOAL, task, FundamentalsOutput, llm, check=lambda output: check_figures(output, facts)
-    )
+
+    def check(output):
+        check_figures(output, facts)
+        check_words(output, analysis["data"])
+
+    return run_agent(NAME, ROLE, GOAL, task, FundamentalsOutput, llm, check)

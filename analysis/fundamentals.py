@@ -15,15 +15,19 @@ def _years_between(first, last):
 
 
 def yearly_changes(rows, name):
-    """Latest yearly value, its growth in one year, and the average growth over all years we have."""
+    """Latest yearly value, its growth in one year, the average growth, and in how many years it rose."""
     known = [(row["year_end"], row[name]) for row in rows if row[name] is not None]
-    result = {"year_end": None, "latest": None, "one_year": None, "per_year": None, "years": None}
+    result = {"year_end": None, "latest": None, "one_year": None, "per_year": None, "years": None, "rises": 0, "compared": 0}
     if not known:
         return result
     last_day, latest = known[-1]
     result.update(year_end=last_day, latest=latest)
     if len(known) > 1 and _years_between(known[-2][0], last_day) == 1:  # a year may be missing in between
         result["one_year"] = growth(known[-2][1], latest)
+    for (old_day, old), (new_day, new) in zip(known, known[1:]):
+        if _years_between(old_day, new_day) == 1:
+            result["compared"] += 1
+            result["rises"] += new > old
     years = _years_between(known[0][0], last_day)
     if years > 1:
         result.update(per_year=growth(known[0][1], latest, years), years=years)
