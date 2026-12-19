@@ -1,29 +1,18 @@
 """Phase 0 check: can we fetch real prices and news for one stock?
 
-Run:  .venv/bin/python scripts/phase0_check.py
+Run:  .venv/bin/python -m scripts.phase0_check
 """
 
-import html
-import re
 import sys
-import unicodedata
 from datetime import datetime, timedelta, timezone
 
 import yfinance as yf
 
+from tools.text import clean_text
+
 TICKER = "TCS.NS"
 DAYS = 30
 HEADLINE_COUNT = 5
-MAX_TITLE_LENGTH = 200
-
-
-def clean_text(text):
-    """Make untrusted text from the internet safe to print: no HTML, no hidden characters."""
-    text = html.unescape(text)  # "&lt;b&gt;" becomes "<b>", so the next line can remove it
-    text = re.sub(r"<[^>]*>", " ", text)
-    # Unicode categories starting with "C" are control and invisible characters.
-    text = "".join(" " if unicodedata.category(ch).startswith("C") else ch for ch in text)
-    return " ".join(text.split())[:MAX_TITLE_LENGTH]
 
 
 def parse_headlines(items, limit=HEADLINE_COUNT):
