@@ -48,7 +48,7 @@ Write four parts:
 - overview: 3 to 5 sentences. The main picture, good and bad, and how strong the evidence is
 - agreement: 1 to 3 sentences. Explain the "They agree" line of the comparison, with the facts behind it
 - disagreement: 1 to 3 sentences. Explain the "They disagree" and "No clear direction" lines, with the facts behind them
-- risk: 1 to 3 sentences. How bumpy the price was, and what a new reader should understand from that
+- risk: {risk_part}
 
 Rules:
 - Use only what is given above. Do not add facts from memory, and do not guess why something happened.
@@ -60,7 +60,12 @@ Rules:
 - For bumpiness use volatility and max drawdown, and leave beta to the risk analyst. The max drawdowns of the stock
   and the market can be on different dates, so do not say they happened at the same time.
 - If an analyst could not run, say that this part is missing. Do not fill it with guesses.
+- The directions describe the past. Do not call them an outlook or a sign of what comes next.
 - Do not give an overall rating or score, and do not predict anything."""
+
+RISK_PART = "1 to 3 sentences. How bumpy the price was in the past, compared with the market if that is given"
+# Without this, the LLM filled the empty part with price levels from the Technical agent.
+NO_RISK_PART = 'write exactly "This part is missing, because the Risk agent could not run." and nothing else'
 
 
 def run_manager_agent(company, data, results, warnings, signals, llm):
@@ -82,6 +87,7 @@ def run_manager_agent(company, data, results, warnings, signals, llm):
     task = TASK.format(
         # The analysts' text is partly based on news, so it is untrusted too.
         company=company, facts=facts, comparison=comparison, warnings=weak, answers=wrap_untrusted(answers),
+        risk_part=RISK_PART if "risk" in worked else NO_RISK_PART,
     )
     return run_agent(NAME, ROLE, GOAL, task, ManagerOutput, llm, check)
 

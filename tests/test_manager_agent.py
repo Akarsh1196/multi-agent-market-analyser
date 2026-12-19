@@ -62,6 +62,14 @@ def test_figures_from_headlines_are_known():
     assert run(make_answer("The company won 12 deals."))[0]["ok"]
 
 
+def test_manager_is_told_when_the_risk_agent_is_missing():
+    results = {**RESULTS, "risk": make_failure("risk", "no prices")}
+    _, without_risk = run(make_answer(), results=results)
+    _, with_risk = run(make_answer())
+    text = "This part is missing, because the Risk agent could not run."
+    assert text in without_risk.prompts[0] and text not in with_risk.prompts[0]
+
+
 def test_manager_needs_two_working_agents():
     results = {"risk": RESULTS["risk"], "news": make_failure("news", "no news")}
     answer, llm = run(results=results)
