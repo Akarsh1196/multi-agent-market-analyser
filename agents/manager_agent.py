@@ -56,6 +56,7 @@ Rules:
 - The areas cover different periods: the trend covers months, growth covers a quarter and a year, and the mood
   covers recent headlines. Say which period a figure covers.
 - If a fact shows a year without a rise, do not call the growth consistent.
+- If growth was slower than the average, say so in the overview with the word "slower", and name revenue or profit.
 - Call evidence weak only where the comparison does.
 - For bumpiness use volatility and max drawdown, and leave beta to the risk analyst.
 - If an analyst could not run, say that this part is missing. Do not fill it with guesses.
@@ -82,6 +83,8 @@ def run_manager_agent(company, data, results, warnings, signals, llm):
     def check(output):
         check_figures(output, "\n".join([facts, comparison, weak, headlines]))
         check_opinions(output)
+        if "fundamentals" in worked:
+            fundamentals_agent.check_pace(output, data["fundamentals"]["data"])
 
     task = TASK.format(
         # The analysts' text is partly based on news, so it is untrusted too.

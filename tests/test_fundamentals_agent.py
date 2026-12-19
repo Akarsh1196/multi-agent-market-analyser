@@ -88,3 +88,11 @@ def test_failed_data_means_no_llm_call():
     llm = FakeLLM()
     assert run_fundamentals_agent("Fake Motors", {"ok": False, "error": "no data"}, llm)["ok"] is False
     assert llm.prompts == []
+
+
+def test_a_slowdown_must_be_mentioned():
+    analysis = get_analysis(make_fundamentals(make_years(100e9, 120e9, 124e9)))  # +20%, then +3.33%
+    assert "Growth in the latest year was slower than the average over 2 years" in describe_facts(analysis["data"])
+    llm = FakeLLM(make_answer("Revenue rose."), make_answer("Revenue rose, but slower than average."))
+    answer = run_fundamentals_agent("Fake Motors", analysis, llm)
+    assert answer["ok"] and answer["llm_calls"] == 2

@@ -1,6 +1,6 @@
 import pytest
 
-from analysis.fundamentals import get_analysis, growth, yearly_changes
+from analysis.fundamentals import compare_pace, get_analysis, growth, yearly_changes
 from tools.fundamentals import METRICS
 
 
@@ -38,6 +38,14 @@ def test_yearly_changes():
     result = yearly_changes(make_years(100, 110, 121), "revenue")
     assert result["latest"] == 121 and result["year_end"] == "2025-03-31" and result["years"] == 2
     assert result["one_year"] == pytest.approx(10) and result["per_year"] == pytest.approx(10)
+
+
+@pytest.mark.parametrize(
+    "one_year, average, pace",
+    [(1.35, 5.30, "slower"), (15.06, 7.70, "faster"), (5, 5.9, "about the same"), (-2, 5, None), (3, None, None)],
+)
+def test_latest_rise_is_compared_with_the_average(one_year, average, pace):
+    assert compare_pace(one_year, average) == pace
 
 
 def test_a_missing_year_is_not_called_one_year_growth():

@@ -5,13 +5,13 @@ from analysis.signals import compare_signals, describe_signals, find_signals
 FAILED = {"ok": False}
 
 
-def make_data(trend="up", growth=(5, 5, 5, 5), mood="positive", headlines=10):
+def make_data(trend="up", growth=(5, 5, 5, 5), mood="positive", headlines=10, pace=None):
     quarter_revenue, quarter_eps, revenue, profit = growth
     return {
         "technical": {"ok": True, "data": {"trend": trend}},
         "fundamentals": {"ok": True, "data": {
             "quarter_revenue_growth": quarter_revenue, "quarter_eps_growth": quarter_eps,
-            "revenue": {"one_year": revenue}, "net_income": {"one_year": profit},
+            "revenue": {"one_year": revenue, "pace": None}, "net_income": {"one_year": profit, "pace": pace},
         }},
         "sentiment": {"ok": True, "data": {"overall": mood, "headlines": [{"date": None}] * headlines}},
     }
@@ -24,6 +24,12 @@ def make_data(trend="up", growth=(5, 5, 5, 5), mood="positive", headlines=10):
 )
 def test_growth_direction(growth, direction):
     assert find_signals(make_data(growth=growth))[1]["direction"] == direction
+
+
+def test_slower_growth_is_shown_but_stays_positive():
+    growth = find_signals(make_data(pace="slower"))[1]
+    assert growth["direction"] == "positive" and "yearly rise in profit was slower than average" in growth["detail"]
+    assert "slower" not in find_signals(make_data(pace="faster"))[1]["detail"]
 
 
 def test_everything_positive_is_one_agreement():
