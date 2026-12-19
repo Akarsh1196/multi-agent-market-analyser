@@ -1,0 +1,6 @@
+import os
+
+# CrewAI can send usage data to outside services. Switch that off before it is imported.
+os.environ["OTEL_SDK_DISABLED"] = "true"
+os.environ["CREWAI_DISABLE_TELEMETRY"] = "true"
+os.environ["CREWAI_TRACING_ENABLED"] = "false"
