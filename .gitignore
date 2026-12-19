@@ -11,8 +11,8 @@ __pycache__/
 
 # Cached data and downloaded models (large, can be re-created)
 .cache/
-data/
-models/
+/data/
+/models/
 *.safetensors
 *.bin
 
