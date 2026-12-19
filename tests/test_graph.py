@@ -1,0 +1,72 @@
+import re
+
+import pytest
+from langsmith.utils import tracing_is_enabled
+
+from agents import graph, manager_agent, team
+from agents.runner import make_failure
+from tests.fakes import FakeLLM
+from tests.test_manager_agent import DATA, RESULTS, make_answer
+
+FAILED = {"ok": False, "error": "no internet", "source": "Fake", "fetched_at": "now", "data": None}
+NAMES = list(team.RUNNERS)
+
+
+@pytest.fixture
+def fake_team(monkeypatch):
+    """Fundamentals, risk and news work. Technical and sentiment have no data. A test can change the results."""
+    data = {name: DATA.get(name, FAILED) for name in NAMES}
+    results = {name: RESULTS.get(name) or make_failure(name, "no internet") for name in NAMES}
+    monkeypatch.setattr(team, "collect_data", lambda ticker, company: data)
+    monkeypatch.setattr(manager_agent, "collect_data", lambda ticker, company: data)
+    monkeypatch.setattr(team, "RUNNERS", {name: lambda company, data, llm, name=name: results[name] for name in NAMES})
+    return results
+
+
+def run(build_report, *answers):
+    llm, seen = FakeLLM(*answers), []
+    report = build_report("FAKE.NS", "Fake Motors", lambda: llm, lambda result: seen.append(result["agent"]))
+    return report, llm, seen
+
+
+@pytest.mark.parametrize(
+    "answers",
+    [
+        [make_answer()],
+        [make_answer("It will double to 77%."), make_answer()],
+        [make_answer("It will double to 77%.")] * 2,
+        [RuntimeError("500 server error")],  # not a rate limit: CrewAI would repeat that call by itself
+    ],
+    ids=["good", "good after a retry", "bad twice", "server error"],
+)
+def test_both_versions_give_the_same_report_and_prompts(fake_team, answers):
+    first, first_llm, _ = run(manager_agent.build_report, *answers)
+    second, second_llm, _ = run(graph.build_report, *answers)
+    assert first == second and list(first["agents"]) == list(second["agents"]) == NAMES
+    without_marker = [[re.sub(r"DATA-\w+", "DATA", prompt) for prompt in llm.prompts] for llm in (first_llm, second_llm)]
+    assert without_marker[0] == without_marker[1] and len(second_llm.prompts) == len(answers)
+
+
+def test_progress_is_shown_for_every_agent_and_the_manager_is_last(fake_team):
+    _, _, seen = run(graph.build_report, make_answer("It will double to 77%."), make_answer())
+    assert sorted(seen) == sorted([*NAMES, "manager"]) and seen[-1] == "manager"
+
+
+def test_manager_is_not_called_when_too_few_agents_worked(fake_team):
+    for name in ("risk", "news"):
+        fake_team[name] = make_failure(name, "no internet")
+    report, llm, _ = run(graph.build_report)
+    assert "fewer than 2 agents" in report["manager"]["error"] and llm.prompts == []
+
+
+def test_one_crash_does_not_stop_the_graph(fake_team, monkeypatch):
+    def crash(company, data, llm):
+        raise ValueError("secret detail")
+
+    monkeypatch.setitem(team.RUNNERS, "risk", crash)
+    report, _, _ = run(graph.build_report, make_answer())
+    assert report["manager"]["ok"] and report["agents"]["risk"]["error"] == "agent failed (ValueError)"
+
+
+def test_langsmith_tracing_is_off():
+    assert not tracing_is_enabled()
