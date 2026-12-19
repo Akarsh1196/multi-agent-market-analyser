@@ -16,7 +16,7 @@ def make_answer(overview):
 
 def test_facts_explain_beta_and_its_direction():
     text = describe_facts(get_risk(PRICES, MARKET, "Fake Index")["data"])
-    assert "Beta against Fake Index: -2.00." in text
+    assert "Beta against Fake Index: -2.00. Beta tells how much" in text and "how reliably the two moved" in text
     assert "when Fake Index moved 1%, the stock moved 2.00% in the opposite direction" in text
     assert "This market-linked part is 100% larger than the move of Fake Index itself" in text
     assert "the stock was more volatile than Fake Index" in text

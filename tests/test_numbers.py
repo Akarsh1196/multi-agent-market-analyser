@@ -29,6 +29,10 @@ def test_unknown_numbers(text, unknown):
         ("It is about 9% higher than the average.", []),
         ("It is about 9% lower than the average.", ["9.0% below"]),
         ("It moved 4.31% in total.", []),
+        ("It grew by 4.31%.", ["4.31% above"]),
+        ("There was a decline of 8.86 percent.", ["8.86% below"]),
+        ("It rose 8.86% and is down 4.31%.", []),
+        ("The biggest fall was 12.71%.", []),  # this figure has no direction in the facts
     ],
 )
 def test_turned_around(text, wrong):

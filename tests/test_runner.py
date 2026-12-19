@@ -1,7 +1,9 @@
+import json
+
 import pytest
 from pydantic import BaseModel
 
-from agents.runner import RuleBroken, run_agent
+from agents.runner import _find_json, RuleBroken, run_agent
 from tests.fakes import FakeLLM
 
 
@@ -64,3 +66,16 @@ def test_every_task_gets_the_shared_rules():
 def test_llm_problems_become_short_messages(error, message):
     answer = run(FakeLLM(error))
     assert answer["ok"] is False and message in answer["error"] and "secret" not in answer["error"]
+
+
+@pytest.mark.parametrize(
+    "answer, fixed",
+    [
+        ('{"a": "x",\n}', {"a": "x"}),
+        ('```json\n{"a": "x",}\n```', {"a": "x"}),
+        ('{"a": ["x",\n ],\n "b": 1}', {"a": ["x"], "b": 1}),
+        ('{"a": "one, } two, ] three"}', {"a": "one, } two, ] three"}),  # sentences are never changed
+    ],
+)
+def test_extra_commas_are_removed(answer, fixed):
+    assert json.loads(_find_json(answer)) == fixed

@@ -4,10 +4,15 @@ Every agent returns:
 {"agent", "ok", "output", "error", "model", "llm_calls"}
 """
 
+import re
+
 from crewai import Agent, Crew, Task
 from pydantic import ValidationError
 
 MAX_TRIES = 2  # the first try, plus one retry if the structure is wrong
+# An extra comma before a closing bracket. JSON text cannot contain a real line break, so a comma
+# followed by one is never inside the LLM's sentences. The last } is never inside them either.
+EXTRA_COMMA = re.compile(r",(?=\s*\n\s*[}\]]|\s*}$)")
 MAX_SECONDS = 90  # CrewAI may otherwise wait very long when a rate limit is hit
 
 # Added to the task of every agent.
@@ -41,8 +46,11 @@ def _ask(role, goal, task, expected, llm):
 
 
 def _find_json(text):
-    """LLMs often wrap JSON in ```json fences. Keep only the part from the first { to the last }."""
-    return text[text.find("{") : text.rfind("}") + 1]
+    """Keep only the part from the first { to the last }, and remove extra commas.
+
+    LLMs often wrap JSON in ```json fences, and gemini-3.1-flash-lite often adds a comma at the end.
+    """
+    return EXTRA_COMMA.sub("", text[text.find("{") : text.rfind("}") + 1])
 
 
 def _explain(error):
@@ -53,7 +61,6 @@ def _explain(error):
     if "api key" in message or "api_key" in message:
         return "the LLM rejected the API key, check .env"
     return f"the LLM call failed ({type(error).__name__})"
-
 
 
 def _describe_problem(error):

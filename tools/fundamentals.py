@@ -9,7 +9,8 @@ from tools.yahoo import SOURCE, yf
 
 CACHE_SECONDS = 24 * 60 * 60
 
-# Our name -> Yahoo's name. Margins, growth and return_on_equity are fractions: 0.25 means 25%.
+# Our name -> Yahoo's name. Growth compares the latest quarter with the same quarter a year earlier.
+# Margins, revenue and return_on_equity cover the last 12 months. Margins, growth and return_on_equity are fractions: 0.25 means 25%.
 METRICS = {
     "market_cap": "marketCap",
     "pe_trailing": "trailingPE",
@@ -17,7 +18,7 @@ METRICS = {
     "price_to_book": "priceToBook",
     "revenue": "totalRevenue",
     "revenue_growth": "revenueGrowth",
-    "earnings_growth": "earningsGrowth",
+    "earnings_growth": "earningsGrowth",  # this is profit per share
     "total_debt": "totalDebt",
     "total_cash": "totalCash",
     "debt_to_equity": "debtToEquity",
@@ -62,6 +63,7 @@ def _download_fundamentals(ticker):
     if not years and all(value is None for value in metrics.values()):
         raise NotEnoughData("no company numbers found")
     return {
+        "sector": clean_text(info.get("sector")) or None,
         # These can differ: some companies trade in one currency and report in another.
         "price_currency": clean_text(info.get("currency")) or None,
         "report_currency": clean_text(info.get("financialCurrency")) or None,

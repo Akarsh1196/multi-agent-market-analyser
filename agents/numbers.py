@@ -4,7 +4,14 @@ import re
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 PERCENT = re.compile(r"\d[\d,]*(?:\.\d+)?(?=\s?(?:%|percent))", re.IGNORECASE)
-DIRECTION = re.compile(r"(\d[\d,]*(?:\.\d+)?)%\s+(above|below|higher|lower)", re.IGNORECASE)
+FIGURE = r"(\d[\d,]*(?:\.\d+)?)\s?(?:%|percent)"
+UP = r"(?:above|higher|up|grew|grown|rose|risen|increased?|growth)"
+DOWN = r"(?:below|lower|down|fell|fallen|dropped|declined?|decreased?|shrank)"
+# Finds "5% above", "5% lower", "grew by 5%", "a decline of 5%".
+DIRECTIONS = {
+    name: re.compile(rf"{FIGURE}\s+{words}\b|\b{words}(?:\s+(?:by|of))?\s+{FIGURE}", re.IGNORECASE)
+    for name, words in (("above", UP), ("below", DOWN))
+}
 
 
 def find_numbers(text, pattern=NUMBER):
@@ -44,15 +51,15 @@ def turned_around(text, facts):
     This matters because the two are different sums: if A is 25% above B, then B is 20% below A.
     """
 
-    def read(source):
-        for number, word in DIRECTION.findall(source):
-            [(value, decimals)] = find_numbers(number)
-            yield value, decimals, "above" if word.lower() in ("above", "higher") else "below"
+    def read(source, direction):
+        return [
+            number for groups in DIRECTIONS[direction].findall(source) for number in find_numbers(" ".join(groups))
+        ]
 
-    known = {"above": [], "below": []}
-    for value, _, direction in read(facts):
-        known[direction].append(value)
-    return [
-        f"{value}% {direction}" for value, decimals, direction in read(text)
-        if not _matches(value, decimals, known[direction])
-    ]
+    known = {direction: [value for value, _ in read(facts, direction)] for direction in DIRECTIONS}
+    wrong = []
+    for direction, opposite in (("above", "below"), ("below", "above")):
+        for value, decimals in read(text, direction):
+            if _matches(value, decimals, known[opposite]) and not _matches(value, decimals, known[direction]):
+                wrong.append(f"{value}% {direction}")
+    return wrong
