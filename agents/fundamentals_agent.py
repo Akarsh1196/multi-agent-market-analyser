@@ -23,7 +23,7 @@ TASK = """Explain these facts about {company}:
 Write five short parts of 1 to 4 sentences each:
 - overview: what the numbers say together about the business, good and bad, in words. Do not just repeat them
 - valuation: how the share price compares with profit and net assets
-- growth: how revenue and profit changed. Say which period each figure covers
+- growth: how revenue and profit changed. Say which period each figure covers, and name every year without a rise
 - debt: debt compared with cash and equity
 - margins: how much of its revenue the company keeps, and its return on equity
 
@@ -64,7 +64,10 @@ def _year(name, values, currency):
     if values["per_year"] is not None:
         text += f". Over {values['years']} years it was on average {change(values['per_year'], 'the previous year')}"
     if values["compared"] > 1:
-        text += f". It rose in {values['rises']} of the last {values['compared']} years"
+        rises = values["compared"] - len(values["no_rise"])
+        text += f". It rose in {rises} of the last {values['compared']} years"
+        if values["no_rise"]:
+            text += f", but not in the year to {' and the year to '.join(values['no_rise'])}"
     return text
 
 
@@ -120,14 +123,17 @@ def describe_facts(facts):
 
 
 def check_words(output, data):
-    """Reject opinions about the price, and "consistent" growth when a year went down."""
+    """Reject opinions about the price, and answers that hide a year without a rise."""
     text = " ".join(output.model_dump().values())
     # Only words from our own lists are repeated, so this cannot carry injected text.
     if found := PRICE_OPINION.search(text):
         raise RuleBroken(f'do not say "{found[0].lower()}", there is nothing to compare the price with')
-    had_a_fall = any(data[name]["rises"] < data[name]["compared"] for name in ("revenue", "net_income"))
-    if had_a_fall and (found := EVERY_YEAR.search(text)):
+    no_rise = data["revenue"]["no_rise"] + data["net_income"]["no_rise"]
+    if no_rise and (found := EVERY_YEAR.search(text)):
         raise RuleBroken(f'do not say "{found[0].lower()}", the facts show a year without a rise')
+    for day in no_rise:
+        if day[:4] not in text:
+            raise RuleBroken(f"it did not mention that the year to {day} had no rise")
 
 
 def run_fundamentals_agent(company, analysis, llm):

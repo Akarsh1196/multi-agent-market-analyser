@@ -46,12 +46,12 @@ def test_a_missing_year_is_not_called_one_year_growth():
 
 
 def test_no_years_gives_no_numbers():
-    assert set(yearly_changes([], "revenue").values()) == {None, 0}
+    assert not any(yearly_changes([], "revenue").values())
 
 
-def test_years_with_a_rise_are_counted():
+def test_years_without_a_rise_are_listed():
     result = yearly_changes(make_years(100, 90, 120, 130), "revenue")
-    assert (result["rises"], result["compared"]) == (2, 3)
+    assert result["no_rise"] == ["2024-03-31"] and result["compared"] == 3
     assert yearly_changes(make_years(100, None, 121), "revenue")["compared"] == 0
 
 

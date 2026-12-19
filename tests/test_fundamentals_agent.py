@@ -76,6 +76,14 @@ def test_consistent_growth_needs_a_rise_every_year(revenues, ok):
     assert run_fundamentals_agent("Fake Motors", analysis, FakeLLM(bad, bad))["ok"] is ok
 
 
+def test_a_year_without_a_rise_must_be_mentioned():
+    analysis = get_analysis(make_fundamentals(make_years(100, 90, 120)))
+    assert "rose in 1 of the last 2 years, but not in the year to 2024-03-31" in describe_facts(analysis["data"])
+    llm = FakeLLM(make_answer("Revenue rose overall."), make_answer("Revenue rose overall, but not in 2024."))
+    answer = run_fundamentals_agent("Fake Motors", analysis, llm)
+    assert answer["ok"] and "year to 2024-03-31 had no rise" in llm.prompts[1]
+
+
 def test_failed_data_means_no_llm_call():
     llm = FakeLLM()
     assert run_fundamentals_agent("Fake Motors", {"ok": False, "error": "no data"}, llm)["ok"] is False
