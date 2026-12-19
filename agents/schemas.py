@@ -54,3 +54,12 @@ class FundamentalsOutput(BaseModel):
     growth: LongText
     debt: LongText
     margins: LongText
+
+
+class SentimentOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    overview: LongText
+    positive: LongText
+    negative: LongText
+    doubts: LongText
