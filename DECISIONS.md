@@ -26,6 +26,7 @@ Short notes on why things are the way they are. Keep this under one page.
 - **CrewAI telemetry and tracing are off** (`agents/__init__.py`), so no usage data goes to CrewAI.
 - **We check the JSON ourselves** (`agents/runner.py`): one retry, then "agent failed". This caps it at 2 answers per agent. CrewAI may repeat a call that hits a rate limit, so there is also a 90 second limit.
 - **Headlines are marked as data** with a random marker. This lowers the risk of prompt injection but does not remove it. The block rate is not measured yet (planned for Phase 4).
+- **Known limit of the News agent:** in a check by hand of 3 summaries (one per practice stock, 2026-12-20), no figure was invented, but one used a "Lagging" headline to support a positive theme. This sample is too small to give an accuracy number. Proper measurement is planned for Phase 4.
 
 ## Practice stocks: never use these in the evaluation set
 TCS.NS, AAPL, HDFCBANK.NS
