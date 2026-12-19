@@ -63,7 +63,10 @@ Rules:
 - The directions describe the past. Do not call them an outlook or a sign of what comes next.
 - Do not give an overall rating or score, and do not predict anything."""
 
-RISK_PART = "1 to 3 sentences. How bumpy the price was in the past, compared with the market if that is given"
+RISK_PART = (
+    "2 or 3 sentences. How bumpy the price was in the past, compared with the market if that is given. "
+    "Then the biggest fall with its start and end month, and what the market did on those same dates"
+)
 # Without this, the LLM filled the empty part with price levels from the Technical agent.
 NO_RISK_PART = 'write exactly "This part is missing, because the Risk agent could not run." and nothing else'
 
