@@ -52,3 +52,10 @@ def test_recent_news_gives_no_age_warning(monkeypatch):
     failed = {"ok": False}
     data = {"news": make_news("One"), "sentiment": failed, "fundamentals": failed}
     assert team.find_warnings(data, {}) == []
+
+
+def test_ten_headlines_are_not_called_only(monkeypatch):
+    monkeypatch.setattr(team, "newest_age_days", lambda headlines: 2)
+    news = make_news(*["One"] * 10)
+    warning = team.find_warnings({"news": news, "sentiment": news, "fundamentals": {"ok": False}}, {})[0]
+    assert "comes from 10 headlines." in warning

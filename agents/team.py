@@ -7,6 +7,7 @@ from agents.runner import make_failure
 from analysis.fundamentals import get_analysis
 from analysis.risk import find_market, get_risk
 from analysis.sentiment import get_sentiment
+from analysis.signals import ENOUGH_HEADLINES
 from analysis.technical import get_technical
 from tools.fundamentals import get_fundamentals
 from tools.news import OLD_NEWS_DAYS, get_news, newest_age_days
@@ -75,7 +76,8 @@ def find_warnings(data, results):
         headlines = data["sentiment"]["data"]["headlines"]
         days = newest_age_days(headlines)
         old = f", and the newest of them is {days} days old" if days and days > OLD_NEWS_DAYS else ""
-        warnings.append(f"The mood comes from only {len(headlines)} headlines{old}. FinBERT can label them wrongly.")
+        only = "only " if len(headlines) < ENOUGH_HEADLINES else ""
+        warnings.append(f"The mood comes from {only}{len(headlines)} headlines{old}. FinBERT can label them wrongly.")
     if data["fundamentals"]["ok"]:
         warnings.append("The company numbers come from one source and were not checked against a second one.")
     return warnings

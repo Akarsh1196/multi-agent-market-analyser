@@ -21,6 +21,7 @@ Write four short parts of 1 to 3 sentences each:
 Rules:
 - These facts describe the past. Do not predict future moves or losses.
 - Do not call the stock safe, or suitable for anyone.
+- The two max drawdowns can be on different dates. Do not say they happened at the same time.
 - The overview must agree with the "Overall bumpiness" fact.
 - If a fact says "not enough data", say so. Do not guess."""
 
@@ -54,7 +55,7 @@ def describe_facts(facts):
         f"Volatility of {market}, as a yearly figure: {show(facts['market_volatility'], '%')}",
         f"Overall bumpiness: {bumpier}",
         f"Max drawdown, the biggest fall from a peak: {drawdown}",
-        f"Max drawdown of {market} in the same period: {show(None if market_fall is None else abs(market_fall), '%')}",
+        f"Max drawdown of {market} over the whole period, on its own dates: {show(None if market_fall is None else abs(market_fall), '%')}",
         f"Latest close compared with the highest close of the period: {compare(facts['percent_from_peak'])}",
         f"Beta against {market}: {beta}",
         f"Correlation with {market}, how reliably the two moved together (1 is always together, 0 is no link, -1 is always opposite): {show(facts['correlation'])}",

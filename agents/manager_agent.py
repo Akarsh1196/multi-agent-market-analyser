@@ -56,7 +56,10 @@ Rules:
 - The areas cover different periods: the trend covers months, growth covers a quarter and a year, and the mood
   covers recent headlines. Say which period a figure covers.
 - If a fact shows a year without a rise, do not call the growth consistent.
-- Call evidence weak where the comparison does.
+- Call evidence weak only where the comparison does.
+- For bumpiness use volatility and max drawdown, and leave beta to the risk analyst. The max drawdowns of the stock
+  and the market can be on different dates, so do not say they happened at the same time.
+- If an analyst could not run, say that this part is missing. Do not fill it with guesses.
 - Do not give an overall rating or score, and do not predict anything."""
 
 

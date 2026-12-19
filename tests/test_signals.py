@@ -34,8 +34,8 @@ def test_everything_positive_is_one_agreement():
 
 def test_opposite_directions_are_a_disagreement():
     lines = describe_signals(find_signals(make_data(trend="down")))
-    assert "They agree: business growth and headline mood are all positive" in lines
-    assert "They disagree: business growth and headline mood: positive, but price trend: negative" in lines
+    assert "They agree: positive (business growth, headline mood)" in lines
+    assert "They disagree: positive (business growth, headline mood) but negative (price trend)" in lines
 
 
 def test_mixed_and_missing_areas_are_never_an_agreement():

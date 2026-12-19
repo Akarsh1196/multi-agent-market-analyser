@@ -37,7 +37,7 @@ def run(*answers, results=RESULTS):
 def test_facts_comparison_warnings_and_answers_reach_the_manager():
     answer, llm = run(make_answer())
     assert answer["ok"] and answer["agent"] == "manager"
-    for text in ("25.00%", "They agree: business growth and headline mood", "- The news is old.", "Text of risk."):
+    for text in ("25.00%", "They agree: positive (business growth, headline mood)", "- The news is old.", "Text of risk."):
         assert text in llm.prompts[0]
 
 
