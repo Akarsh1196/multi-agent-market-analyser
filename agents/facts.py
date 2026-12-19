@@ -15,6 +15,21 @@ def compare(value):
     return MISSING if value is None else f"{abs(value):.2f}% {'below' if value < 0 else 'above'}"
 
 
+def change(value, than):
+    """4.5 becomes "4.50% higher than ..."."""
+    return MISSING if value is None else f"{abs(value):.2f}% {'lower' if value < 0 else 'higher'} than {than}"
+
+
+def money(value, currency):
+    """2670210000000 becomes "2.67 trillion INR"."""
+    if value is None:
+        return MISSING
+    for size, word in ((1e12, " trillion"), (1e9, " billion"), (1e6, " million")):
+        if abs(value) >= size:
+            return f"{value / size:,.2f}{word} {currency or ''}".rstrip()
+    return f"{value:,.2f} {currency or ''}".rstrip()
+
+
 def check_figures(output, facts):
     """Reject an answer with figures that are not in the facts, or that are used the wrong way round."""
     text = " ".join(output.model_dump().values())

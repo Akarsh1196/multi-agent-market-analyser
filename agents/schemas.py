@@ -44,3 +44,13 @@ class RiskOutput(BaseModel):
     volatility: LongText
     drawdown: LongText
     beta: LongText
+
+
+class FundamentalsOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    overview: LongText
+    valuation: LongText
+    growth: LongText
+    debt: LongText
+    margins: LongText
