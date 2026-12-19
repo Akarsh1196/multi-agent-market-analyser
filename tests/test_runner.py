@@ -1,0 +1,53 @@
+import pytest
+from pydantic import BaseModel
+
+from agents.runner import run_agent
+from tests.fakes import FakeLLM
+
+
+class Answer(BaseModel):
+    mood: str
+
+
+def run(llm, check=None):
+    return run_agent("test", "Tester", "Test things", "Say something", Answer, llm, check)
+
+
+@pytest.mark.parametrize("text", ['{"mood": "calm"}', '```json\n{"mood": "calm"}\n```', 'Sure! {"mood": "calm"}'])
+def test_good_answer_needs_one_call(text):
+    answer = run(FakeLLM(text))
+    assert answer["ok"] and answer["output"] == {"mood": "calm"} and answer["llm_calls"] == 1
+
+
+def test_bad_structure_is_retried_once_without_repeating_the_bad_text():
+    llm = FakeLLM("EVIL TEXT", '{"mood": "calm"}')
+    answer = run(llm)
+    assert answer["ok"] and answer["llm_calls"] == 2
+    assert "required structure" in llm.prompts[1] and "EVIL TEXT" not in llm.prompts[1]
+
+
+def test_two_bad_answers_mark_the_agent_as_failed():
+    llm = FakeLLM("no json", '{"wrong": 1}', '{"mood": "calm"}')
+    answer = run(llm)
+    assert answer["ok"] is False and "agent failed" in answer["error"]
+    assert len(llm.prompts) == 2  # never a third call
+
+
+def test_extra_check_can_reject_an_answer():
+    def reject(output):
+        raise ValueError("no")
+
+    assert run(FakeLLM('{"mood": "a"}', '{"mood": "b"}'), reject)["ok"] is False
+
+
+@pytest.mark.parametrize(
+    "error, message",
+    [
+        (RuntimeError("429 RESOURCE_EXHAUSTED for project secret-123"), "usage limit"),
+        (RuntimeError("API key not valid: secret-123"), "API key"),
+        (ConnectionError("secret-123"), "call failed"),
+    ],
+)
+def test_llm_problems_become_short_messages(error, message):
+    answer = run(FakeLLM(error))
+    assert answer["ok"] is False and message in answer["error"] and "secret" not in answer["error"]
