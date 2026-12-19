@@ -56,8 +56,11 @@ def check_opinions(output):
 
 
 def check_figures(output, facts):
-    """Reject an answer with figures that are not in the facts, or that are used the wrong way round."""
-    text = all_text(output.model_dump())
+    """Reject figures that are not in the facts, or that are used the wrong way round.
+
+    output is a whole answer, or one sentence of it.
+    """
+    text = output if isinstance(output, str) else all_text(output.model_dump())
     # Naming the figure is safe: it is only a number, so it cannot carry injected text.
     if unknown := unknown_numbers(text, facts):
         raise RuleBroken(f"it used the figure {unknown[0]:g}, which is not in the facts. Do not calculate")

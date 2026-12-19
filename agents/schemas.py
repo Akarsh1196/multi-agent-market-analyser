@@ -1,6 +1,6 @@
 """The exact structure each agent must return."""
 
-from typing import Annotated, Literal
+from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
@@ -65,14 +65,11 @@ class SentimentOutput(BaseModel):
     doubts: LongText
 
 
-AgentName = Literal["technical", "fundamentals", "risk", "news", "sentiment"]
-
-
 class Point(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     text: LongText
-    agents: list[AgentName] = Field(min_length=2, description="The agents whose facts support this point")
+    facts: list[str] = Field(min_length=2, max_length=4, description='Numbers of the facts used, such as "T2"')
 
 
 class ManagerOutput(BaseModel):

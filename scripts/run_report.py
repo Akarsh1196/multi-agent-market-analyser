@@ -18,7 +18,9 @@ def show_progress(result):
 def print_points(title, points):
     print(f"\n{title}")
     for point in points or []:
-        print(f"* {point['text']}\n  Based on: {', '.join(point['agents'])}")
+        print(f"* {point['text']}")
+        for fact in point["facts"]:
+            print(f"    [{fact['agent']}] {fact['text']}")
     if not points:
         print("* none found")
 

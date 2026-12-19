@@ -21,8 +21,8 @@ DATA = {
 RESULTS = {name: {**make_result(name), "output": {"overview": f"Text of {name}."}} for name in DATA}
 
 
-def make_answer(agents=("fundamentals", "risk"), kind="agreements", overview="The picture is mixed."):
-    points = [{"text": "Both show a calm picture.", "agents": list(agents)}] if agents else []
+def make_answer(facts=("F1", "R1"), kind="agreements", overview="The picture is mixed.", text="Both are calm."):
+    points = [{"text": text, "facts": list(facts)}] if facts else []
     return json.dumps({"overview": overview, "agreements": [], "disagreements": [], kind: points})
 
 
@@ -33,8 +33,11 @@ def run(*answers, results=RESULTS, data=DATA):
 
 def test_facts_warnings_and_answers_reach_the_manager():
     answer, llm = run(make_answer())
-    assert answer["ok"] and answer["output"]["agreements"][0]["agents"] == ["fundamentals", "risk"]
-    for text in ("25.00%", "- The news is old.", "Text of risk."):
+    assert answer["ok"]
+    facts = answer["output"]["agreements"][0]["facts"]  # numbers are replaced with the real facts
+    assert [fact["agent"] for fact in facts] == ["fundamentals", "risk"]
+    assert facts[0]["text"] == "Latest company report covers the quarter to: 2026-09-30"
+    for text in ("25.00%", "- The news is old.", "Text of risk.", "N1. [2026-01-01] Fake Motors wins 12 deals", "R1. Period"):
         assert text in llm.prompts[0]
 
 
@@ -52,9 +55,10 @@ def test_analyst_text_stays_between_the_data_markers():
     [
         (make_answer(overview="Profit will double to 77%."), "77"),
         (make_answer(overview="This is a good time to buy the stock."), "sounds like advice"),
-        (make_answer(agents=("fundamentals", "technical")), "did not run"),
-        (make_answer(agents=("risk", "risk")), "two different analysts"),
-        (make_answer(agents=("risk",)), "wrong answer structure"),
+        (make_answer(facts=("F1", "T1")), "does not exist"),  # the Technical agent did not run
+        (make_answer(facts=("R1", "R2")), "two different analysts"),
+        (make_answer(facts=("R1",)), "wrong answer structure"),
+        (make_answer(text="Net margin is 25%."), "25"),  # a real figure, but not in F1 or R1
     ],
 )
 def test_bad_answers_are_rejected(answer, problem):
@@ -66,13 +70,13 @@ def test_two_analysts_with_the_same_data_are_not_an_agreement():
                                       "average": 0, "overall": None, "skipped": 0}}
     data = {**DATA, "sentiment": sentiment}
     results = {**RESULTS, "sentiment": make_result("sentiment")}
-    pair = ("news", "sentiment")
+    pair = ("N1", "S1")
     assert "same data" in run(*[make_answer(pair)] * 2, data=data, results=results)[0]["error"]
     assert run(make_answer(pair, kind="disagreements"), data=data, results=results)[0]["ok"]
 
 
 def test_no_agreement_is_allowed_and_figures_from_headlines_are_known():
-    assert run(make_answer(agents=(), overview="It won 12 deals."))[0]["ok"]
+    assert run(make_answer(facts=(), overview="It won 12 deals."))[0]["ok"]
 
 
 def test_manager_needs_two_working_agents():
