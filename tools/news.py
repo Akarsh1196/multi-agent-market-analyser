@@ -1,6 +1,7 @@
 """Recent headlines about one company. All text here is UNTRUSTED, so it is cleaned first."""
 
 import re
+from datetime import date, datetime, timezone
 
 from tools.cache import cached_fetch
 from tools.result import NotEnoughData
@@ -33,11 +34,28 @@ def is_relevant(text, ticker, name):
     return re.search(rf"(?<!\w){re.escape(symbol)}(?!\w)", text, flags) is not None
 
 
+def _read_date(value):
+    """Keep only a real date like 2026-01-31. Anything else becomes None."""
+    try:
+        return date.fromisoformat(clean_text(value)[:10]).isoformat()
+    except ValueError:
+        return None
+
+
+def newest_age_days(headlines):
+    """How many days old the newest headline is, or None if no headline has a date."""
+    dates = [item["date"] for item in headlines if item["date"]]
+    if not dates:
+        return None
+    today = datetime.now(timezone.utc).date()
+    return max(0, (today - date.fromisoformat(max(dates))).days)
+
+
 def _read_item(item):
     content = item.get("content") or {}
     url = (content.get("canonicalUrl") or {}).get("url")
     return {
-        "date": clean_text(content.get("pubDate"))[:10] or None,
+        "date": _read_date(content.get("pubDate")),
         "title": clean_text(content.get("title")),
         "summary": clean_text(content.get("summary"), max_length=500),
         "publisher": clean_text((content.get("provider") or {}).get("displayName")) or None,
