@@ -20,6 +20,8 @@ Write four short parts of 1 to 3 sentences each:
 
 Rules:
 - These facts describe the past. Do not predict what the price will do next.
+- Here, support and resistance are only the lowest and highest price in 60 trading days. Do not say why
+  buyers or sellers acted.
 - If a fact says "not enough data", say so. Do not guess."""
 
 
@@ -38,7 +40,7 @@ def describe_facts(facts):
         f"Trend by a simple rule (price, 50-day and 200-day average in order): {facts['trend'] or 'not enough data'}",
         f"50-day average: {show(facts['average_50'], currency)}. Price compared with it: {compare(facts['percent_from_average_50'])}",
         f"200-day average: {show(facts['average_200'], currency)}. Price compared with it: {compare(facts['percent_from_average_200'])}",
-        f"RSI over 14 days (70 or more is overbought, 30 or less is oversold): {show(facts['rsi'])}, {facts['rsi_zone'] or 'not enough data'}",
+        f"RSI over 14 days (scale 0 to 100, 70 or more is overbought, 30 or less is oversold): {show(facts['rsi'])}, {facts['rsi_zone'] or 'not enough data'}",
         f"Support, the lowest price in 60 trading days: {show(facts['support'], currency)}. Price compared with it: {compare(facts['percent_from_support'])}",
         f"Resistance, the highest price in 60 trading days: {show(facts['resistance'], currency)}. Price compared with it: {compare(facts['percent_from_resistance'])}",
     ])
