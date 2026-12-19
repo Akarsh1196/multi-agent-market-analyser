@@ -1,0 +1,4 @@
+# Only what is used today. Each phase adds its own packages.
+yfinance==1.9.0   # prices, fundamentals and news from Yahoo Finance
+pandas==3.1.2     # tables and maths
+pytest==9.2.0     # runs the tests
