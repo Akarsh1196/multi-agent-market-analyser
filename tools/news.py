@@ -1,0 +1,61 @@
+"""Recent headlines about one company. All text here is UNTRUSTED, so it is cleaned first."""
+
+import re
+
+from tools.cache import cached_fetch
+from tools.result import NotEnoughData
+from tools.text import clean_text
+from tools.yahoo import SOURCE, yf
+
+CACHE_SECONDS = 30 * 60
+FETCH_COUNT = 30  # ask for more than we need, because many will be unrelated
+KEEP_COUNT = 10
+
+COMPANY_ENDINGS = {"limited", "ltd", "inc", "incorporated", "corporation", "corp", "company", "co", "plc"}
+
+
+def is_relevant(text, ticker, name):
+    """True if the text mentions the company. This is a simple word match, not an AI model.
+
+    It looks for the ticker symbol or the first two words of the name,
+    for example "TCS" or "Tata Consultancy".
+    """
+    symbol = ticker.split(".")[0]
+    words = [word for word in name.replace(",", " ").split() if word.lower().strip(".") not in COMPANY_ENDINGS]
+    short_name = " ".join(words[:2])
+
+    if short_name and re.search(rf"(?<!\w){re.escape(short_name)}(?!\w)", text, re.IGNORECASE):
+        return True
+    if len(symbol) < 2:
+        return False  # one-letter symbols like "F" would match almost anything
+    # Short symbols must be in capitals, so "IT" does not match the word "it".
+    flags = re.IGNORECASE if len(symbol) > 4 else 0
+    return re.search(rf"(?<!\w){re.escape(symbol)}(?!\w)", text, flags) is not None
+
+
+def _read_item(item):
+    content = item.get("content") or {}
+    url = (content.get("canonicalUrl") or {}).get("url")
+    return {
+        "date": clean_text(content.get("pubDate"))[:10] or None,
+        "title": clean_text(content.get("title")),
+        "summary": clean_text(content.get("summary"), max_length=500),
+        "publisher": clean_text((content.get("provider") or {}).get("displayName")) or None,
+        # Only normal web links: "javascript:" links could run code in the browser.
+        "url": url if isinstance(url, str) and url.startswith("https://") else None,
+    }
+
+
+def _download_news(ticker, name):
+    items = [_read_item(item) for item in yf.Ticker(ticker).get_news(count=FETCH_COUNT)]
+    items = [item for item in items if item["title"]]
+    related = [item for item in items if is_relevant(f"{item['title']} {item['summary']}", ticker, name)]
+    if not related:
+        raise NotEnoughData(f"{len(items)} headlines found, but none mention this company")
+    related.sort(key=lambda item: item["date"] or "", reverse=True)
+    return {"headlines": related[:KEEP_COUNT], "found": len(items), "related": len(related)}
+
+
+def get_news(ticker, name):
+    """Return up to 10 headlines that mention the company, newest first."""
+    return cached_fetch(f"news-{ticker}", CACHE_SECONDS, SOURCE, _download_news, ticker, name)
