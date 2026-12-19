@@ -68,7 +68,7 @@ All numbers are calculated in Python. The LLM never does maths. Be honest in the
 - [x] Phase 0: Setup
 - [x] Phase 1: Data tools with caching, then the News agent
 - [x] Phase 2: Fundamentals, Technical, Sentiment, Risk agents, one at a time
-- [ ] Phase 3: Manager agent (CrewAI, then LangGraph)
+- [x] Phase 3: Manager agent (CrewAI, then LangGraph)
 - [ ] Phase 4: Guardrails, error handling, evaluation, cost control (no run logging)
 - [ ] Phase 5: FastAPI backend with streaming
 - [ ] Phase 6: Next.js frontend (foundation, dashboard, polish)

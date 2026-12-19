@@ -5,6 +5,8 @@ Every agent returns:
 """
 
 import re
+from collections.abc import Callable
+from typing import NamedTuple
 
 from crewai import Agent, Crew, Task
 from pydantic import ValidationError
@@ -72,30 +74,56 @@ def _describe_problem(error):
     return f"wrong answer structure ({reason})"
 
 
-def run_agent(name, role, goal, task, schema, llm, check=None):
-    """Ask the LLM, then check the answer against the pydantic schema.
+class Job(NamedTuple):
+    """Everything one agent needs to write its answer."""
 
-    check(output) can raise RuleBroken for rules that the schema cannot express.
+    name: str
+    role: str
+    goal: str
+    task: str
+    schema: type
+    check: Callable | None = None  # can raise RuleBroken for rules that the schema cannot express
+
+
+def try_once(job, llm, attempt=1, problem=None):
+    """One LLM call. Returns (result, None) when finished, or (None, problem) when it should try again.
+
+    problem is the reason why the last answer was rejected. The bad answer itself is not repeated,
+    because it may contain injected text.
     """
-    expected = f"Only one JSON object, no other text, matching this JSON schema: {schema.model_json_schema()}"
-    task += RULES
-    prompt = task
-    for attempt in range(1, MAX_TRIES + 1):
-        try:
-            answer = _ask(role, goal, prompt, expected, llm)
-        except Exception as error:
-            return make_failure(name, _explain(error), llm.model, attempt)
-        try:
-            output = schema.model_validate_json(_find_json(answer))
-            if check:
-                check(output)
-        except ValueError as error:  # pydantic errors are ValueErrors too
-            # The bad answer is not repeated, because it may contain injected text.
-            problem = _describe_problem(error)
-            prompt = f"{task}\n\nYour last answer was rejected: {problem}. Fix this."
-            continue
-        return {
-            "agent": name, "ok": True, "output": output.model_dump(), "error": None,
-            "model": llm.model, "llm_calls": attempt,
-        }
-    return make_failure(name, f"agent failed: {problem}", llm.model, MAX_TRIES)
+    expected = f"Only one JSON object, no other text, matching this JSON schema: {job.schema.model_json_schema()}"
+    prompt = job.task + RULES
+    if problem:
+        prompt += f"\n\nYour last answer was rejected: {problem}. Fix this."
+    try:
+        answer = _ask(job.role, job.goal, prompt, expected, llm)
+    except Exception as error:
+        return make_failure(job.name, _explain(error), llm.model, attempt), None
+    try:
+        output = job.schema.model_validate_json(_find_json(answer))
+        if job.check:
+            job.check(output)
+    except ValueError as error:  # pydantic errors are ValueErrors too
+        problem = _describe_problem(error)
+        if attempt < MAX_TRIES:
+            return None, problem
+        return make_failure(job.name, f"agent failed: {problem}", llm.model, attempt), None
+    return {
+        "agent": job.name, "ok": True, "output": output.model_dump(), "error": None,
+        "model": llm.model, "llm_calls": attempt,
+    }, None
+
+
+def run_job(job, llm):
+    """Try until there is a result. try_once() stops after MAX_TRIES."""
+    result = problem = None
+    attempt = 0
+    while result is None:
+        attempt += 1
+        result, problem = try_once(job, llm, attempt, problem)
+    return result
+
+
+def run_agent(name, role, goal, task, schema, llm, check=None):
+    """Ask the LLM, then check the answer against the pydantic schema and our own rules."""
+    return run_job(Job(name, role, goal, task, schema, check), llm)

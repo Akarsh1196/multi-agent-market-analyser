@@ -1,12 +1,14 @@
 """Run all agents and print one full report.
 
 Run:  .venv/bin/python -m scripts.run_report TCS.NS
+Add --graph to use the LangGraph version. The report has the same parts.
 """
 
+import sys
 import time
 
+from agents import graph, manager_agent
 from agents.llm import get_llm
-from agents.manager_agent import build_report
 from scripts.common import start
 
 
@@ -53,6 +55,10 @@ def print_report(report):
 
 
 def main():
+    build_report = manager_agent.build_report
+    if "--graph" in sys.argv:
+        sys.argv.remove("--graph")
+        build_report = graph.build_report
     _, ticker, company = start()
     began = time.monotonic()
     print(f"Working on {company}:")

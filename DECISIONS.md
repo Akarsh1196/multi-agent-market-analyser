@@ -14,11 +14,11 @@ Short notes on why things are the way they are. Keep this under one page.
 ## Data tools
 - **yfinance errors are switched on.** By default "no internet" looked like "no such stock".
 - **3 tries in total,** but none for "not enough data" or a rate limit. Errors are never cached.
-- **Only company stocks** are accepted. Prices are adjusted for splits and dividends.
+- **Only company stocks** are accepted.
 - **News filter:** a simple word match, not an AI model. It can miss useful stories. Not measured yet.
 
 ## LLM and agents
-- **Gemini free tier** (`gemini-3.1-flash-lite`), set in `.env`. It allows 15 requests per minute. One report uses 6 calls, or up to 12 with retries, so Phase 4 needs a limit.
+- **Gemini free tier** (`gemini-3.1-flash-lite`), set in `.env`. It allows 15 requests per minute. One report uses 6 calls, or up to 12 with our retries. On a rate limit CrewAI also repeats a call up to 3 times, which `llm_calls` does not count. Phase 4 must count real requests and limit them.
 - **We check the JSON ourselves:** one retry, then "agent failed", with a 90 second limit.
 - **Headlines are marked as data.** This lowers the risk of prompt injection but does not remove it. Block rate: planned (Phase 4).
 
@@ -41,11 +41,12 @@ Short notes on why things are the way they are. Keep this under one page.
 - **Python finds where the areas agree and disagree** (`analysis/signals.py`), and the LLM explains it. When the LLM had to find it, 9 of 12 answers failed the checks, and it invented links.
 - **Only price trend, business growth and headline mood are compared.** News shares its headlines with Sentiment, and risk has no direction. "Positive" describes the past and is not a rating.
 - **Python writes the warnings and the disclaimer.** If an agent fails, the report names it and continues.
+- **The flow exists twice:** plain Python (`manager_agent.py`) and LangGraph (`graph.py`). Facts, prompts, checks and the CrewAI calls are shared, and tests compare both reports. Python is the default. LangGraph shows the retry as a visible step. Its LangSmith tracing is off.
 
 ## Rules in code, because the prompt alone was not enough
 - Every figure must be in the facts, and "above/below" or "grew/fell" must keep its direction (`agents/numbers.py`).
 - Fundamentals, Sentiment and Manager: no advice, forecasts or opinions such as "expensive". Fundamentals must name a year without a rise.
-- **Still not caught by code:** numbers written as words, a correct figure used for the wrong thing, or a wrong conclusion from correct figures. Found by reading: a "Lagging" headline used for a positive theme, and evidence called weak where Python did not.
+- **Still not caught by code:** numbers written as words, a correct figure used for the wrong thing, or a wrong conclusion from correct figures.
 - Tried on a few practice stocks only. Measurement on unseen stocks is planned (Phase 4).
 
 ## Practice stocks: never use these in the evaluation set
