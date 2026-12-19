@@ -2,7 +2,7 @@
 
 import re
 
-from agents.facts import MISSING, change, check_figures, money, show
+from agents.facts import MISSING, all_text, change, check_figures, check_opinions, money, show
 from agents.runner import RuleBroken, make_failure, run_agent
 from agents.schemas import FundamentalsOutput
 
@@ -10,10 +10,6 @@ NAME = "fundamentals"
 ROLE = "Company analyst"
 GOAL = "Explain the numbers of a company's business to someone who is new to investing"
 
-# Calling a price high or low needs something to compare it with, and we have nothing.
-PRICE_OPINION = re.compile(
-    r"\b(cheap|expensive|overvalued|undervalued|overpriced|underpriced|bargain|attractive|premium"
-    r"|(?:high|low) (?:price-to-book|p/e|valuation))\b", re.IGNORECASE)
 SAME_PRICE = ". Both figures use the same share price"
 EVERY_YEAR = re.compile(r"\b(consistent|consistently|steady|steadily)\b", re.IGNORECASE)
 
@@ -124,12 +120,9 @@ def describe_facts(facts):
     ])
 
 
-def check_words(output, data):
-    """Reject opinions about the price, and answers that hide a year without a rise."""
-    text = " ".join(output.model_dump().values())
-    # Only words from our own lists are repeated, so this cannot carry injected text.
-    if found := PRICE_OPINION.search(text):
-        raise RuleBroken(f'do not say "{found[0].lower()}", there is nothing to compare the price with')
+def check_growth(output, data):
+    """Reject answers that hide a year without a rise."""
+    text = all_text(output.model_dump())
     no_rise = data["revenue"]["no_rise"] + data["net_income"]["no_rise"]
     if no_rise and (found := EVERY_YEAR.search(text)):
         raise RuleBroken(f'do not say "{found[0].lower()}", the facts show a year without a rise')
@@ -147,6 +140,7 @@ def run_fundamentals_agent(company, analysis, llm):
 
     def check(output):
         check_figures(output, facts)
-        check_words(output, analysis["data"])
+        check_opinions(output)
+        check_growth(output, analysis["data"])
 
     return run_agent(NAME, ROLE, GOAL, task, FundamentalsOutput, llm, check)

@@ -66,7 +66,7 @@ def test_wrong_figure_or_direction_is_rejected():
 def test_opinion_about_the_price_is_rejected(words):
     analysis = get_analysis(make_fundamentals(make_years(100, 110, 120)))
     answer = run_fundamentals_agent("Fake Motors", analysis, FakeLLM(make_answer(words), make_answer(words)))
-    assert "nothing to compare the price with" in answer["error"]
+    assert "opinion about the price" in answer["error"]
 
 
 @pytest.mark.parametrize("revenues, ok", [((100, 110, 120), True), ((100, 90, 120), False)])

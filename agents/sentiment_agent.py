@@ -1,10 +1,8 @@
 """Sentiment agent: explains the scores that FinBERT gave. The LLM never scores anything itself."""
 
-import re
-
-from agents.facts import MISSING, check_figures, show
+from agents.facts import MISSING, check_figures, check_opinions, show
 from agents.news_agent import describe_age
-from agents.runner import RuleBroken, make_failure, run_agent
+from agents.runner import make_failure, run_agent
 from agents.schemas import SentimentOutput
 from analysis.sentiment import CLEAR_SCORE, LABELS, MIN_HEADLINES
 from tools.text import wrap_untrusted
@@ -12,9 +10,6 @@ from tools.text import wrap_untrusted
 NAME = "sentiment"
 ROLE = "Sentiment analyst"
 GOAL = "Explain the mood of recent headlines about one company to someone who is new to investing"
-
-# Headlines often contain hidden advice such as "bargain list". It must not reach the reader.
-ADVICE = re.compile(r"\b(bargains?|opportunit(?:y|ies)|cheap|undervalued|overvalued|attractive)\b", re.IGNORECASE)
 
 TASK = """FinBERT, an AI model, judged the wording of recent headlines about {company}.
 
@@ -76,7 +71,6 @@ def run_sentiment_agent(company, sentiment, llm):
 
     def check(output):
         check_figures(output, f"{facts}\n{headlines}")
-        if found := ADVICE.search(" ".join(output.model_dump().values())):
-            raise RuleBroken(f'do not say "{found[0].lower()}", it sounds like advice')
+        check_opinions(output)  # headlines often contain hidden advice, such as "bargain list"
 
     return run_agent(NAME, ROLE, GOAL, task, SentimentOutput, llm, check)
