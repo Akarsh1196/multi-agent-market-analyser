@@ -1,0 +1,26 @@
+# Secrets: never commit real keys
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Cached data and downloaded models (large, can be re-created)
+.cache/
+/data/
+/models/
+*.safetensors
+*.bin
+
+# Frontend (Phase 6)
+node_modules/
+.next/
+
+# Editors / macOS
+.DS_Store
+.idea/
+.vscode/

@@ -65,15 +65,15 @@ All numbers are calculated in Python. The LLM never does maths. Be honest in the
 4. Backtest: check whether the agents' signals would have been useful historically. Avoid look-ahead bias, state the limits, and never overclaim.
 
 # ROADMAP
-- Phase 0: Setup
-- Phase 1: Data tools with caching, then the News agent
-- Phase 2: Fundamentals, Technical, Sentiment, Risk agents, one at a time
-- Phase 3: Manager agent (CrewAI, then LangGraph)
-- Phase 4: Guardrails, error handling, evaluation, cost control (no run logging)
-- Phase 5: FastAPI backend with streaming
-- Phase 6: Next.js frontend (foundation, dashboard, polish)
-- Phase 7: Stretch ideas
-- Phase 8: Deploy frontend and backend, README with diagram, results and live links at the top
+- [x] Phase 0: Setup
+- [ ] Phase 1: Data tools with caching, then the News agent
+- [ ] Phase 2: Fundamentals, Technical, Sentiment, Risk agents, one at a time
+- [ ] Phase 3: Manager agent (CrewAI, then LangGraph)
+- [ ] Phase 4: Guardrails, error handling, evaluation, cost control (no run logging)
+- [ ] Phase 5: FastAPI backend with streaming
+- [ ] Phase 6: Next.js frontend (foundation, dashboard, polish)
+- [ ] Phase 7: Stretch ideas
+- [ ] Phase 8: Deploy frontend and backend, README with diagram, results and live links at the top
 
 # GIT WORKFLOW (mandatory)
 - Never commit directly to main. One branch per feature or agent: feat/, fix/, docs/, test/, chore/ prefixes. Decide sensible names, for example feat/data-tools, feat/news-agent, feat/fundamentals-agent, feat/sentiment-agent, feat/manager-crewai, feat/guardrails, feat/evaluation, feat/api-fastapi, feat/frontend-dashboard, feat/stretch-debate.
