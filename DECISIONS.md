@@ -1,0 +1,25 @@
+# Decisions
+Short notes on why things are the way they are. Keep this under one page.
+
+## Data sources (terms checked 2026-12-20)
+| Source | Used? | Why |
+|---|---|---|
+| Yahoo via yfinance | Yes | Works without a key. yfinance says Yahoo's API is for personal use only, so **review this before the public demo (Phase 8)**. |
+| Google News RSS | No | Feed allows only personal, non-commercial use in a feed reader. |
+| Economic Times RSS | No | Terms forbid using the content with AI systems without a licence. |
+| Moneycontrol RSS | No | Terms forbid automated access and AI use. The feed tested was also from 2024. |
+| Finnhub news | No | North American companies only, and no sharing of results without approval. |
+
+## Data tools
+- **yfinance errors are switched on** (`tools/yahoo.py`). By default it hides them, so "no internet" looked like "no such stock".
+- **Retries:** 3 tries in total. No retry for "not enough data" or a rate limit, because it would not help.
+- **Cache:** prices 15 minutes, news 30 minutes, fundamentals and company profile 1 day. Errors are never cached.
+- **Only company stocks** are accepted. Indexes and funds have no fundamentals to analyse.
+- **Prices are adjusted** for splits and dividends, so old prices differ from what was shown on that day.
+
+## News relevance filter
+- A simple word match on the ticker symbol or the first two words of the company name. It is not an AI model.
+- It is strict on purpose: it removes unrelated stories but can miss useful ones. Example: it dropped a story about the Tata Group chairman for TCS.NS. Its accuracy has not been measured yet.
+
+## Practice stocks: never use these in the evaluation set
+TCS.NS, AAPL, HDFCBANK.NS
