@@ -8,6 +8,8 @@ Short notes on why things are the way they are. Keep this under one page.
 | Google News RSS | No | Personal use in a feed reader only. |
 | Economic Times, Moneycontrol RSS | No | Terms forbid AI use. |
 | Finnhub news | No | North American companies only, no sharing without approval. |
+| Screener.in, NSE website | No | Screener allows personal viewing only. NSE bans automated collection. |
+| SEC EDGAR | Not yet | Official and free, US companies only. Apple's revenue and profit for 4 years matched Yahoo (8 of 8). |
 
 ## Data tools
 - **yfinance errors are switched on.** By default "no internet" looked like "no such stock".
@@ -23,6 +25,7 @@ Short notes on why things are the way they are. Keep this under one page.
 - **Headlines are marked as data.** This lowers the risk of prompt injection but does not remove it. Block rate: planned for Phase 4.
 
 ## Calculated numbers
+- **Company numbers come from one source only** (Yahoo). No free source that clearly allows automated use was found for Indian companies.
 - **All numbers are plain maths** in `analysis/`. Trend, support and resistance are simple rules, not AI.
 - **Beta** uses about one year of daily returns against the Nifty 50 (`.NS`), Sensex (`.BO`) or S&P 500 (US).
 - **Price-to-book is dropped when the share price and the reports use different currencies.** Yahoo gave 68.2 for TSM, where about 11 is right.
