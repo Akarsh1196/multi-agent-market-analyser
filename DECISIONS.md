@@ -34,7 +34,7 @@ Short notes on why things are the way they are. Keep this under one page.
 ## Sentiment (FinBERT, a real AI model)
 - **Runs on this computer,** pinned to one exact version. Licence CC BY-NC-SA 4.0: non-commercial use, with credit.
 - **Only titles that name the company are scored.** The overall mood is a simple rule on the average score (limit 0.2, not tuned).
-- **It makes mistakes:** "Faces Margin and Leadership Challenges" got 86% positive. With 8 headlines, that one label was enough to move HDFCBANK.NS from mixed to positive. The LLM may question a label but never changes a score.
+- **It makes mistakes:** "Faces Margin and Leadership Challenges" got 86% positive. With only 8 headlines, one label matters: HDFCBANK.NS scored 0.29 (positive), but a neutral score for that headline would give 0.19 (mixed). The LLM may question a label but never changes a score.
 - **Do not test it on Financial PhraseBank.** FinBERT was trained on it, so the result would look too good. Use FiQA in Phase 4, after checking for overlap.
 
 ## Rules in code, because the prompt alone was not enough
