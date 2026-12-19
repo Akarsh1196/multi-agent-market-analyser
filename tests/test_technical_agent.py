@@ -36,7 +36,8 @@ def test_missing_numbers_are_described_as_missing():
 def test_python_decides_above_and_below():
     text = describe_facts(make_result(300)["data"])
     assert "Price compared with it: 8.89% above" in text  # 300 compared with the 50-day average 275.5
-    assert "Price compared with it: 0.33% below" in text  # 300 compared with the resistance 301
+    assert "This level compared with the price: 20.00% below" in text  # support 240 compared with 300
+    assert "This level compared with the price: 0.33% above" in text  # resistance 301 compared with 300
 
 
 def test_no_prices_means_no_llm_call():

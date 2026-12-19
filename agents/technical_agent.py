@@ -22,6 +22,7 @@ Rules:
 - These facts describe the past. Do not predict what the price will do next.
 - Here, support and resistance are only the lowest and highest price in 60 trading days. Do not say why
   buyers or sellers acted.
+- Keep each percentage in the direction given. "A is 10% above B" does not mean "B is 10% below A".
 - If a fact says "not enough data", say so. Do not guess."""
 
 
@@ -41,8 +42,8 @@ def describe_facts(facts):
         f"50-day average: {show(facts['average_50'], currency)}. Price compared with it: {compare(facts['percent_from_average_50'])}",
         f"200-day average: {show(facts['average_200'], currency)}. Price compared with it: {compare(facts['percent_from_average_200'])}",
         f"RSI over 14 days (scale 0 to 100, 70 or more is overbought, 30 or less is oversold): {show(facts['rsi'])}, {facts['rsi_zone'] or 'not enough data'}",
-        f"Support, the lowest price in 60 trading days: {show(facts['support'], currency)}. Price compared with it: {compare(facts['percent_from_support'])}",
-        f"Resistance, the highest price in 60 trading days: {show(facts['resistance'], currency)}. Price compared with it: {compare(facts['percent_from_resistance'])}",
+        f"Support, the lowest price in 60 trading days: {show(facts['support'], currency)}. This level compared with the price: {compare(facts['support_percent_from_close'])}",
+        f"Resistance, the highest price in 60 trading days: {show(facts['resistance'], currency)}. This level compared with the price: {compare(facts['resistance_percent_from_close'])}",
     ])
 
 

@@ -67,8 +67,9 @@ def calculate_technical(rows):
         "rsi": strength,
         "support": support,
         "resistance": resistance,
-        "percent_from_support": percent_from(close, support),
-        "percent_from_resistance": percent_from(close, resistance),
+        # Measured from today's price, because people say "support is 20% below the price".
+        "support_percent_from_close": None if support is None else percent_from(support, close),
+        "resistance_percent_from_close": None if resistance is None else percent_from(resistance, close),
     }
     return {
         "last_date": rows[-1]["date"],
