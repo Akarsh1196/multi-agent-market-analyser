@@ -1,6 +1,6 @@
 """Technical agent: explains numbers that analysis/technical.py already calculated."""
 
-from agents.numbers import unknown_numbers
+from agents.numbers import turned_around, unknown_numbers
 from agents.runner import RuleBroken, make_failure, run_agent
 from agents.schemas import TechnicalOutput
 
@@ -54,7 +54,10 @@ def run_technical_agent(company, technical, llm):
     facts = describe_facts(technical["data"])
 
     def check(output):
-        if unknown_numbers(" ".join(output.model_dump().values()), facts):
+        text = " ".join(output.model_dump().values())
+        if unknown_numbers(text, facts):
             raise RuleBroken("it contained a figure that is not in the facts")
+        if turned_around(text, facts):
+            raise RuleBroken("a percentage was turned around, keep above and below exactly as in the facts")
 
     return run_agent(NAME, ROLE, GOAL, TASK.format(company=company, facts=facts), TechnicalOutput, llm, check)

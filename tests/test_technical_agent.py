@@ -44,3 +44,10 @@ def test_no_prices_means_no_llm_call():
     llm = FakeLLM()
     answer = run_technical_agent("Fake Motors", {"ok": False, "error": "not enough data: no prices"}, llm)
     assert answer["ok"] is False and llm.prompts == []
+
+
+def test_turned_around_percentage_is_rejected():
+    # The facts say support is 20.00% below the price, so the price is 25% above support, not 20%.
+    llm = FakeLLM(make_answer("The price is 20% above support."), make_answer("Support is 20% below the price."))
+    answer = run_technical_agent("Fake Motors", make_result(300), llm)
+    assert answer["ok"] and answer["llm_calls"] == 2 and "turned around" in llm.prompts[1]

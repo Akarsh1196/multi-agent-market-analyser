@@ -3,6 +3,7 @@
 import re
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+DIRECTION = re.compile(r"(\d[\d,]*(?:\.\d+)?)%\s+(above|below|higher|lower)", re.IGNORECASE)
 
 
 def find_numbers(text):
@@ -21,7 +22,28 @@ def unknown_numbers(text, facts):
     used for the wrong thing is not noticed.
     """
     known = [value for value, _ in find_numbers(facts)]
+    return [value for value, decimals in find_numbers(text) if not _matches(value, decimals, known)]
+
+
+def _matches(value, decimals, known):
+    return any(abs(value - fact) <= 0.5 * 10**-decimals + 1e-9 for fact in known)
+
+
+def turned_around(text, facts):
+    """Percentages used in the wrong direction, such as "5% above" when the fact says "5% below".
+
+    This matters because the two are different sums: if A is 25% above B, then B is 20% below A.
+    """
+
+    def read(source):
+        for number, word in DIRECTION.findall(source):
+            [(value, decimals)] = find_numbers(number)
+            yield value, decimals, "above" if word.lower() in ("above", "higher") else "below"
+
+    known = {"above": [], "below": []}
+    for value, _, direction in read(facts):
+        known[direction].append(value)
     return [
-        value for value, decimals in find_numbers(text)
-        if not any(abs(value - fact) <= 0.5 * 10**-decimals + 1e-9 for fact in known)
+        f"{value}% {direction}" for value, decimals, direction in read(text)
+        if not _matches(value, decimals, known[direction])
     ]
