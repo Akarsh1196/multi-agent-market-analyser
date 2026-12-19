@@ -31,9 +31,15 @@ Short notes on why things are the way they are. Keep this under one page.
 - **Price-to-book is dropped when the share price and the reports use different currencies.** Yahoo gave 68.2 for TSM, where about 11 is right.
 - **Latest-quarter revenue growth is dropped when Yahoo has no yearly revenue to check it with** (HDFCBANK.NS showed 80.8%).
 
+## Sentiment (FinBERT, a real AI model)
+- **Runs on this computer,** pinned to one exact version. Licence CC BY-NC-SA 4.0: non-commercial use, with credit.
+- **Only titles that name the company are scored.** The overall mood is a simple rule on the average score (limit 0.2, not tuned).
+- **It makes mistakes:** "Faces Margin and Leadership Challenges" got 86% positive. With 8 headlines, that one label was enough to move HDFCBANK.NS from mixed to positive. The LLM may question a label but never changes a score.
+- **Do not test it on Financial PhraseBank.** FinBERT was trained on it, so the result would look too good. Use FiQA in Phase 4, after checking for overlap.
+
 ## Rules in code, because the prompt alone was not enough
 - Every figure must be in the facts, and "above/below" or "grew/fell" must keep its direction (`agents/numbers.py`).
-- Fundamentals: no opinions such as "expensive", and a year without a rise must be named.
+- Fundamentals: no opinions such as "expensive", and a year without a rise must be named. Sentiment: no hidden advice such as "bargain".
 - **Still not caught by code:** numbers written as words, a correct figure used for the wrong thing, or a wrong conclusion from correct figures. Found by reading: the News agent used a "Lagging" headline for a positive theme, and the Risk agent called AAPL calmer than the market (fixed by adding a fact).
 - These checks were tried on a few practice stocks only. Real measurement on unseen stocks is planned for Phase 4.
 
