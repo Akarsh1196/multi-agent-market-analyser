@@ -16,7 +16,7 @@ Write four short parts of 1 to 3 sentences each:
 - overview: what the numbers say together, in words. Do not just repeat them
 - volatility: how much the price jumps around, compared with the market if that is given
 - drawdown: the biggest fall, compared with the market if that is given, and where the price is now compared with the peak
-- beta: how strongly the stock moved with the market, and how close that link was
+- beta: how much the stock moved when the market moved (beta), and how reliable that link was (correlation)
 
 Rules:
 - These facts describe the past. Do not predict future moves or losses.
@@ -43,7 +43,7 @@ def describe_facts(facts):
         side = "opposite" if facts["beta"] < 0 else "same"
         extra = facts["beta_percent_from_market"]
         beta = (
-            f"{show(facts['beta'])}. On average, when {market} moved 1%, the stock moved "
+            f"{show(facts['beta'])}. Beta tells how much the stock moved for each move of the market. On average, when {market} moved 1%, the stock moved "
             f"{show(abs(facts['beta']))}% in the {side} direction. "
             f"This market-linked part is {abs(extra):.0f}% {'smaller' if extra < 0 else 'larger'} than the move of "
             f"{market} itself. Beta does not show how bumpy the stock was overall, volatility does"
@@ -57,7 +57,7 @@ def describe_facts(facts):
         f"Max drawdown of {market} in the same period: {show(None if market_fall is None else abs(market_fall), '%')}",
         f"Latest close compared with the highest close of the period: {compare(facts['percent_from_peak'])}",
         f"Beta against {market}: {beta}",
-        f"Correlation with {market} (1 is always together, 0 is no link, -1 is always opposite): {show(facts['correlation'])}",
+        f"Correlation with {market}, how reliably the two moved together (1 is always together, 0 is no link, -1 is always opposite): {show(facts['correlation'])}",
     ])
 
 
