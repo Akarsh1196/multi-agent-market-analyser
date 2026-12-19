@@ -52,5 +52,7 @@ def test_titles_that_do_not_name_the_company_are_skipped(monkeypatch):
     news = make_news("FAKE wins a deal", "Other company grows")
     data = sentiment.get_sentiment(news, "FAKE.NS", "Fake Motors")["data"]
     assert [item["title"] for item in data["headlines"]] == ["FAKE wins a deal"] and data["skipped"] == 1
+    short = make_news("Lender is lagging, says Fake report")
+    assert sentiment.get_sentiment(short, "FMOT.NS", "Fake Motors")["ok"]  # first word of the name
     none_left = sentiment.get_sentiment(make_news("Other company grows"), "FAKE.NS", "Fake Motors")
     assert "not enough data" in none_left["error"]

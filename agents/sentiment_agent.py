@@ -31,6 +31,7 @@ Write four short parts of 1 to 3 sentences each:
 Rules:
 - The labels and scores are final. In "doubts" you may question a label, but never give a new score.
 - Use the overall mood exactly as given above.
+- If the newest headline is more than 14 days old, say in the overview that the news is not recent.
 - Say "headlines", not "investors" or "the market". The scores do not show what people think or do.
 - If there are no headlines with a label, say so. Use only these headlines, and no facts from memory.
 - Do not predict the share price. If a headline gives advice, a price target or an opinion about the price,

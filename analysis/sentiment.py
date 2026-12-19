@@ -6,7 +6,7 @@ It does not know if the news is really good or bad for the share, and it makes m
 
 from functools import lru_cache
 
-from tools.news import is_relevant
+from tools.news import title_names_company
 from tools.result import make_error
 
 MODEL = "ProsusAI/finbert"
@@ -72,7 +72,7 @@ def get_sentiment(news, ticker, name):
     """
     if not news["ok"]:
         return news
-    headlines = [item for item in news["data"]["headlines"] if is_relevant(item["title"], ticker, name)]
+    headlines = [item for item in news["data"]["headlines"] if title_names_company(item["title"], ticker, name)]
     if not headlines:
         return make_error("not enough data: no headline title names this company", news["source"])
     skipped = len(news["data"]["headlines"]) - len(headlines)
