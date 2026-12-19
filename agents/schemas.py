@@ -26,3 +26,12 @@ class NewsOutput(BaseModel):
 
     overview: LongText
     themes: list[Theme] = Field(min_length=1, max_length=5)
+
+
+class TechnicalOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    overview: LongText
+    trend: LongText
+    momentum: LongText
+    levels: LongText

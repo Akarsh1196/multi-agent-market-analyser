@@ -1,7 +1,7 @@
 import pytest
 from pydantic import BaseModel
 
-from agents.runner import run_agent
+from agents.runner import RuleBroken, run_agent
 from tests.fakes import FakeLLM
 
 
@@ -23,7 +23,7 @@ def test_bad_structure_is_retried_once_without_repeating_the_bad_text():
     llm = FakeLLM("EVIL TEXT", '{"mood": "calm"}')
     answer = run(llm)
     assert answer["ok"] and answer["llm_calls"] == 2
-    assert "required structure" in llm.prompts[1] and "EVIL TEXT" not in llm.prompts[1]
+    assert "wrong answer structure" in llm.prompts[1] and "EVIL TEXT" not in llm.prompts[1]
 
 
 def test_two_bad_answers_mark_the_agent_as_failed():
@@ -33,11 +33,19 @@ def test_two_bad_answers_mark_the_agent_as_failed():
     assert len(llm.prompts) == 2  # never a third call
 
 
-def test_extra_check_can_reject_an_answer():
+def test_extra_check_tells_the_llm_what_to_fix():
     def reject(output):
-        raise ValueError("no")
+        raise RuleBroken("mood must be happy")
 
-    assert run(FakeLLM('{"mood": "a"}', '{"mood": "b"}'), reject)["ok"] is False
+    llm = FakeLLM('{"mood": "a"}', '{"mood": "b"}')
+    assert run(llm, reject)["error"] == "agent failed: mood must be happy"
+    assert "mood must be happy" in llm.prompts[1]
+
+
+def test_every_task_gets_the_shared_rules():
+    llm = FakeLLM('{"mood": "calm"}')
+    run(llm)
+    assert "Never tell the reader to buy, sell or hold" in llm.prompts[0]
 
 
 @pytest.mark.parametrize(
