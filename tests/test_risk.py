@@ -58,13 +58,14 @@ def test_full_result():
     prices = make_prices(make_closes(WAVE))
     data = get_risk(prices, prices, "Fake Index")["data"]
     assert data["beta"] == 1 and data["correlation"] == 1 and data["volatility"] == data["market_volatility"]
+    assert data["max_drawdown"] == data["market_max_drawdown"]
     assert data["max_drawdown"] < 0 and data["percent_from_peak"] <= 0
 
 
 @pytest.mark.parametrize("market", [None, {"ok": False, "error": "no internet"}])
 def test_without_market_data_only_beta_is_missing(market):
     data = get_risk(make_prices(make_closes(WAVE)), market, None)["data"]
-    assert data["beta"] is data["correlation"] is data["market_volatility"] is None
+    assert data["beta"] is data["correlation"] is data["market_volatility"] is data["market_max_drawdown"] is None
     assert data["volatility"] > 0
 
 

@@ -15,7 +15,7 @@ TASK = """Explain these facts about the share price of {company}:
 Write four short parts of 1 to 3 sentences each:
 - overview: what the numbers say together, in words. Do not just repeat them
 - volatility: how much the price jumps around, compared with the market if that is given
-- drawdown: the biggest fall, and where the price is now compared with the peak
+- drawdown: the biggest fall, compared with the market if that is given, and where the price is now compared with the peak
 - beta: how strongly the stock moved with the market, and how close that link was
 
 Rules:
@@ -32,6 +32,7 @@ def describe_facts(facts):
         drawdown = "none, the closing price never fell below an earlier close"
     else:
         drawdown = f"{abs(fall):.2f}%, from the close on {facts['peak_date']} to the close on {facts['low_date']}"
+    market_fall = facts["market_max_drawdown"]
     beta = MISSING
     if facts["beta"] is not None:
         side = "opposite" if facts["beta"] < 0 else "same"
@@ -44,6 +45,7 @@ def describe_facts(facts):
         f"Volatility of the stock, as a yearly figure: {show(facts['volatility'], '%')}",
         f"Volatility of {market}, as a yearly figure: {show(facts['market_volatility'], '%')}",
         f"Max drawdown, the biggest fall from a peak: {drawdown}",
+        f"Max drawdown of {market} in the same period: {show(None if market_fall is None else abs(market_fall), '%')}",
         f"Latest close compared with the highest close of the period: {compare(facts['percent_from_peak'])}",
         f"Beta against {market}: {beta}",
         f"Correlation with {market} (1 is always together, 0 is no link, -1 is always opposite): {show(facts['correlation'])}",

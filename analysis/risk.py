@@ -53,17 +53,19 @@ def get_risk(prices, market, market_name):
         return make_error(f"not enough data: only {len(closes)} days of prices", prices["source"])
 
     fall, peak_date, low_date = max_drawdown(closes)
-    beta = correlation = market_volatility = None
+    beta = correlation = market_volatility = market_fall = None
     if market and market["ok"]:
         market_closes = _last_year(market)
         beta, correlation = beta_and_correlation(closes, market_closes)
         if beta is not None:
             market_volatility = volatility(market_closes.pct_change().dropna())
+            market_fall = max_drawdown(market_closes)[0]
 
     numbers = {
         "volatility": volatility(closes.pct_change().dropna()),
         "market_volatility": market_volatility,
         "max_drawdown": fall,
+        "market_max_drawdown": market_fall,
         "percent_from_peak": float((closes.iloc[-1] / closes.max() - 1) * 100),
         "beta": beta,
         "correlation": correlation,

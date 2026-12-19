@@ -22,7 +22,7 @@ def test_facts_explain_beta_and_its_direction():
 
 def test_missing_market_is_described_as_missing():
     text = describe_facts(get_risk(PRICES, None, None)["data"])
-    assert text.count("not enough data") == 3 and "None" not in text
+    assert text.count("not enough data") == 4 and "None" not in text
 
 
 def test_price_that_never_fell_has_no_drawdown_text():
