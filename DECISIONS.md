@@ -21,5 +21,11 @@ Short notes on why things are the way they are. Keep this under one page.
 - A simple word match on the ticker symbol or the first two words of the company name. It is not an AI model.
 - It is strict on purpose: it removes unrelated stories but can miss useful ones. Example: it dropped a story about the Tata Group chairman for TCS.NS. Its accuracy has not been measured yet.
 
+## LLM and agents
+- **Gemini free tier** (`gemini-3.1-flash-lite`) for now, to keep the cost at zero. The model is one setting in `.env`. Review it if the limits slow us down or the quality is too low.
+- **CrewAI telemetry and tracing are off** (`agents/__init__.py`), so no usage data goes to CrewAI.
+- **We check the JSON ourselves** (`agents/runner.py`): one retry, then "agent failed". This caps it at 2 answers per agent. CrewAI may repeat a call that hits a rate limit, so there is also a 90 second limit.
+- **Headlines are marked as data** with a random marker. This lowers the risk of prompt injection but does not remove it. The block rate is not measured yet (planned for Phase 4).
+
 ## Practice stocks: never use these in the evaluation set
 TCS.NS, AAPL, HDFCBANK.NS
