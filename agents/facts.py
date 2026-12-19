@@ -18,7 +18,8 @@ def compare(value):
 def check_figures(output, facts):
     """Reject an answer with figures that are not in the facts, or that are used the wrong way round."""
     text = " ".join(output.model_dump().values())
-    if unknown_numbers(text, facts):
-        raise RuleBroken("it contained a figure that is not in the facts")
-    if turned_around(text, facts):
-        raise RuleBroken("a percentage was turned around, keep above and below exactly as in the facts")
+    # Naming the figure is safe: it is only a number, so it cannot carry injected text.
+    if unknown := unknown_numbers(text, facts):
+        raise RuleBroken(f"it used the figure {unknown[0]:g}, which is not in the facts. Do not calculate")
+    if wrong := turned_around(text, facts):
+        raise RuleBroken(f'it said "{wrong[0]}", but the facts give the opposite direction')

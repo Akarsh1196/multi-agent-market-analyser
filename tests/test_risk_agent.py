@@ -18,6 +18,7 @@ def test_facts_explain_beta_and_its_direction():
     text = describe_facts(get_risk(PRICES, MARKET, "Fake Index")["data"])
     assert "Beta against Fake Index: -2.00." in text
     assert "when Fake Index moved 1%, the stock moved 2.00% in the opposite direction" in text
+    assert "That is 100% more movement than Fake Index" in text
 
 
 def test_missing_market_is_described_as_missing():

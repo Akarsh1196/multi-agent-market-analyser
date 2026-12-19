@@ -36,9 +36,11 @@ def describe_facts(facts):
     beta = MISSING
     if facts["beta"] is not None:
         side = "opposite" if facts["beta"] < 0 else "same"
+        extra = facts["beta_percent_from_market"]
         beta = (
             f"{show(facts['beta'])}. On average, when {market} moved 1%, the stock moved "
-            f"{show(abs(facts['beta']))}% in the {side} direction"
+            f"{show(abs(facts['beta']))}% in the {side} direction. "
+            f"That is {abs(extra):.0f}% {'less' if extra < 0 else 'more'} movement than {market}"
         )
     return "\n".join([
         f"Period: {facts['first_date']} to {facts['last_date']}, daily closing prices",

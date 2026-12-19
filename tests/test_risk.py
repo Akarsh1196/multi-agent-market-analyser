@@ -57,6 +57,7 @@ def test_find_market(ticker, name):
 def test_full_result():
     prices = make_prices(make_closes(WAVE))
     data = get_risk(prices, prices, "Fake Index")["data"]
+    assert data["beta_percent_from_market"] == 0
     assert data["beta"] == 1 and data["correlation"] == 1 and data["volatility"] == data["market_volatility"]
     assert data["max_drawdown"] == data["market_max_drawdown"]
     assert data["max_drawdown"] < 0 and data["percent_from_peak"] <= 0

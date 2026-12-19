@@ -33,6 +33,11 @@ def test_two_bad_answers_mark_the_agent_as_failed():
     assert len(llm.prompts) == 2  # never a third call
 
 
+def test_structure_problems_name_the_reason():
+    assert "(missing)" in run(FakeLLM("{}", "{}"))["error"]
+    assert "(json_invalid)" in run(FakeLLM("no json", "no json"))["error"]
+
+
 def test_extra_check_tells_the_llm_what_to_fix():
     def reject(output):
         raise RuleBroken("mood must be happy")

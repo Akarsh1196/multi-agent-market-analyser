@@ -68,6 +68,8 @@ def get_risk(prices, market, market_name):
         "market_max_drawdown": market_fall,
         "percent_from_peak": float((closes.iloc[-1] / closes.max() - 1) * 100),
         "beta": beta,
+        # Beta 1.27 means 27% more movement than the market, 0.78 means 22% less.
+        "beta_percent_from_market": None if beta is None else (abs(beta) - 1) * 100,
         "correlation": correlation,
     }
     data = {
