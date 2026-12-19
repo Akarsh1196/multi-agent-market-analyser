@@ -5,6 +5,7 @@ Every agent returns:
 """
 
 from crewai import Agent, Crew, Task
+from pydantic import ValidationError
 
 MAX_TRIES = 2  # the first try, plus one retry if the structure is wrong
 MAX_SECONDS = 90  # CrewAI may otherwise wait very long when a rate limit is hit
@@ -54,6 +55,15 @@ def _explain(error):
     return f"the LLM call failed ({type(error).__name__})"
 
 
+
+def _describe_problem(error):
+    if isinstance(error, RuleBroken):
+        return str(error)
+    # Only pydantic's own name for the problem, such as "missing" or "string_too_long".
+    reason = error.errors()[0]["type"] if isinstance(error, ValidationError) else "unknown"
+    return f"wrong answer structure ({reason})"
+
+
 def run_agent(name, role, goal, task, schema, llm, check=None):
     """Ask the LLM, then check the answer against the pydantic schema.
 
@@ -73,7 +83,7 @@ def run_agent(name, role, goal, task, schema, llm, check=None):
                 check(output)
         except ValueError as error:  # pydantic errors are ValueErrors too
             # The bad answer is not repeated, because it may contain injected text.
-            problem = str(error) if isinstance(error, RuleBroken) else "wrong answer structure"
+            problem = _describe_problem(error)
             prompt = f"{task}\n\nYour last answer was rejected: {problem}. Fix this."
             continue
         return {

@@ -25,7 +25,7 @@ def test_invented_figure_is_rejected_and_explained():
     llm = FakeLLM(make_answer("The price could reach 987 INR."), make_answer("The price has been rising."))
     answer = run_technical_agent("Fake Motors", make_result(300), llm)
     assert answer["ok"] and answer["llm_calls"] == 2
-    assert "not in the facts" in llm.prompts[1] and "987" not in llm.prompts[1]
+    assert "the figure 987, which is not in the facts" in llm.prompts[1]
 
 
 def test_missing_numbers_are_described_as_missing():
@@ -50,4 +50,4 @@ def test_turned_around_percentage_is_rejected():
     # The facts say support is 20.00% below the price, so the price is 25% above support, not 20%.
     llm = FakeLLM(make_answer("The price is 20% above support."), make_answer("Support is 20% below the price."))
     answer = run_technical_agent("Fake Motors", make_result(300), llm)
-    assert answer["ok"] and answer["llm_calls"] == 2 and "turned around" in llm.prompts[1]
+    assert answer["ok"] and answer["llm_calls"] == 2 and "opposite direction" in llm.prompts[1]

@@ -27,3 +27,14 @@ def print_footer(data, answer):
     print(f"\nData: {data['source']}, fetched {data['fetched_at']}")
     print(f"Written by: {answer['model']} (LLM), {answer['llm_calls']} call(s)")
     print("For research and learning only. Not financial advice.")
+
+
+def explain(title, result, facts, run):
+    """Print the calculated facts, then the LLM's explanation. run() calls the agent."""
+    print(f"{title}\n\nCalculated in Python:\n{facts}")
+    answer = run()
+    stop_if_failed(answer)
+    print("\nExplained by the LLM:")
+    for part, text in answer["output"].items():
+        print(f"\n* {part.capitalize()}\n  {text}")
+    print_footer(result, answer)

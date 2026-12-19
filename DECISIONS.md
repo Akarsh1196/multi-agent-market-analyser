@@ -33,5 +33,11 @@ Short notes on why things are the way they are. Keep this under one page.
 - **Figures are checked in code** (`agents/numbers.py`): each must be in the facts, and "X% above/below" must keep its direction. Prompt wording alone was not enough: 1 of 9 live answers still turned a percentage around.
 - **After adding the check,** 9 of 9 live answers (3 practice stocks, 3 runs each, 2026-12-20) had correct support and resistance percentages. This is a small sample on stocks used while building. The check cannot see numbers written as words, or a correct number used for the wrong thing.
 
+## Risk agent
+- **All numbers are plain maths** (`analysis/risk.py`) on the last 252 daily returns, about one year. Yearly volatility is the daily figure times the square root of 252.
+- **Market index for beta:** Nifty 50 for `.NS`, Sensex for `.BO`, S&P 500 for US stocks. Other exchanges get "not enough data" for beta.
+- **Beta is not overall bumpiness.** One live answer mixed them up and called AAPL calmer than the market, with every figure correct. Python now states which one was more volatile, and 12 of 12 later answers agreed with it (3 practice stocks, 4 runs each, 2026-12-20, read by hand). No code check catches this kind of mistake yet.
+- **Gemini free tier allows 15 requests per minute** for this model (from its own error message). Five agents with retries can use up to 10 per report, so Phase 4 needs a limit.
+
 ## Practice stocks: never use these in the evaluation set
 TCS.NS, AAPL, HDFCBANK.NS

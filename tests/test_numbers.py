@@ -13,6 +13,8 @@ FACTS = "Close: 2540.00 INR. RSI (14 days): 45.32. Compared with the 50-day aver
         ("The RSI is 45.4.", [45.4]),
         ("It may reach 3,000.", [3000]),
         ("No figures here.", []),
+        ("It moved 14% more.", [14]),  # 14 is a number of days in the facts, not a percentage
+        ("It is 3.2 percent below.", []),
     ],
 )
 def test_unknown_numbers(text, unknown):
