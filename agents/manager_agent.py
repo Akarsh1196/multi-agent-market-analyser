@@ -9,7 +9,7 @@ import json
 from agents import fundamentals_agent, risk_agent, sentiment_agent, technical_agent
 from agents.facts import check_figures, check_opinions
 from agents.news_agent import describe_age, format_headlines
-from agents.runner import make_failure, run_agent
+from agents.runner import Job, make_failure, run_job
 from agents.schemas import ManagerOutput
 from agents.team import collect_data, find_warnings, run_team
 from analysis.signals import describe_signals, find_signals
@@ -71,11 +71,14 @@ RISK_PART = (
 NO_RISK_PART = 'write exactly "This part is missing, because the Risk agent could not run." and nothing else'
 
 
-def run_manager_agent(company, data, results, warnings, signals, llm):
-    """data, results and warnings come from agents.team, signals from analysis.signals."""
+def make_job(company, data, results, warnings, signals):
+    """The Manager's task and its checks. None if too few agents worked.
+
+    data, results and warnings come from agents.team, signals from analysis.signals.
+    """
     worked = [name for name, result in results.items() if result["ok"]]
     if len(worked) < 2:
-        return make_failure(NAME, "not enough data: fewer than 2 agents worked")
+        return None
 
     facts = "\n\n".join(f"{name.upper()}\n{DESCRIBE[name](data[name]['data'])}" for name in worked)
     comparison = "\n".join(describe_signals(signals))
@@ -94,7 +97,16 @@ def run_manager_agent(company, data, results, warnings, signals, llm):
         company=company, facts=facts, comparison=comparison, warnings=weak, answers=wrap_untrusted(answers),
         risk_part=RISK_PART if "risk" in worked else NO_RISK_PART,
     )
-    return run_agent(NAME, ROLE, GOAL, task, ManagerOutput, llm, check)
+    return Job(NAME, ROLE, GOAL, task, ManagerOutput, check)
+
+
+def too_few_agents():
+    return make_failure(NAME, "not enough data: fewer than 2 agents worked")
+
+
+def run_manager_agent(company, data, results, warnings, signals, llm):
+    job = make_job(company, data, results, warnings, signals)
+    return run_job(job, llm) if job else too_few_agents()
 
 
 def build_report(ticker, company, make_llm, on_done=None):
@@ -105,11 +117,16 @@ def build_report(ticker, company, make_llm, on_done=None):
     manager = run_manager_agent(company, data, results, warnings, signals, make_llm())
     if on_done:
         on_done(manager)
+    return make_report(ticker, company, data, results, warnings, signals, manager)
+
+
+def make_report(ticker, company, data, results, warnings, signals, manager):
+    """Put all parts together. The comparison, warnings and disclaimer come from Python, not from the LLM."""
     return {
         "ticker": ticker,
         "company": company,
         "manager": manager,
-        "comparison": describe_signals(signals),  # from Python, so it is there even if the Manager fails
+        "comparison": describe_signals(signals),
         "agents": results,
         "warnings": warnings,
         "sources": {name: {key: item[key] for key in ("source", "fetched_at")} for name, item in data.items()},

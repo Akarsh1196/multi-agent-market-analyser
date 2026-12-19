@@ -38,11 +38,16 @@ def collect_data(ticker, company):
     }
 
 
-def _run_one(name, company, data, make_llm):
+def run_one(name, company, data, make_llm):
     try:
         return RUNNERS[name](company, data, make_llm())
     except Exception as error:  # one broken agent must not stop the report
         return make_failure(name, f"agent failed ({type(error).__name__})")
+
+
+def in_order(results):
+    """Agents finish in a random order. The report always uses the same one."""
+    return {name: results[name] for name in RUNNERS}
 
 
 def run_team(company, data, make_llm, on_done=None):
@@ -52,13 +57,13 @@ def run_team(company, data, make_llm, on_done=None):
     """
     results = {}
     with ThreadPoolExecutor(len(RUNNERS)) as pool:
-        jobs = [pool.submit(_run_one, name, company, data[name], make_llm) for name in RUNNERS]
+        jobs = [pool.submit(run_one, name, company, data[name], make_llm) for name in RUNNERS]
         for job in as_completed(jobs):
             result = job.result()
             results[result["agent"]] = result
             if on_done:
                 on_done(result)
-    return {name: results[name] for name in RUNNERS}
+    return in_order(results)
 
 
 def find_warnings(data, results):
