@@ -29,6 +29,14 @@ def max_drawdown(closes):
     return float(falls.min() * 100), peak_date, low_date
 
 
+def change_between(closes, first_day, last_day):
+    """Percent change between two dates. On a holiday the last close before it is used."""
+    first, last = closes.loc[:first_day], closes.loc[:last_day]
+    if first.empty:
+        return None
+    return float((last.iloc[-1] / first.iloc[-1] - 1) * 100)
+
+
 def beta_and_correlation(stock, market):
     """Compare the daily returns of the stock with the market, using only days that both have."""
     both = pd.concat([stock, market], axis=1, join="inner").pct_change().dropna()
@@ -53,19 +61,20 @@ def get_risk(prices, market, market_name):
         return make_error(f"not enough data: only {len(closes)} days of prices", prices["source"])
 
     fall, peak_date, low_date = max_drawdown(closes)
-    beta = correlation = market_volatility = market_fall = None
+    beta = correlation = market_volatility = market_change = None
     if market and market["ok"]:
         market_closes = _last_year(market)
         beta, correlation = beta_and_correlation(closes, market_closes)
         if beta is not None:
             market_volatility = volatility(market_closes.pct_change().dropna())
-            market_fall = max_drawdown(market_closes)[0]
+            # The same dates as the stock's fall. The market's own biggest fall can be on other dates.
+            market_change = change_between(market_closes, peak_date, low_date)
 
     numbers = {
         "volatility": volatility(closes.pct_change().dropna()),
         "market_volatility": market_volatility,
         "max_drawdown": fall,
-        "market_max_drawdown": market_fall,
+        "market_change_same_dates": market_change,
         "percent_from_peak": float((closes.iloc[-1] / closes.max() - 1) * 100),
         "beta": beta,
         # Beta 1.27 means 27% more movement than the market, 0.78 means 22% less.

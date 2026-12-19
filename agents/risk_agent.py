@@ -1,6 +1,6 @@
 """Risk agent: explains numbers that analysis/risk.py already calculated."""
 
-from agents.facts import MISSING, check_figures, compare, show
+from agents.facts import MISSING, change, check_figures, compare, show
 from agents.runner import make_failure, run_agent
 from agents.schemas import RiskOutput
 
@@ -15,13 +15,12 @@ TASK = """Explain these facts about the share price of {company}:
 Write four short parts of 1 to 3 sentences each:
 - overview: what the numbers say together, in words. Do not just repeat them
 - volatility: how much the price jumps around, compared with the market if that is given
-- drawdown: the biggest fall, compared with the market if that is given, and where the price is now compared with the peak
+- drawdown: the biggest fall, what the market did on the same dates if that is given, and where the price is now compared with the peak
 - beta: how much the stock moved when the market moved (beta), and how reliable that link was (correlation)
 
 Rules:
 - These facts describe the past. Do not predict future moves or losses.
 - Do not call the stock safe, or suitable for anyone.
-- The two max drawdowns can be on different dates. Do not say they happened at the same time.
 - The overview must agree with the "Overall bumpiness" fact.
 - If a fact says "not enough data", say so. Do not guess."""
 
@@ -31,10 +30,13 @@ def describe_facts(facts):
     market = facts["market_name"] or "the market index"
     fall = facts["max_drawdown"]
     if fall == 0:
-        drawdown = "none, the closing price never fell below an earlier close"
+        falls = ["Max drawdown, the biggest fall from a peak: none, the closing price never fell below an earlier close"]
     else:
-        drawdown = f"{abs(fall):.2f}%, from the close on {facts['peak_date']} to the close on {facts['low_date']}"
-    market_fall = facts["market_max_drawdown"]
+        dates = f"from the close on {facts['peak_date']} to the close on {facts['low_date']}"
+        falls = [
+            f"Max drawdown, the biggest fall from a peak: {abs(fall):.2f}%, {dates}",
+            f"{market} on these same dates, {dates}: {change(facts['market_change_same_dates'], 'at the start')}",
+        ]
     bumpier = MISSING
     if facts["market_volatility"] is not None:
         is_more = facts["volatility"] > facts["market_volatility"]
@@ -54,8 +56,7 @@ def describe_facts(facts):
         f"Volatility of the stock, as a yearly figure: {show(facts['volatility'], '%')}",
         f"Volatility of {market}, as a yearly figure: {show(facts['market_volatility'], '%')}",
         f"Overall bumpiness: {bumpier}",
-        f"Max drawdown, the biggest fall from a peak: {drawdown}",
-        f"Max drawdown of {market} over the whole period, on its own dates: {show(None if market_fall is None else abs(market_fall), '%')}",
+        *falls,
         f"Latest close compared with the highest close of the period: {compare(facts['percent_from_peak'])}",
         f"Beta against {market}: {beta}",
         f"Correlation with {market}, how reliably the two moved together (1 is always together, 0 is no link, -1 is always opposite): {show(facts['correlation'])}",
