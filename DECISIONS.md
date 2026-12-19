@@ -28,5 +28,10 @@ Short notes on why things are the way they are. Keep this under one page.
 - **Headlines are marked as data** with a random marker. This lowers the risk of prompt injection but does not remove it. The block rate is not measured yet (planned for Phase 4).
 - **Known limit of the News agent:** in a check by hand of 3 summaries (one per practice stock, 2026-12-20), no figure was invented, but one used a "Lagging" headline to support a positive theme. This sample is too small to give an accuracy number. Proper measurement is planned for Phase 4.
 
+## Technical agent
+- **All numbers are plain maths** (`analysis/technical.py`). Trend is a simple rule (price, 50-day and 200-day average in order). Support and resistance are only the lowest and highest price in 60 trading days.
+- **Figures are checked in code** (`agents/numbers.py`): each must be in the facts, and "X% above/below" must keep its direction. Prompt wording alone was not enough: 1 of 9 live answers still turned a percentage around.
+- **After adding the check,** 9 of 9 live answers (3 practice stocks, 3 runs each, 2026-12-20) had correct support and resistance percentages. This is a small sample on stocks used while building. The check cannot see numbers written as words, or a correct number used for the wrong thing.
+
 ## Practice stocks: never use these in the evaluation set
 TCS.NS, AAPL, HDFCBANK.NS
