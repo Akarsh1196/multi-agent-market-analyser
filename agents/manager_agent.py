@@ -1,0 +1,114 @@
+"""Manager agent: combines the five specialists into one report. It adds no new facts.
+
+Python decides where the areas agree and disagree (analysis/signals.py). The LLM only explains it,
+because in tests it often invented agreements when it had to find them itself.
+"""
+
+import json
+
+from agents import fundamentals_agent, risk_agent, sentiment_agent, technical_agent
+from agents.facts import check_figures, check_opinions
+from agents.news_agent import describe_age, format_headlines
+from agents.runner import make_failure, run_agent
+from agents.schemas import ManagerOutput
+from agents.team import collect_data, find_warnings, run_team
+from analysis.signals import describe_signals, find_signals
+from tools.text import wrap_untrusted
+
+NAME = "manager"
+ROLE = "Research manager"
+GOAL = "Combine the work of five analysts into one honest summary for someone who is new to investing"
+DISCLAIMER = "For research and learning only. Not financial advice."
+
+DESCRIBE = {
+    "technical": technical_agent.describe_facts,
+    "fundamentals": fundamentals_agent.describe_facts,
+    "risk": risk_agent.describe_facts,
+    "news": lambda data: describe_age(data["headlines"]),
+    "sentiment": sentiment_agent.describe_facts,
+}
+
+TASK = """Five analysts studied {company}. Combine their work.
+
+FACTS, worked out by a program. They are always right:
+
+{facts}
+
+COMPARISON, also worked out by a program:
+{comparison}
+
+WEAK POINTS of this report:
+{warnings}
+
+WHAT THE ANALYSTS WROTE. If it differs from the facts, trust the facts:
+
+{answers}
+
+Write four parts:
+- overview: 3 to 5 sentences. The main picture, good and bad, and how strong the evidence is
+- agreement: 1 to 3 sentences. Explain the "They agree" line of the comparison, with the facts behind it
+- disagreement: 1 to 3 sentences. Explain the "They disagree" and "No clear direction" lines, with the facts behind them
+- risk: {risk_part}
+
+Rules:
+- Use only what is given above. Do not add facts from memory, and do not guess why something happened.
+- Follow the comparison exactly. If it found none, say so in plain words. Do not look for others.
+- The areas cover different periods: the trend covers months, growth covers a quarter and a year, and the mood
+  covers recent headlines. Say which period a figure covers.
+- If a fact shows a year without a rise, do not call the growth consistent.
+- Call evidence weak only where the comparison does.
+- For bumpiness use volatility and max drawdown, and leave beta to the risk analyst. The max drawdowns of the stock
+  and the market can be on different dates, so do not say they happened at the same time.
+- If an analyst could not run, say that this part is missing. Do not fill it with guesses.
+- The directions describe the past. Do not call them an outlook or a sign of what comes next.
+- Do not give an overall rating or score, and do not predict anything."""
+
+RISK_PART = "1 to 3 sentences. How bumpy the price was in the past, compared with the market if that is given"
+# Without this, the LLM filled the empty part with price levels from the Technical agent.
+NO_RISK_PART = 'write exactly "This part is missing, because the Risk agent could not run." and nothing else'
+
+
+def run_manager_agent(company, data, results, warnings, signals, llm):
+    """data, results and warnings come from agents.team, signals from analysis.signals."""
+    worked = [name for name, result in results.items() if result["ok"]]
+    if len(worked) < 2:
+        return make_failure(NAME, "not enough data: fewer than 2 agents worked")
+
+    facts = "\n\n".join(f"{name.upper()}\n{DESCRIBE[name](data[name]['data'])}" for name in worked)
+    comparison = "\n".join(describe_signals(signals))
+    weak = "\n".join(f"- {warning}" for warning in warnings) or "- none"
+    answers = "\n\n".join(f"{name.upper()}\n{json.dumps(results[name]['output'], ensure_ascii=False)}" for name in worked)
+    headlines = format_headlines(data["news"]["data"]["headlines"]) if "news" in worked else ""
+
+    def check(output):
+        check_figures(output, "\n".join([facts, comparison, weak, headlines]))
+        check_opinions(output)
+
+    task = TASK.format(
+        # The analysts' text is partly based on news, so it is untrusted too.
+        company=company, facts=facts, comparison=comparison, warnings=weak, answers=wrap_untrusted(answers),
+        risk_part=RISK_PART if "risk" in worked else NO_RISK_PART,
+    )
+    return run_agent(NAME, ROLE, GOAL, task, ManagerOutput, llm, check)
+
+
+def build_report(ticker, company, make_llm, on_done=None):
+    """The whole flow: data, five agents at the same time, then the Manager."""
+    data = collect_data(ticker, company)
+    results = run_team(company, data, make_llm, on_done)
+    warnings, signals = find_warnings(data, results), find_signals(data)
+    manager = run_manager_agent(company, data, results, warnings, signals, make_llm())
+    if on_done:
+        on_done(manager)
+    return {
+        "ticker": ticker,
+        "company": company,
+        "manager": manager,
+        "comparison": describe_signals(signals),  # from Python, so it is there even if the Manager fails
+        "agents": results,
+        "warnings": warnings,
+        "sources": {name: {key: item[key] for key in ("source", "fetched_at")} for name, item in data.items()},
+        "headlines": data["news"]["data"]["headlines"] if data["news"]["ok"] else [],
+        "llm_calls": manager["llm_calls"] + sum(result["llm_calls"] for result in results.values()),
+        "disclaimer": DISCLAIMER,
+    }

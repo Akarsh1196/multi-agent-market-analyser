@@ -11,6 +11,7 @@ from tools.yahoo import SOURCE, yf
 CACHE_SECONDS = 30 * 60
 FETCH_COUNT = 30  # ask for more than we need, because many will be unrelated
 KEEP_COUNT = 10
+OLD_NEWS_DAYS = 14  # after this we call the news old
 
 COMPANY_ENDINGS = {"limited", "ltd", "inc", "incorporated", "corporation", "corp", "company", "co", "plc"}
 

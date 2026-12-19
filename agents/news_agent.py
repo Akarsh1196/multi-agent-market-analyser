@@ -1,5 +1,6 @@
 """News agent: reads headlines and explains the main themes. The LLM does not fetch anything."""
 
+from agents.facts import check_figures
 from agents.runner import RuleBroken, make_failure, run_agent
 from agents.schemas import NewsOutput
 from tools.news import newest_age_days
@@ -48,15 +49,17 @@ def run_news_agent(company, news, llm):
     if not news["ok"]:
         return make_failure(NAME, news["error"])
     headlines = news["data"]["headlines"]
+    age, text = describe_age(headlines), format_headlines(headlines)
 
     def check(output):
         used = {number for theme in output.themes for number in theme.headline_numbers}
         if not used <= set(range(1, len(headlines) + 1)):
             raise RuleBroken("a theme points to a headline that does not exist")
+        check_figures(output, f"{age}\n{text}")
 
     task = TASK.format(
         company=company,
-        age=describe_age(headlines),
-        headlines=wrap_untrusted(format_headlines(headlines)),
+        age=age,
+        headlines=wrap_untrusted(text),
     )
     return run_agent(NAME, ROLE, GOAL, task, NewsOutput, llm, check)

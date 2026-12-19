@@ -63,3 +63,12 @@ class SentimentOutput(BaseModel):
     positive: LongText
     negative: LongText
     doubts: LongText
+
+
+class ManagerOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    overview: LongText
+    agreement: LongText
+    disagreement: LongText
+    risk: LongText
