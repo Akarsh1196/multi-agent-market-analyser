@@ -19,9 +19,9 @@ Short notes on why things are the way they are. Keep this under one page.
 - **News filter:** a simple word match, not an AI model. It is strict, so it can miss useful stories. Not measured yet.
 
 ## LLM and agents
-- **Gemini free tier** (`gemini-3.1-flash-lite`), set in `.env`. It allows 15 requests per minute. Five agents with retries can use 10 per report, so Phase 4 needs a limit.
+- **Gemini free tier** (`gemini-3.1-flash-lite`), set in `.env`. It allows 15 requests per minute. One report uses 6 calls, or up to 12 with retries, so Phase 4 needs a limit.
 - **CrewAI telemetry and tracing are off.**
-- **We check the JSON ourselves:** one retry, then "agent failed", with a 90 second limit. An extra comma at the end is accepted, because it caused 6 of 10 HDFCBANK.NS answers to need a retry.
+- **We check the JSON ourselves:** one retry, then "agent failed", with a 90 second limit. An extra comma at the end is accepted.
 - **Headlines are marked as data.** This lowers the risk of prompt injection but does not remove it. Block rate: planned for Phase 4.
 
 ## Calculated numbers
@@ -34,13 +34,18 @@ Short notes on why things are the way they are. Keep this under one page.
 ## Sentiment (FinBERT, a real AI model)
 - **Runs on this computer,** pinned to one exact version. Licence CC BY-NC-SA 4.0: non-commercial use, with credit.
 - **Only titles that name the company are scored.** The overall mood is a simple rule on the average score (limit 0.2, not tuned).
-- **It makes mistakes:** "Faces Margin and Leadership Challenges" got 86% positive. With only 8 headlines, one label matters: HDFCBANK.NS scored 0.29 (positive), but a neutral score for that headline would give 0.19 (mixed). The LLM may question a label but never changes a score.
+- **It makes mistakes:** "Faces Margin and Leadership Challenges" got 86% positive. Without that mistake, HDFCBANK.NS would drop from positive (0.29) to mixed (0.19). The LLM may question a label but never changes a score.
 - **Do not test it on Financial PhraseBank.** FinBERT was trained on it, so the result would look too good. Use FiQA in Phase 4, after checking for overlap.
+
+## Manager
+- **Python finds where the areas agree and disagree** (`analysis/signals.py`), and the LLM explains it. When the LLM had to find it with numbered facts, 9 of 12 answers failed the checks, and it invented links such as "debt" and "supply deals".
+- **Only price trend, business growth and headline mood are compared.** News uses the same headlines as Sentiment, and risk has a size, not a direction. "Positive" describes the past. It is not a rating.
+- **Python writes the warnings and the disclaimer,** so the LLM cannot leave them out. If an agent fails, the report names it and continues.
 
 ## Rules in code, because the prompt alone was not enough
 - Every figure must be in the facts, and "above/below" or "grew/fell" must keep its direction (`agents/numbers.py`).
-- Fundamentals: no opinions such as "expensive", and a year without a rise must be named. Sentiment: no hidden advice such as "bargain".
-- **Still not caught by code:** numbers written as words, a correct figure used for the wrong thing, or a wrong conclusion from correct figures. Found by reading: the News agent used a "Lagging" headline for a positive theme, and the Risk agent called AAPL calmer than the market (fixed by adding a fact).
+- Fundamentals, Sentiment and Manager: no advice, forecasts or opinions such as "expensive". Fundamentals must name a year without a rise.
+- **Still not caught by code:** numbers written as words, a correct figure used for the wrong thing, or a wrong conclusion from correct figures. Found by reading: a "Lagging" headline used for a positive theme, and evidence called weak where Python did not.
 - These checks were tried on a few practice stocks only. Real measurement on unseen stocks is planned for Phase 4.
 
 ## Practice stocks: never use these in the evaluation set
