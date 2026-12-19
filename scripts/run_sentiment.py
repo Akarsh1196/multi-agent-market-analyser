@@ -11,7 +11,7 @@ from tools.news import get_news
 
 def main():
     llm, ticker, company = start()
-    sentiment = get_sentiment(get_news(ticker, company))
+    sentiment = get_sentiment(get_news(ticker, company), ticker, company)
     stop_if_failed(sentiment)
     data = sentiment["data"]
     facts = f"{describe_facts(data)}\n\nLabels by FinBERT (an AI model on this computer, it can be wrong):\n{list_headlines(data)}"

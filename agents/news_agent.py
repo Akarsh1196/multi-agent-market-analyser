@@ -28,7 +28,11 @@ More rules:"""
 
 def describe_age(headlines):
     days = newest_age_days(headlines)  # worked out in Python, because the LLM does not know today's date
-    return "The headlines have no dates." if days is None else f"The newest headline is {days} days old."
+    if days is None:
+        return "The headlines have no dates."
+    if days == 0:
+        return "The newest headline is from today."
+    return f"The newest headline is {days} day{'' if days == 1 else 's'} old."
 
 
 def format_headlines(headlines):

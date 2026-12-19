@@ -25,9 +25,9 @@ def test_summary_matches_hand_calculations(scores, average, overall):
 
 def test_each_headline_gets_its_own_label(monkeypatch):
     monkeypatch.setattr(sentiment, "score_texts", lambda texts: [GOOD, BAD, PLAIN])
-    data = sentiment.get_sentiment(make_news("Up", "Down", "Meeting"))["data"]
+    data = sentiment.get_sentiment(make_news("FAKE up", "FAKE down", "FAKE meets"), "FAKE.NS", "Fake Motors")["data"]
     assert [(item["title"], item["label"]) for item in data["headlines"]] == [
-        ("Up", "positive"), ("Down", "negative"), ("Meeting", "neutral")
+        ("FAKE up", "positive"), ("FAKE down", "negative"), ("FAKE meets", "neutral")
     ]
     assert data["headlines"][0]["confidence"] == 0.8
     assert data["counts"] == {"positive": 1, "negative": 1, "neutral": 1}
@@ -38,10 +38,19 @@ def test_missing_model_is_a_clear_error(monkeypatch):
         raise sentiment.ModelMissing("FinBERT is not downloaded")
 
     monkeypatch.setattr(sentiment, "score_texts", fail)
-    answer = sentiment.get_sentiment(make_news("Up"))
+    answer = sentiment.get_sentiment(make_news("FAKE up"), "FAKE.NS", "Fake Motors")
     assert answer["ok"] is False and "not downloaded" in answer["error"]
 
 
 def test_failed_news_is_passed_on():
     failed = {"ok": False, "error": "no internet"}
-    assert sentiment.get_sentiment(failed) is failed
+    assert sentiment.get_sentiment(failed, "FAKE.NS", "Fake Motors") is failed
+
+
+def test_titles_that_do_not_name_the_company_are_skipped(monkeypatch):
+    monkeypatch.setattr(sentiment, "score_texts", lambda texts: [GOOD] * len(texts))
+    news = make_news("FAKE wins a deal", "Other company grows")
+    data = sentiment.get_sentiment(news, "FAKE.NS", "Fake Motors")["data"]
+    assert [item["title"] for item in data["headlines"]] == ["FAKE wins a deal"] and data["skipped"] == 1
+    none_left = sentiment.get_sentiment(make_news("Other company grows"), "FAKE.NS", "Fake Motors")
+    assert "not enough data" in none_left["error"]

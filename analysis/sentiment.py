@@ -6,6 +6,7 @@ It does not know if the news is really good or bad for the share, and it makes m
 
 from functools import lru_cache
 
+from tools.news import is_relevant
 from tools.result import make_error
 
 MODEL = "ProsusAI/finbert"
@@ -64,11 +65,17 @@ def summarize(scores):
     return {"labels": labels, "counts": counts, "average": round(average, 2), "overall": overall}
 
 
-def get_sentiment(news):
-    """news is the result of tools.news.get_news(). Only the titles are scored."""
+def get_sentiment(news, ticker, name):
+    """news is the result of tools.news.get_news().
+
+    Only titles are scored, so titles that do not name the company are skipped.
+    """
     if not news["ok"]:
         return news
-    headlines = news["data"]["headlines"]
+    headlines = [item for item in news["data"]["headlines"] if is_relevant(item["title"], ticker, name)]
+    if not headlines:
+        return make_error("not enough data: no headline title names this company", news["source"])
+    skipped = len(news["data"]["headlines"]) - len(headlines)
     try:
         scores = score_texts([item["title"] for item in headlines])
     except ModelMissing as error:
@@ -78,4 +85,4 @@ def get_sentiment(news):
         {**item, "label": label, "confidence": round(score[label], 2)}
         for item, label, score in zip(headlines, summary.pop("labels"), scores)
     ]
-    return {**news, "data": {"model": MODEL, "headlines": scored, **summary}}
+    return {**news, "data": {"model": MODEL, "headlines": scored, "skipped": skipped, **summary}}
