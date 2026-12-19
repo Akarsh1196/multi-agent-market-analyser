@@ -35,3 +35,12 @@ class TechnicalOutput(BaseModel):
     trend: LongText
     momentum: LongText
     levels: LongText
+
+
+class RiskOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    overview: LongText
+    volatility: LongText
+    drawdown: LongText
+    beta: LongText
