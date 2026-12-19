@@ -65,16 +65,10 @@ class SentimentOutput(BaseModel):
     doubts: LongText
 
 
-class Point(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    text: LongText
-    facts: list[str] = Field(min_length=2, max_length=4, description='Numbers of the facts used, such as "T2"')
-
-
 class ManagerOutput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     overview: LongText
-    agreements: list[Point] = Field(max_length=3)
-    disagreements: list[Point] = Field(max_length=3)
+    agreement: LongText
+    disagreement: LongText
+    risk: LongText

@@ -9,10 +9,8 @@ from analysis.risk import find_market, get_risk
 from analysis.sentiment import get_sentiment
 from analysis.technical import get_technical
 from tools.fundamentals import get_fundamentals
-from tools.news import get_news, newest_age_days
+from tools.news import OLD_NEWS_DAYS, get_news, newest_age_days
 from tools.prices import get_prices
-
-OLD_NEWS_DAYS = 14
 
 # The order used in the report.
 RUNNERS = {

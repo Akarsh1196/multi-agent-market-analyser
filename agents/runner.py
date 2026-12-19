@@ -18,7 +18,8 @@ MAX_SECONDS = 90  # CrewAI may otherwise wait very long when a rate limit is hit
 # Added to the task of every agent.
 RULES = """
 - Do not calculate anything. Only repeat figures that are given to you.
-- Never tell the reader to buy, sell or hold, and never give a price target.
+- Never tell the reader to buy, sell or hold, never give a price target, and never say what investors should do.
+- Do not call a price or a valuation cheap, expensive, high, low, a premium, a bargain or an opportunity.
 - Report bad news as clearly as good news. Do not soften it.
 - Use simple English. Explain any technical word in a few words."""
 

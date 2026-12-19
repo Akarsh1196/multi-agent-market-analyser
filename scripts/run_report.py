@@ -15,16 +15,6 @@ def show_progress(result):
     print(f"  {result['agent']:13}{state}", flush=True)
 
 
-def print_points(title, points):
-    print(f"\n{title}")
-    for point in points or []:
-        print(f"* {point['text']}")
-        for fact in point["facts"]:
-            print(f"    [{fact['agent']}] {fact['text']}")
-    if not points:
-        print("* none found")
-
-
 def print_agent(name, result, headlines):
     print(f"\n--- {name.upper()} ---")
     if not result["ok"]:
@@ -44,11 +34,13 @@ def print_report(report):
     manager = report["manager"]
     print(f"\n===== REPORT: {report['company']} ({report['ticker']}) =====")
     if manager["ok"]:
-        print(f"\n{manager['output']['overview']}")
-        print_points("WHERE THE AGENTS AGREE", manager["output"]["agreements"])
-        print_points("WHERE THEY DISAGREE", manager["output"]["disagreements"])
+        for part, text in manager["output"].items():
+            print(f"\n{part.upper()}\n{text}")
     else:
         print(f"\nNo summary: {manager['error']}")
+    print("\nCOMPARISON (simple rules in Python)")
+    for line in report["comparison"]:
+        print(f"* {line}")
     print("\nWEAK POINTS OF THIS REPORT")
     for warning in report["warnings"] or ["none found"]:
         print(f"* {warning}")
