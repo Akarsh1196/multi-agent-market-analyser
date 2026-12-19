@@ -3,6 +3,9 @@
 from datetime import date
 
 
+SAME_PACE = 1  # percentage points. A smaller gap between two growth figures counts as "about the same"
+
+
 def growth(old, new, years=1):
     """Average yearly growth in percent. Growth from a loss or from zero has no useful meaning: None."""
     if old is None or new is None or old <= 0 or new <= 0:
@@ -17,7 +20,7 @@ def _years_between(first, last):
 def yearly_changes(rows, name):
     """Latest yearly value, its growth in one year, the average growth, and which years had no rise."""
     known = [(row["year_end"], row[name]) for row in rows if row[name] is not None]
-    result = {"year_end": None, "latest": None, "one_year": None, "per_year": None, "years": None, "compared": 0, "no_rise": []}
+    result = {"year_end": None, "latest": None, "one_year": None, "per_year": None, "years": None, "pace": None, "compared": 0, "no_rise": []}
     if not known:
         return result
     last_day, latest = known[-1]
@@ -32,7 +35,17 @@ def yearly_changes(rows, name):
     years = _years_between(known[0][0], last_day)
     if years > 1:
         result.update(per_year=growth(known[0][1], latest, years), years=years)
+    result["pace"] = compare_pace(result["one_year"], result["per_year"])
     return result
+
+
+def compare_pace(one_year, average):
+    """Was the latest rise slower or faster than the average? None if there was no rise."""
+    if one_year is None or average is None or one_year <= 0:
+        return None
+    if abs(one_year - average) < SAME_PACE:
+        return "about the same"
+    return "slower" if one_year < average else "faster"
 
 
 def _percent(fraction):

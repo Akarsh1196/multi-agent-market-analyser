@@ -9,7 +9,7 @@ from analysis.fundamentals import get_analysis
 from analysis.risk import get_risk
 from analysis.signals import find_signals
 from tests.fakes import FakeLLM
-from tests.test_fundamentals_analysis import make_fundamentals
+from tests.test_fundamentals_analysis import make_fundamentals, make_years
 from tests.test_news_agent import make_news
 from tests.test_risk import WAVE, make_closes, make_prices
 from tests.test_signals import make_data
@@ -57,6 +57,12 @@ def test_analyst_text_stays_between_the_data_markers():
 )
 def test_invented_figures_and_advice_are_rejected(overview, problem):
     assert problem in run(*[make_answer(overview)] * 2)[0]["error"]
+
+
+def test_manager_must_mention_a_slowdown():
+    data = {**DATA, "fundamentals": get_analysis(make_fundamentals(make_years(100e9, 120e9, 124e9)))}
+    llm = FakeLLM(*[make_answer("Revenue rose.")] * 2)
+    assert "slower than the average" in run_manager_agent("Fake Motors", data, RESULTS, [], SIGNALS, llm)["error"]
 
 
 def test_figures_from_headlines_are_known():

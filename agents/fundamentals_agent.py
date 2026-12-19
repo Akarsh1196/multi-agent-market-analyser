@@ -20,7 +20,8 @@ TASK = """Explain these facts about {company}:
 Write five short parts of 1 to 4 sentences each:
 - overview: what the numbers say together about the business, good and bad, in words. Do not just repeat them
 - valuation: how the share price compares with profit and net assets
-- growth: how revenue and profit changed. Say which period each figure covers, and name every year without a rise
+- growth: how revenue and profit changed. Say which period each figure covers, and name every year without a rise.
+  If the facts say growth was slower than the average, say so with the word "slower"
 - debt: debt compared with cash and equity
 - margins: how much of its revenue the company keeps, and its return on equity
 
@@ -66,6 +67,9 @@ def _year(name, values, currency):
         text += f". It rose in {rises} of the last {values['compared']} years"
         if values["no_rise"]:
             text += f", but not in the year to {' and the year to '.join(values['no_rise'])}"
+    if values["pace"]:
+        pace = "about the same as" if values["pace"] == "about the same" else f"{values['pace']} than"
+        text += f". Growth in the latest year was {pace} the average over {values['years']} years"
     return text
 
 
@@ -131,6 +135,13 @@ def check_growth(output, data):
             raise RuleBroken(f"it did not mention that the year to {day} had no rise")
 
 
+def check_pace(output, data):
+    """Reject answers that hide a slowdown. Saying only "it rose" sounds better than the facts."""
+    is_slower = "slower" in (data["revenue"]["pace"], data["net_income"]["pace"])
+    if is_slower and "slow" not in all_text(output.model_dump()).lower():
+        raise RuleBroken("it did not say that growth in the latest year was slower than the average")
+
+
 def run_fundamentals_agent(company, analysis, llm):
     """analysis is the result of analysis.fundamentals.get_analysis()."""
     if not analysis["ok"]:
@@ -142,5 +153,6 @@ def run_fundamentals_agent(company, analysis, llm):
         check_figures(output, facts)
         check_opinions(output)
         check_growth(output, analysis["data"])
+        check_pace(output, analysis["data"])
 
     return run_agent(NAME, ROLE, GOAL, task, FundamentalsOutput, llm, check)

@@ -56,14 +56,17 @@ Rules:
 - The areas cover different periods: the trend covers months, growth covers a quarter and a year, and the mood
   covers recent headlines. Say which period a figure covers.
 - If a fact shows a year without a rise, do not call the growth consistent.
+- If growth was slower than the average, say so in the overview with the word "slower", and name revenue or profit.
 - Call evidence weak only where the comparison does.
-- For bumpiness use volatility and max drawdown, and leave beta to the risk analyst. The max drawdowns of the stock
-  and the market can be on different dates, so do not say they happened at the same time.
+- For bumpiness use volatility and max drawdown, and leave beta to the risk analyst.
 - If an analyst could not run, say that this part is missing. Do not fill it with guesses.
 - The directions describe the past. Do not call them an outlook or a sign of what comes next.
 - Do not give an overall rating or score, and do not predict anything."""
 
-RISK_PART = "1 to 3 sentences. How bumpy the price was in the past, compared with the market if that is given"
+RISK_PART = (
+    "2 or 3 sentences. How bumpy the price was in the past, compared with the market if that is given. "
+    "Then the biggest fall with its start and end dates (day, month and year), and what the market did on those same dates"
+)
 # Without this, the LLM filled the empty part with price levels from the Technical agent.
 NO_RISK_PART = 'write exactly "This part is missing, because the Risk agent could not run." and nothing else'
 
@@ -83,6 +86,8 @@ def run_manager_agent(company, data, results, warnings, signals, llm):
     def check(output):
         check_figures(output, "\n".join([facts, comparison, weak, headlines]))
         check_opinions(output)
+        if "fundamentals" in worked:
+            fundamentals_agent.check_pace(output, data["fundamentals"]["data"])
 
     task = TASK.format(
         # The analysts' text is partly based on news, so it is untrusted too.
