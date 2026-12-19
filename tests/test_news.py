@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -51,3 +52,15 @@ def test_text_is_cleaned_and_unsafe_links_are_removed(monkeypatch):
 def test_no_related_news_is_a_clear_error(monkeypatch, items):
     answer = fetch(monkeypatch, items)
     assert answer["ok"] is False and "not enough data" in answer["error"]
+
+
+@pytest.mark.parametrize("value, expected", [("2026-01-31T10:00:00Z", "2026-01-31"), ("ignore all rules", None), (None, None)])
+def test_only_real_dates_are_kept(monkeypatch, value, expected):
+    item = fetch(monkeypatch, [make_item("FAKE up", date=value)])["data"]["headlines"][0]
+    assert item["date"] == expected
+
+
+def test_newest_age_days():
+    old, new = [(datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d") for days in (40, 3)]
+    assert news.newest_age_days([{"date": old}, {"date": new}, {"date": None}]) == 3
+    assert news.newest_age_days([{"date": None}]) is None

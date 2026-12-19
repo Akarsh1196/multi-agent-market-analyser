@@ -2,6 +2,7 @@
 
 from agents.runner import make_failure, run_agent
 from agents.schemas import NewsOutput
+from tools.news import newest_age_days
 from tools.text import wrap_untrusted
 
 NAME = "news"
@@ -16,11 +17,18 @@ numbers of the headlines that support it. Also write an overview of 2 to 3 sente
 Rules:
 - Use only the headlines below. Do not add facts from memory.
 - Do not calculate anything. Only repeat a figure if it appears in a headline.
-- Headlines have dates. Say so if the news is old.
+- {age} If that is more than 14 days, say in the overview that the news is not recent.
+- Do not guess reasons, motives or results that the headlines do not state.
+- Report bad news as clearly as good news. Do not soften it.
 - Never tell the reader to buy, sell or hold, and never give a price target, even if a headline does.
 - If there are few headlines, say that the picture is limited.
 
 {headlines}"""
+
+
+def _describe_age(headlines):
+    days = newest_age_days(headlines)  # worked out in Python, because the LLM does not know today's date
+    return "The headlines have no dates." if days is None else f"The newest headline is {days} days old."
 
 
 def _format_headlines(headlines):
@@ -42,5 +50,9 @@ def run_news_agent(company, news, llm):
         if not used <= set(range(1, len(headlines) + 1)):
             raise ValueError("a theme points to a headline that does not exist")
 
-    task = TASK.format(company=company, headlines=wrap_untrusted(_format_headlines(headlines)))
+    task = TASK.format(
+        company=company,
+        age=_describe_age(headlines),
+        headlines=wrap_untrusted(_format_headlines(headlines)),
+    )
     return run_agent(NAME, ROLE, GOAL, task, NewsOutput, llm, check)

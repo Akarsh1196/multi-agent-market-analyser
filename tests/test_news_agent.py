@@ -50,3 +50,10 @@ def test_html_in_the_llm_answer_is_removed():
     answer = make_answer([1], overview="<img src=x onerror=alert(1)>There is some news.")
     output = run_news_agent("Fake Motors", make_news("One"), FakeLLM(answer))["output"]
     assert output["overview"] == "There is some news."
+
+
+def test_prompt_tells_the_llm_how_old_the_news_is(monkeypatch):
+    monkeypatch.setattr("agents.news_agent.newest_age_days", lambda headlines: 27)
+    llm = FakeLLM(make_answer([1]))
+    run_news_agent("Fake Motors", make_news("One"), llm)
+    assert "The newest headline is 27 days old." in llm.prompts[0]

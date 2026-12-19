@@ -7,7 +7,7 @@ import sys
 
 from agents.llm import MissingKey, get_llm
 from agents.news_agent import run_news_agent
-from tools.news import get_news
+from tools.news import get_news, newest_age_days
 from tools.ticker import validate_ticker
 
 
@@ -35,7 +35,9 @@ def main():
         print(f"\n* {theme['title']}\n  {theme['explanation']}")
         for number in theme["headline_numbers"]:
             print(f"    [{number}] {headlines[number - 1]['date']}  {headlines[number - 1]['title']}")
+    days = newest_age_days(headlines)
     print(f"\nHeadlines: {news['source']}, fetched {news['fetched_at']}")
+    print("Newest headline: " + ("no date" if days is None else f"{days} days old"))
     print(f"Written by: {answer['model']} (LLM), {answer['llm_calls']} call(s)")
     print("For research and learning only. Not financial advice.")
     return 0
