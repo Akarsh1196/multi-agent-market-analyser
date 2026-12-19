@@ -31,7 +31,7 @@ def print_footer(data, answer):
 
 def explain(title, result, facts, run):
     """Print the calculated facts, then the LLM's explanation. run() calls the agent."""
-    print(f"{title}\n\nCalculated in Python:\n{facts}")
+    print(f"{title}\n\nWorked out before the LLM:\n{facts}")
     answer = run()
     stop_if_failed(answer)
     print("\nExplained by the LLM:")

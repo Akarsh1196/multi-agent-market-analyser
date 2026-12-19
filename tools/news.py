@@ -15,6 +15,10 @@ KEEP_COUNT = 10
 COMPANY_ENDINGS = {"limited", "ltd", "inc", "incorporated", "corporation", "corp", "company", "co", "plc"}
 
 
+def _name_words(name):
+    return [word for word in name.replace(",", " ").split() if word.lower().strip(".") not in COMPANY_ENDINGS]
+
+
 def is_relevant(text, ticker, name):
     """True if the text mentions the company. This is a simple word match, not an AI model.
 
@@ -22,8 +26,7 @@ def is_relevant(text, ticker, name):
     for example "TCS" or "Tata Consultancy".
     """
     symbol = ticker.split(".")[0]
-    words = [word for word in name.replace(",", " ").split() if word.lower().strip(".") not in COMPANY_ENDINGS]
-    short_name = " ".join(words[:2])
+    short_name = " ".join(_name_words(name)[:2])
 
     if short_name and re.search(rf"(?<!\w){re.escape(short_name)}(?!\w)", text, re.IGNORECASE):
         return True
@@ -32,6 +35,16 @@ def is_relevant(text, ticker, name):
     # Short symbols must be in capitals, so "IT" does not match the word "it".
     flags = re.IGNORECASE if len(symbol) > 4 else 0
     return re.search(rf"(?<!\w){re.escape(symbol)}(?!\w)", text, flags) is not None
+
+
+def title_names_company(title, ticker, name):
+    """A looser check, for stories that already passed is_relevant(): the first word of the name is enough.
+
+    Headlines often shorten names. "HDFC is lagging" is about HDFC Bank.
+    """
+    words = [word for word in _name_words(name) if word.lower() != "the"]
+    first_word = bool(words) and re.search(rf"(?<!\w){re.escape(words[0])}(?!\w)", title) is not None
+    return first_word or is_relevant(title, ticker, name)
 
 
 def _read_date(value):

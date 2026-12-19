@@ -14,6 +14,7 @@ GOAL = "Explain the numbers of a company's business to someone who is new to inv
 PRICE_OPINION = re.compile(
     r"\b(cheap|expensive|overvalued|undervalued|overpriced|underpriced|bargain|attractive|premium"
     r"|(?:high|low) (?:price-to-book|p/e|valuation))\b", re.IGNORECASE)
+SAME_PRICE = ". Both figures use the same share price"
 EVERY_YEAR = re.compile(r"\b(consistent|consistently|steady|steadily)\b", re.IGNORECASE)
 
 TASK = """Explain these facts about {company}:
@@ -33,7 +34,8 @@ Rules:
 - Do not call margins stable or improving. The facts only give one period.
 - Missing data says nothing about the company. It only means that our source does not have it.
 - Do not give reasons for a change, or compare with other companies. The facts do not contain them.
-- Use the explanations of the terms that are given in the facts.
+- Use the explanations of the terms that are given in the facts. Do not add your own meaning, also not in the overview.
+- The P/E figures do not show what investors think or whether they disagree.
 - If a fact says "not enough data" or "does not apply", say so. Do not guess."""
 
 
@@ -48,9 +50,9 @@ def _compare_pe(facts):
     if past is None or expected is None:
         return ""
     if expected < past:
-        return ". It is lower than the P/E on past profit, which means analysts expect profit per share to rise"
+        return f". It is lower than the P/E on past profit only because analysts expect profit per share to rise{SAME_PRICE}"
     if expected > past:
-        return ". It is higher than the P/E on past profit, which means analysts expect profit per share to fall"
+        return f". It is higher than the P/E on past profit only because analysts expect profit per share to fall{SAME_PRICE}"
     return ""
 
 

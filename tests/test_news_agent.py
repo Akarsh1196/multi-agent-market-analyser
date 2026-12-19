@@ -52,8 +52,9 @@ def test_html_in_the_llm_answer_is_removed():
     assert output["overview"] == "There is some news."
 
 
-def test_prompt_tells_the_llm_how_old_the_news_is(monkeypatch):
-    monkeypatch.setattr("agents.news_agent.newest_age_days", lambda headlines: 27)
+@pytest.mark.parametrize("days, text", [(27, "is 27 days old."), (1, "is 1 day old."), (0, "is from today.")])
+def test_prompt_tells_the_llm_how_old_the_news_is(monkeypatch, days, text):
+    monkeypatch.setattr("agents.news_agent.newest_age_days", lambda headlines: days)
     llm = FakeLLM(make_answer([1]))
     run_news_agent("Fake Motors", make_news("One"), llm)
-    assert "The newest headline is 27 days old." in llm.prompts[0]
+    assert f"The newest headline {text}" in llm.prompts[0]

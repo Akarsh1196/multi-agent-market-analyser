@@ -26,12 +26,16 @@ Rules:
 More rules:"""
 
 
-def _describe_age(headlines):
+def describe_age(headlines):
     days = newest_age_days(headlines)  # worked out in Python, because the LLM does not know today's date
-    return "The headlines have no dates." if days is None else f"The newest headline is {days} days old."
+    if days is None:
+        return "The headlines have no dates."
+    if days == 0:
+        return "The newest headline is from today."
+    return f"The newest headline is {days} day{'' if days == 1 else 's'} old."
 
 
-def _format_headlines(headlines):
+def format_headlines(headlines):
     lines = []
     for number, item in enumerate(headlines, start=1):
         line = f"{number}. [{item['date'] or 'no date'}] {item['title']}"
@@ -52,7 +56,7 @@ def run_news_agent(company, news, llm):
 
     task = TASK.format(
         company=company,
-        age=_describe_age(headlines),
-        headlines=wrap_untrusted(_format_headlines(headlines)),
+        age=describe_age(headlines),
+        headlines=wrap_untrusted(format_headlines(headlines)),
     )
     return run_agent(NAME, ROLE, GOAL, task, NewsOutput, llm, check)

@@ -3,9 +3,9 @@
 Run:  .venv/bin/python -m scripts.run_news TCS.NS
 """
 
-from agents.news_agent import run_news_agent
+from agents.news_agent import describe_age, run_news_agent
 from scripts.common import print_footer, start, stop_if_failed
-from tools.news import get_news, newest_age_days
+from tools.news import get_news
 
 
 def main():
@@ -20,8 +20,7 @@ def main():
         print(f"\n* {theme['title']}\n  {theme['explanation']}")
         for number in theme["headline_numbers"]:
             print(f"    [{number}] {headlines[number - 1]['date']}  {headlines[number - 1]['title']}")
-    days = newest_age_days(headlines)
-    print("\nNewest headline: " + ("no date" if days is None else f"{days} days old"))
+    print(f"\n{describe_age(headlines)}")
     print_footer(news, answer)
 
 
