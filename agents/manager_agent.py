@@ -52,7 +52,7 @@ Write four parts:
 
 Rules:
 - Use only what is given above. Do not add facts from memory, and do not guess why something happened.
-- Follow the comparison exactly. If it says "nowhere", say that there is none. Do not look for others.
+- Follow the comparison exactly. If it found none, say so in plain words. Do not look for others.
 - The areas cover different periods: the trend covers months, growth covers a quarter and a year, and the mood
   covers recent headlines. Say which period a figure covers.
 - If a fact shows a year without a rise, do not call the growth consistent.

@@ -7,10 +7,10 @@ from agents.runner import RuleBroken
 
 MISSING = "not enough data"
 
-# Advice, and opinions about the price. Calling a price high or low needs a comparison, and we have none.
+# Advice, forecasts, and opinions about the price. Calling a price high or low needs a comparison, and we have none.
 OPINION = re.compile(
     r"\b(cheap|expensive|overvalued|undervalued|overpriced|underpriced|bargains?|attractive|premium"
-    r"|opportunit(?:y|ies)|price targets?|(?:high|low) (?:price-to-book|p/e|valuation)"
+    r"|opportunit(?:y|ies)|price targets?|(?:positive|negative|strong|weak) outlook|(?:high|low) (?:price-to-book|p/e|valuation)"
     r"|(?:buy|sell|hold) (?:the |this |these )?(?:stock|share)s?|investors should)\b", re.IGNORECASE)
 
 
@@ -52,7 +52,7 @@ def all_text(value):
 def check_opinions(output):
     # Only words from our own list are repeated, so this cannot carry injected text.
     if found := OPINION.search(all_text(output.model_dump())):
-        raise RuleBroken(f'do not say "{found[0].lower()}", it sounds like advice or an opinion about the price')
+        raise RuleBroken(f'do not say "{found[0].lower()}", it sounds like advice, a forecast or an opinion about the price')
 
 
 def check_figures(output, facts):

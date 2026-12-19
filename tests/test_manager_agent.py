@@ -52,7 +52,8 @@ def test_analyst_text_stays_between_the_data_markers():
 
 @pytest.mark.parametrize(
     "overview, problem",
-    [("Profit will double to 77%.", "77"), ("This is a good time to buy the stock.", "sounds like advice")],
+    [("Profit will double to 77%.", "77"), ("This is a good time to buy the stock.", "sounds like advice"),
+     ("Both areas show a positive outlook.", "forecast")],
 )
 def test_invented_figures_and_advice_are_rejected(overview, problem):
     assert problem in run(*[make_answer(overview)] * 2)[0]["error"]
@@ -83,6 +84,6 @@ def test_report_is_still_built_when_agents_fail(monkeypatch):
     seen = []
     report = build_report("FAKE.NS", "Fake Motors", FakeLLM, lambda result: seen.append(result["agent"]))
     assert report["manager"]["ok"] is False and len(report["warnings"]) == 5
-    assert "They agree: nowhere" in report["comparison"]
+    assert "They agree: no areas with the same clear direction" in report["comparison"]
     assert report["disclaimer"] == DISCLAIMER and report["llm_calls"] == 0
     assert sorted(seen) == sorted([*names, "manager"]) and seen[-1] == "manager"

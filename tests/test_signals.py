@@ -55,4 +55,4 @@ def test_old_or_few_headlines_are_weak_evidence(monkeypatch, days, headlines, we
 def test_failed_data_gives_no_directions():
     signals = find_signals({"technical": FAILED, "fundamentals": FAILED, "sentiment": FAILED})
     assert [signal["direction"] for signal in signals] == [None, None, None]
-    assert "They agree: nowhere" in describe_signals(signals)
+    assert "They agree: no areas with the same clear direction" in describe_signals(signals)

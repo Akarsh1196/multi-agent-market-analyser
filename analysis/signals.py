@@ -81,8 +81,8 @@ def describe_signals(signals):
     result = compare_signals(signals)
     agree = [f"{name} ({', '.join(areas)})" for name, areas in result["agree"].items()]
     disagree = [f"{name} ({', '.join(areas)})" for name, areas in result["disagree"].items()]
-    lines.append(f"They agree: {'; '.join(agree) or 'nowhere'}")
-    lines.append(f"They disagree: {' but '.join(disagree) or 'nowhere'}")
+    lines.append(f"They agree: {'; '.join(agree) or 'no areas with the same clear direction'}")
+    lines.append(f"They disagree: {' but '.join(disagree) or 'no areas with opposite directions'}")
     if result["unclear"]:
         lines.append(f"No clear direction: {', '.join(result['unclear'])}")
     return lines
