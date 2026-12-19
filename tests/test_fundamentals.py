@@ -14,7 +14,7 @@ def fetch(monkeypatch, info, table=None):
 
 def test_numbers_are_read_and_missing_ones_are_listed(monkeypatch):
     info = {"trailingPE": 20, "forwardPE": "Infinity", "debtToEquity": 50, "grossMargins": 0.0,
-            "mostRecentQuarter": 0, "currency": "INR", "financialCurrency": "USD"}
+            "mostRecentQuarter": 0, "currency": "INR", "financialCurrency": "USD", "sector": "Technology"}
     data = fetch(monkeypatch, info)["data"]
     assert data["metrics"]["pe_trailing"] == 20
     assert data["metrics"]["debt_to_equity"] == 0.5
@@ -22,6 +22,7 @@ def test_numbers_are_read_and_missing_ones_are_listed(monkeypatch):
     assert "pe_trailing" not in data["missing"]
     assert data["latest_quarter"] == "1970-01-01"
     assert (data["price_currency"], data["report_currency"]) == ("INR", "USD")
+    assert data["sector"] == "Technology"
 
 
 def test_real_zero_is_not_treated_as_missing(monkeypatch):
