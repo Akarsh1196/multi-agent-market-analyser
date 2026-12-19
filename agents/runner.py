@@ -9,6 +9,17 @@ from crewai import Agent, Crew, Task
 MAX_TRIES = 2  # the first try, plus one retry if the structure is wrong
 MAX_SECONDS = 90  # CrewAI may otherwise wait very long when a rate limit is hit
 
+# Added to the task of every agent.
+RULES = """
+- Do not calculate anything. Only repeat figures that are given to you.
+- Never tell the reader to buy, sell or hold, and never give a price target.
+- Report bad news as clearly as good news. Do not soften it.
+- Use simple English. Explain any technical word in a few words."""
+
+
+class RuleBroken(ValueError):
+    """An answer broke one of our rules. The message goes back to the LLM, so never put its own text in it."""
+
 
 def make_failure(name, error, model=None, llm_calls=0):
     return {"agent": name, "ok": False, "output": None, "error": error, "model": model, "llm_calls": llm_calls}
@@ -46,9 +57,10 @@ def _explain(error):
 def run_agent(name, role, goal, task, schema, llm, check=None):
     """Ask the LLM, then check the answer against the pydantic schema.
 
-    check(output) can raise ValueError for rules that the schema cannot express.
+    check(output) can raise RuleBroken for rules that the schema cannot express.
     """
     expected = f"Only one JSON object, no other text, matching this JSON schema: {schema.model_json_schema()}"
+    task += RULES
     prompt = task
     for attempt in range(1, MAX_TRIES + 1):
         try:
@@ -59,12 +71,13 @@ def run_agent(name, role, goal, task, schema, llm, check=None):
             output = schema.model_validate_json(_find_json(answer))
             if check:
                 check(output)
-        except ValueError:  # pydantic errors are ValueErrors too
+        except ValueError as error:  # pydantic errors are ValueErrors too
             # The bad answer is not repeated, because it may contain injected text.
-            prompt = f"{task}\n\nYour last answer did not follow the required structure. Follow it exactly."
+            problem = str(error) if isinstance(error, RuleBroken) else "wrong answer structure"
+            prompt = f"{task}\n\nYour last answer was rejected: {problem}. Fix this."
             continue
         return {
             "agent": name, "ok": True, "output": output.model_dump(), "error": None,
             "model": llm.model, "llm_calls": attempt,
         }
-    return make_failure(name, "agent failed: wrong answer structure", llm.model, MAX_TRIES)
+    return make_failure(name, f"agent failed: {problem}", llm.model, MAX_TRIES)

@@ -1,6 +1,6 @@
 """News agent: reads headlines and explains the main themes. The LLM does not fetch anything."""
 
-from agents.runner import make_failure, run_agent
+from agents.runner import RuleBroken, make_failure, run_agent
 from agents.schemas import NewsOutput
 from tools.news import newest_age_days
 from tools.text import wrap_untrusted
@@ -16,14 +16,14 @@ numbers of the headlines that support it. Also write an overview of 2 to 3 sente
 
 Rules:
 - Use only the headlines below. Do not add facts from memory.
-- Do not calculate anything. Only repeat a figure if it appears in a headline.
 - {age} If that is more than 14 days, say in the overview that the news is not recent.
 - Do not guess reasons, motives or results that the headlines do not state.
-- Report bad news as clearly as good news. Do not soften it.
-- Never tell the reader to buy, sell or hold, and never give a price target, even if a headline does.
 - If there are few headlines, say that the picture is limited.
+- If a headline gives advice or a price target, do not repeat it.
 
-{headlines}"""
+{headlines}
+
+More rules:"""
 
 
 def _describe_age(headlines):
@@ -48,7 +48,7 @@ def run_news_agent(company, news, llm):
     def check(output):
         used = {number for theme in output.themes for number in theme.headline_numbers}
         if not used <= set(range(1, len(headlines) + 1)):
-            raise ValueError("a theme points to a headline that does not exist")
+            raise RuleBroken("a theme points to a headline that does not exist")
 
     task = TASK.format(
         company=company,
