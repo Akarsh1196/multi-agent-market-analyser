@@ -65,7 +65,7 @@ Rules:
 
 RISK_PART = (
     "2 or 3 sentences. How bumpy the price was in the past, compared with the market if that is given. "
-    "Then the biggest fall with its start and end month, and what the market did on those same dates"
+    "Then the biggest fall with its start and end dates (day, month and year), and what the market did on those same dates"
 )
 # Without this, the LLM filled the empty part with price levels from the Technical agent.
 NO_RISK_PART = 'write exactly "This part is missing, because the Risk agent could not run." and nothing else'
