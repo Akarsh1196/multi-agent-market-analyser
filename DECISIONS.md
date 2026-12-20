@@ -14,19 +14,18 @@ Short notes on why things are the way they are. Keep this under one page.
 ## Data tools
 - **yfinance errors are switched on.** By default "no internet" looked like "no such stock".
 - **3 tries in total,** but none for "not enough data" or a rate limit. Errors are never cached.
-- **Only company stocks** are accepted.
-- **News filter:** a simple word match, not an AI model. It can miss useful stories. Not measured yet.
+- **News filter:** a simple word match, not an AI model. Not measured yet.
 
 ## LLM and agents
-- **Gemini free tier** (`gemini-3.1-flash-lite`), set in `.env`. It allows 15 requests per minute. One report uses 6 calls, or up to 12 with our retries. On a rate limit CrewAI also repeats a call up to 3 times, which `llm_calls` does not count. Phase 4 must count real requests and limit them.
+- **Gemini free tier** (`gemini-3.1-flash-lite`), set in `.env`. It allows 15 requests a minute and 500 a day. A normal report uses 6 or 7 requests and 11,000 to 12,000 tokens (2 reports measured).
+- **Every real request is counted** in `agents/budget.py`, also the ones CrewAI repeats by itself. One report may use 12 requests or 40,000 tokens. Short limits are waited for, long ones stop the report. The scripts that run one agent have no limit.
 - **We check the JSON ourselves:** one retry, then "agent failed", with a 90 second limit.
 - **Headlines are marked as data.** This lowers the risk of prompt injection but does not remove it. Block rate: planned (Phase 4).
 
 ## Calculated numbers
-- **Company numbers come from Yahoo only.** No free source that clearly allows automated use was found for Indian companies.
-- **All numbers are plain maths** in `analysis/`. Trend, support and resistance are simple rules, not AI.
-- **Beta** uses one year of daily returns against the Nifty 50, Sensex or S&P 500.
-- **The stock's biggest fall is compared with the index on the same dates.** They are the stock's worst dates, so the index looks calmer.
+- **Company numbers come from Yahoo only.** No other free source clearly allows automated use for Indian companies.
+- **All numbers are plain maths** in `analysis/`.
+- **The stock's biggest fall is compared with the index on the same dates.** These are the stock's worst dates, so the index looks calmer.
 - **"Slower growth"** means the latest year is at least 1 point below the average (not tuned). An answer that leaves it out is rejected.
 - **Price-to-book is dropped when the share price and the reports use different currencies.** Yahoo gave 68.2 for TSM, where about 11 is right.
 - **Quarterly revenue growth is dropped when there is no yearly revenue to check it with** (HDFCBANK.NS showed 80.8%).
@@ -34,18 +33,17 @@ Short notes on why things are the way they are. Keep this under one page.
 ## Sentiment (FinBERT, a real AI model)
 - **Runs on this computer,** pinned to one exact version. Licence CC BY-NC-SA 4.0: non-commercial use, with credit.
 - **Only titles that name the company are scored.** The mood is a simple rule on the average (limit 0.2, not tuned).
-- **It makes mistakes:** "Faces Margin and Leadership Challenges" got 86% positive. Without that mistake, HDFCBANK.NS would drop from positive (0.29) to mixed (0.19). The LLM may question a label but never changes a score.
+- **It makes mistakes:** "Faces Margin and Leadership Challenges" got 86% positive. Without that mistake, HDFCBANK.NS would drop from positive (0.29) to mixed (0.19).
 - **Do not test it on Financial PhraseBank.** FinBERT was trained on it. Use FiQA in Phase 4, after checking for overlap.
 
 ## Manager
-- **Python finds where the areas agree and disagree** (`analysis/signals.py`), and the LLM explains it. When the LLM had to find it, 9 of 12 answers failed the checks, and it invented links.
+- **Python finds where the areas agree and disagree** (`analysis/signals.py`), and the LLM explains it. When the LLM had to find it, 9 of 12 answers failed the checks.
 - **Only price trend, business growth and headline mood are compared.** News shares its headlines with Sentiment, and risk has no direction. "Positive" describes the past and is not a rating.
-- **Python writes the warnings and the disclaimer.** If an agent fails, the report names it and continues.
-- **The flow exists twice:** plain Python (`manager_agent.py`) and LangGraph (`graph.py`). Facts, prompts, checks and the CrewAI calls are shared, and tests compare both reports. Python is the default. LangGraph shows the retry as a visible step. Its LangSmith tracing is off.
+- **The flow exists twice:** plain Python (`manager_agent.py`) and LangGraph (`graph.py`). Everything else is shared, and tests compare both reports. Python is the default. LangSmith tracing is off.
 
 ## Rules in code, because the prompt alone was not enough
 - Every figure must be in the facts, and "above/below" or "grew/fell" must keep its direction (`agents/numbers.py`).
-- Fundamentals, Sentiment and Manager: no advice, forecasts or opinions such as "expensive". Fundamentals must name a year without a rise.
+- Fundamentals, Sentiment and Manager: no advice, forecasts or opinions such as "expensive".
 - **Still not caught by code:** numbers written as words, a correct figure used for the wrong thing, or a wrong conclusion from correct figures.
 - Tried on a few practice stocks only. Measurement on unseen stocks is planned (Phase 4).
 
