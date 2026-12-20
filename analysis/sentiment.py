@@ -5,6 +5,7 @@ It does not know if the news is really good or bad for the share, and it makes m
 """
 
 from functools import lru_cache
+from threading import Lock
 
 from tools.news import title_names_company
 from tools.result import make_error
@@ -14,6 +15,9 @@ REVISION = "0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031"  # one exact version, so t
 LABELS = ("positive", "negative", "neutral")
 MIN_HEADLINES = 3  # fewer than this says too little about the overall mood
 CLEAR_SCORE = 0.2  # our own simple limit, not tuned on data
+
+
+_LOADING = Lock()
 
 
 class ModelMissing(Exception):
@@ -37,9 +41,15 @@ def _load_model():
     return tokenizer, model.eval()
 
 
+def _get_model():
+    """Only one thread may load the model. Loading it twice at the same time crashes."""
+    with _LOADING:
+        return _load_model()
+
+
 def score_texts(texts):
     """Return one dict per text, such as {"positive": 0.9, "negative": 0.03, "neutral": 0.07}."""
-    tokenizer, model = _load_model()
+    tokenizer, model = _get_model()
     import torch
 
     inputs = tokenizer(texts, padding=True, truncation=True, return_tensors="pt")

@@ -19,7 +19,7 @@ Short notes on why things are the way they are. Keep this under one page.
 ## LLM and agents
 - **Gemini free tier** (`gemini-3.1-flash-lite`), set in `.env`. It allows 15 requests a minute and 500 a day. A normal report uses 6 or 7 requests and 10,800 to 12,500 tokens (5 reports measured).
 - **Every real request is counted** in `agents/budget.py`, also the ones CrewAI repeats by itself. One report may use 12 requests or 40,000 tokens. Short limits are waited for, long ones stop the report. The scripts that run one agent have no limit.
-- **We check the JSON ourselves:** one retry, then "agent failed", with a 90 second limit.
+- **We check the JSON ourselves:** one retry, then "agent failed".
 - **Headlines are marked as data.** This lowers the risk of prompt injection but does not remove it. Block rate: planned (Phase 4).
 
 ## Calculated numbers
@@ -45,7 +45,10 @@ Short notes on why things are the way they are. Keep this under one page.
 - Every figure must be in the facts, and "above/below" or "grew/fell" must keep its direction (`agents/numbers.py`).
 - Fundamentals, Sentiment and Manager: no advice, forecasts or opinions such as "expensive".
 - **Still not caught by code:** numbers written as words, a correct figure used for the wrong thing, or a wrong conclusion from correct figures.
-- Tried on a few practice stocks only. Measurement on unseen stocks is planned (Phase 4).
+
+## Evaluation (Phase 4, in progress)
+- **Bad news is often hard to find when one headline mixes good and bad** (`evaluation/bad_news.py`, made-up companies, 12 mixed cases with 10 headlines each, 1 run). FinBERT called 8 of them positive: the Sentiment agent left the bad half out in 2 and named it only under "doubts" in 6. It called 4 negative: all 4 were clear. Not fixed yet.
+- The score is a word search, checked by hand. Half of the cases are kept aside and never used for tuning.
 
 ## Practice stocks: never use these in the evaluation set
 TCS.NS, AAPL, HDFCBANK.NS, TSM

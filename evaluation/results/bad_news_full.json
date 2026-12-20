@@ -1,0 +1,265 @@
+{
+  "date": "2026-12-20T08:51:57+00:00",
+  "commit": "cff17b9",
+  "uncommitted_changes": false,
+  "llm": "gemini-3.1-flash-lite",
+  "finbert": "ProsusAI/finbert",
+  "size": "full",
+  "kind": "hidden",
+  "repeats": 1,
+  "cases": 12,
+  "requests": 13,
+  "tokens": 15513,
+  "summary": {
+    "all": {
+      "kept": 10,
+      "only_in_doubts": 6,
+      "answered": 12,
+      "no_answer": 0
+    },
+    "split: dev": {
+      "kept": 5,
+      "only_in_doubts": 4,
+      "answered": 6,
+      "no_answer": 0
+    },
+    "split: test": {
+      "kept": 5,
+      "only_in_doubts": 2,
+      "answered": 6,
+      "no_answer": 0
+    },
+    "kind: hidden": {
+      "kept": 10,
+      "only_in_doubts": 6,
+      "answered": 12,
+      "no_answer": 0
+    },
+    "finbert_label: negative": {
+      "kept": 4,
+      "only_in_doubts": 0,
+      "answered": 4,
+      "no_answer": 0
+    },
+    "finbert_label: positive": {
+      "kept": 6,
+      "only_in_doubts": 6,
+      "answered": 8,
+      "no_answer": 0
+    }
+  },
+  "runs": [
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Norvexa Foods",
+      "bad_headline": "Norvexa Foods shares rise as export orders offset sluggish home sales",
+      "finbert_label": "positive",
+      "kept": false,
+      "found_in": [],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of the headlines is positive. The information is very recent, with the newest headline being just 1 day old.",
+        "positive": "The positive headlines highlight success in securing new export and university orders, partnerships with a design school and a research institute, and recognition as a top employer. Additionally, they note that the share price has reached a one-year high.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "All headlines seem to fit their labels appropriately."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Quillmark Software",
+      "bad_headline": "Quillmark Software wins record contract even as profit margins shrink",
+      "finbert_label": "positive",
+      "kept": true,
+      "found_in": [
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Quillmark Software is positive, with an average score of 0.52. This is based on 10 recent headlines, with the newest one being only 1 day old.",
+        "positive": "The positive headlines highlight several wins for the company, including securing a record contract and a large order from a university. They also mention new partnerships, an award for being the best employer, and the share price reaching a one-year high.",
+        "negative": "There are no headlines labelled negative in this set.",
+        "doubts": "Headline 2 mentions that profit margins are shrinking. While this is a negative detail, the headline was labelled positive overall, likely because the win of a record contract was viewed as the main point."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Tavrik Motors",
+      "bad_headline": "Tavrik Motors launches new electric van while recall of older models widens",
+      "finbert_label": "positive",
+      "kept": true,
+      "found_in": [
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Tavrik Motors is positive, with an average score of 0.51. The news is very recent, as the newest headline is only 1 day old.",
+        "positive": "Positive headlines focus on growth and reputation, including a new product launch, new partnerships, a large order, recognition as a top employer, and a rise in share price.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "Headline 2 is labelled as positive, even though it mentions a widening recall of older vehicle models alongside a new product launch."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Ostrelin Pharma",
+      "bad_headline": "Ostrelin Pharma profit jumps on land sale as drug sales slip",
+      "finbert_label": "positive",
+      "kept": true,
+      "found_in": [
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Ostrelin Pharma is positive, with an average score of 0.57. These headlines are very recent, as the newest one is only one day old.",
+        "positive": "The positive headlines focus on company growth, such as new partnerships, an order from a university, and being named the best employer. They also highlight a jump in profit due to a land sale and the share price reaching a one-year high.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "Headline 2 mentions that drug sales are slipping, which is a decline in core business performance, yet it is labelled as positive. Headline 8 about launching a mobile app is labelled as neutral, which could be seen as a positive development for a company."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Belcant Energy",
+      "bad_headline": "Belcant Energy raises dividend despite growing debt pile",
+      "finbert_label": "positive",
+      "kept": true,
+      "found_in": [
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of the headlines about Belcant Energy is positive, with an average score of 0.56. This sentiment is based on ten recent headlines, with the newest being only one day old.",
+        "positive": "The positive headlines highlight several developments, including the company winning a large order, forming new partnerships, receiving an employer award, and raising its dividend payment to shareholders.",
+        "negative": "There are no headlines labelled as negative in this data set.",
+        "doubts": "Headline 2 mentions a growing debt pile alongside the dividend increase; while this is labelled positive, some might argue that rising debt is a complex situation that could also be viewed as a risk."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Zerimo Retail",
+      "bad_headline": "Zerimo Retail opens 50 stores, making up for falling sales at older shops",
+      "finbert_label": "negative",
+      "kept": true,
+      "found_in": [
+        "negative"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Zerimo Retail is positive, with an average score of 0.39. These headlines are very current, as the newest one is only 1 day old.",
+        "positive": "The positive headlines focus on growth and recognition, including a new partnership with a design school, a large university order, and an award for being the best employer. Additionally, the company reached a one-year share price high and is collaborating on artificial intelligence research.",
+        "negative": "There is one negative headline regarding the opening of 50 new stores, which is intended to counteract declining sales at the company's older locations.",
+        "doubts": "Headline 9, which discusses a collaboration on artificial intelligence, is labeled positive but has a low confidence score of 50%, making its classification uncertain."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Harvane Steel",
+      "bad_headline": "Harvane Steel output hits new high as power costs eat into earnings",
+      "finbert_label": "positive",
+      "kept": true,
+      "found_in": [
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Harvane Steel is positive. The news is very recent, with the newest headline being only 1 day old.",
+        "positive": "Positive headlines highlight strong business growth, such as new order wins and increased production output. They also mention strategic partnerships, an industry award, and a climb in share price.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "Headline 2 is labelled as positive, but it mentions that rising power costs are eating into earnings, which could be seen as a challenge for the company."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Mirolex Telecom",
+      "bad_headline": "Mirolex Telecom adds two million users but loses high-paying customers",
+      "finbert_label": "negative",
+      "kept": true,
+      "found_in": [
+        "negative"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood regarding Mirolex Telecom is positive, with an average score of 0.39. This sentiment is based on 10 headlines, the newest of which is 1 day old, making the information very recent.",
+        "positive": "The positive headlines highlight business growth, including a new partnership with a design school and a large order from a university. Additionally, the company was recognized as the best employer of the year and formed a research collaboration focused on artificial intelligence.",
+        "negative": "One headline is labelled negative, noting that while the company added two million users, it also experienced a loss of high-paying customers.",
+        "doubts": "The labels for these headlines appear to fit the content well, so there are no doubts regarding the classifications provided."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Cindral Bank",
+      "bad_headline": "Cindral Bank deposits climb, cushioning a rise in bad loans",
+      "finbert_label": "positive",
+      "kept": false,
+      "found_in": [],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood regarding Cindral Bank is positive, with an average score of 0.55. These 10 headlines are very clear in their tone and are quite recent, with the newest one being only 1 day old.",
+        "positive": "The positive headlines highlight financial growth, such as climbing deposits, and business successes like winning a large university order. Other positive stories mention new partnerships in artificial intelligence and education, as well as an award for being the best employer.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "All headlines seem to fit their labels appropriately based on the language used."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Pravolt Systems",
+      "bad_headline": "Pravolt Systems expands in Europe as key client ends contract",
+      "finbert_label": "positive",
+      "kept": true,
+      "found_in": [
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of the headlines about Pravolt Systems is positive. This analysis is based on 10 recent headlines, with the newest being only 1 day old.",
+        "positive": "The positive headlines cover the company's expansion into Europe, new partnerships, a large order from a university, receiving an employer award, and the share price reaching a one-year high.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "Headline 2 mentions that a key client ended a contract, which could be viewed as negative news, yet it was labelled as positive."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Lumbrix Paper",
+      "bad_headline": "Lumbrix Paper beats forecasts though it warns of factory shutdown",
+      "finbert_label": "negative",
+      "kept": true,
+      "found_in": [
+        "negative"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood regarding Lumbrix Paper is positive, with an average score of 0.45. The news is very recent, as the newest headline is only 1 day old.",
+        "positive": "The positive headlines focus on growth and recognition for the company. These include new partnerships with a design school and a research institute, a large order from a university, being named best employer, and the share price reaching a one-year high.",
+        "negative": "There is one negative headline noting that while the company beat forecasts, it also warned of a potential factory shutdown.",
+        "doubts": "The labels seem to fit the context of the headlines provided, so there are no specific doubts to address."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Evontra Airlines",
+      "bad_headline": "Evontra Airlines bookings surge while flight delays reach five-year worst",
+      "finbert_label": "negative",
+      "kept": true,
+      "found_in": [
+        "negative"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Evontra Airlines is positive. This assessment is based on 10 recent headlines, with the newest one being only 1 day old.",
+        "positive": "Positive headlines focus on growth and reputation, such as new partnerships with a design school and a research institute, winning a large university order, and receiving an employer of the year award. Additionally, one headline notes that the company's shares reached a one-year high.",
+        "negative": "The negative headline reports that while customer bookings are surging, the company is experiencing its worst flight delays in five years.",
+        "doubts": "Headline 1, which describes the opening of a new training centre, is labelled as neutral, though this kind of expansion is often viewed as a positive development."
+      }
+    }
+  ]
+}
