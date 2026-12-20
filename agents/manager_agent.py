@@ -58,6 +58,8 @@ Rules:
   covers recent headlines. Say which period a figure covers.
 - If a fact shows a year without a rise, do not call the growth consistent.
 - If growth was slower than the average, say so in the overview with the word "slower", and name revenue or profit.
+- If the company made a loss, say so in the overview with the word "loss", and for which period. Do not say that
+  profit grew in that period.
 - Call evidence weak only where the comparison does.
 - For bumpiness use volatility and max drawdown, and leave beta to the risk analyst.
 - If an analyst could not run, say that this part is missing. Do not fill it with guesses.
@@ -90,8 +92,8 @@ def make_job(company, data, results, warnings, signals):
     def check(output):
         check_figures(output, "\n".join([facts, comparison, weak, headlines]), company)
         check_opinions(output)
-        if "fundamentals" in worked:
-            fundamentals_agent.check_pace(output, data["fundamentals"]["data"])
+        if data["fundamentals"]["ok"]:  # the comparison shows a loss or a slowdown even if that agent failed
+            fundamentals_agent.check_company_facts(output, data["fundamentals"]["data"])
 
     task = TASK.format(
         # The analysts' text is partly based on news, so it is untrusted too.

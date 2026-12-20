@@ -20,20 +20,26 @@ def _trend(result):
 
 
 def _growth(result):
-    figures, slower = [], []
+    figures, slower, losses = [], [], []
     if result["ok"]:
         data = result["data"]
         figures = [
             data["quarter_revenue_growth"], data["quarter_eps_growth"],
             data["revenue"]["one_year"], data["net_income"]["one_year"],
         ]
+        # Growth from or to a loss has no useful percentage, so a loss must be counted by itself.
+        losses = [period for period, is_loss in (
+            ("the last full year", (data["net_income"]["latest"] or 0) < 0), ("the last 12 months", data["made_loss"]),
+        ) if is_loss]
         slower = [name for name, key in (("revenue", "revenue"), ("profit", "net_income")) if data[key]["pace"] == "slower"]
     known = [figure for figure in figures if figure is not None]
     rises = sum(figure > 0 for figure in known)
     direction = None
-    if known:
-        direction = "positive" if rises == len(known) else "negative" if rises == 0 else "mixed"
+    if known or losses:
+        direction = "negative" if rises == 0 else "positive" if rises == len(known) and not losses else "mixed"
     detail = f"{rises} of {len(known)} revenue and profit figures rose in the latest quarter and last full year"
+    if losses:
+        detail += f", and the company made a loss in {' and in '.join(losses)}"
     if slower:
         detail += f", but the yearly rise in {' and '.join(slower)} was slower than average"
     return _signal("business growth", "fundamentals", direction, detail)

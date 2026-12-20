@@ -5,13 +5,14 @@ from analysis.signals import compare_signals, describe_signals, find_signals
 FAILED = {"ok": False}
 
 
-def make_data(trend="up", growth=(5, 5, 5, 5), mood="positive", headlines=10, pace=None):
+def make_data(trend="up", growth=(5, 5, 5, 5), mood="positive", headlines=10, pace=None, profit_made=100, made_loss=False):
     quarter_revenue, quarter_eps, revenue, profit = growth
     return {
         "technical": {"ok": True, "data": {"trend": trend}},
         "fundamentals": {"ok": True, "data": {
             "quarter_revenue_growth": quarter_revenue, "quarter_eps_growth": quarter_eps,
-            "revenue": {"one_year": revenue, "pace": None}, "net_income": {"one_year": profit, "pace": pace},
+            "revenue": {"one_year": revenue, "pace": None}, "net_income": {"one_year": profit, "pace": pace, "latest": profit_made},
+            "made_loss": made_loss,
         }},
         "sentiment": {"ok": True, "data": {"overall": mood, "headlines": [{"date": None}] * headlines}},
     }
@@ -24,6 +25,14 @@ def make_data(trend="up", growth=(5, 5, 5, 5), mood="positive", headlines=10, pa
 )
 def test_growth_direction(growth, direction):
     assert find_signals(make_data(growth=growth))[1]["direction"] == direction
+
+
+@pytest.mark.parametrize("growth, direction", [((5, 5, 5, None), "mixed"), ((-5, None, -5, None), "negative"), ((None,) * 4, "negative")])
+def test_a_loss_is_never_positive_growth(growth, direction):
+    signal = find_signals(make_data(growth=growth, profit_made=-100))[1]
+    assert signal["direction"] == direction and "made a loss in the last full year" in signal["detail"]
+    recent = find_signals(make_data(growth=growth, profit_made=None, made_loss=True))[1]
+    assert recent["direction"] == direction and "made a loss in the last 12 months" in recent["detail"]
 
 
 def test_slower_growth_is_shown_but_stays_positive():

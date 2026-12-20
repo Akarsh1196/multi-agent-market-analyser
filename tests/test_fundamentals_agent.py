@@ -96,3 +96,25 @@ def test_a_slowdown_must_be_mentioned():
     llm = FakeLLM(make_answer("Revenue rose."), make_answer("Revenue rose, but slower than average."))
     answer = run_fundamentals_agent("Fake Motors", analysis, llm)
     assert answer["ok"] and answer["llm_calls"] == 2
+
+
+def make_profits(*profits):
+    return [{**year, "net_income": profit} for year, profit in zip(make_years(*[100e9] * len(profits)), profits)]
+
+
+@pytest.mark.parametrize("profits", [(9e9, 8e9, 7e9, -3e9), (-9e9, 5e9, -4e9), (9e9, -1e9), (-9e9, -5e9, 2e9), (5e9, 4e9, 6e9)])
+def test_every_year_that_must_be_mentioned_is_in_the_facts(profits):
+    data = get_analysis(make_fundamentals(make_profits(*profits)))["data"]
+    assert all(day in describe_facts(data) for day in data["net_income"]["no_rise"])
+
+
+def test_a_smaller_loss_is_not_called_a_rise_in_profit():
+    text = describe(make_profits(-9e9, -5e9, -2e9))
+    assert "-2.00 billion INR, which is a loss. The result was better than in the year before in 2 of the last 2 years" in text
+
+
+def test_a_loss_must_be_mentioned():
+    analysis = get_analysis(make_fundamentals(make_profits(-9e9, -2e9)))
+    llm = FakeLLM(make_answer("The year 2024 was flat for revenue."), make_answer("Revenue was flat in 2024, with a loss."))
+    answer = run_fundamentals_agent("Fake Motors", analysis, llm)
+    assert answer["ok"] and "made a loss" in llm.prompts[1]

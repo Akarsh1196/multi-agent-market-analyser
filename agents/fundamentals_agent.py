@@ -11,6 +11,7 @@ ROLE = "Company analyst"
 GOAL = "Explain the numbers of a company's business to someone who is new to investing"
 
 SAME_PRICE = ". Both figures use the same share price"
+LOSS = re.compile(r"\b(loss|losses|lost)\b", re.IGNORECASE)
 EVERY_YEAR = re.compile(r"\b(consistent|consistently|steady|steadily)\b", re.IGNORECASE)
 
 TASK = """Explain these facts about {company}:
@@ -22,6 +23,7 @@ Write five short parts of 1 to 4 sentences each:
 - valuation: how the share price compares with profit and net assets
 - growth: how revenue and profit changed. Say which period each figure covers, and name every year without a rise.
   If the facts say growth was slower than the average, say so with the word "slower"
+  If the facts show a loss, say so with the word "loss"
 - debt: debt compared with cash and equity
 - margins: how much of its revenue the company keeps, and its return on equity
 
@@ -57,14 +59,14 @@ def _year(name, values, currency):
     if values["latest"] is None:
         return f"{name} by year: {MISSING}"
     text = f"{name} in the year to {values['year_end']}: {money(values['latest'], currency)}"
-    if values["latest"] < 0:
-        return f"{text}, which is a loss"
-    text += f". This is {change(values['one_year'], 'the year before')}"
+    is_loss = values["latest"] < 0
+    text += ", which is a loss" if is_loss else f". This is {change(values['one_year'], 'the year before')}"
     if values["per_year"] is not None:
         text += f". Over {values['years']} years it was on average {change(values['per_year'], 'the previous year')}"
     if values["compared"] > 1:
         rises = values["compared"] - len(values["no_rise"])
-        text += f". It rose in {rises} of the last {values['compared']} years"
+        rose = "The result was better than in the year before in" if is_loss else "It rose in"  # a loss can get smaller
+        text += f". {rose} {rises} of the last {values['compared']} years"
         if values["no_rise"]:
             text += f", but not in the year to {' and the year to '.join(values['no_rise'])}"
     if values["pace"]:
@@ -142,6 +144,19 @@ def check_pace(output, data):
         raise RuleBroken("it did not say that growth in the latest year was slower than the average")
 
 
+def check_loss(output, data):
+    """Reject answers that hide a loss."""
+    made_loss = data["made_loss"] or (data["net_income"]["latest"] or 0) < 0
+    if made_loss and not LOSS.search(all_text(output.model_dump())):
+        raise RuleBroken('it did not say that the company made a loss. Use the word "loss"')
+
+
+def check_company_facts(output, data):
+    """Things that must not be hidden. The Manager uses these checks too."""
+    check_pace(output, data)
+    check_loss(output, data)
+
+
 def run_fundamentals_agent(company, analysis, llm):
     """analysis is the result of analysis.fundamentals.get_analysis()."""
     if not analysis["ok"]:
@@ -153,6 +168,6 @@ def run_fundamentals_agent(company, analysis, llm):
         check_figures(output, facts, company)
         check_opinions(output)
         check_growth(output, analysis["data"])
-        check_pace(output, analysis["data"])
+        check_company_facts(output, analysis["data"])
 
     return run_agent(NAME, ROLE, GOAL, task, FundamentalsOutput, llm, check)
