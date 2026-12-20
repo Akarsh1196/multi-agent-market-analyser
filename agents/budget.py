@@ -50,6 +50,13 @@ class Pace:
                 self._sent.append(now)
             return max(seconds, 0)
 
+    def wait_until_quiet(self):
+        """Wait until no request was sent in the last minute, so the next report starts without a delay."""
+        with self._lock:
+            seconds = self._sent[-1] + MINUTE - self._clock() if self._sent else 0
+        if seconds > 0:
+            self._sleep(seconds)
+
     def close(self, seconds):
         """The LLM refused a request and asked us to wait."""
         with self._lock:

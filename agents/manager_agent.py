@@ -131,6 +131,7 @@ def make_report(ticker, company, data, results, warnings, signals, manager, budg
         "comparison": describe_signals(signals),
         "agents": results,
         "warnings": warnings,
+        "data": {name: item["data"] for name, item in data.items()},  # the calculated numbers behind the texts
         "sources": {name: {key: item[key] for key in ("source", "fetched_at")} for name, item in data.items()},
         "headlines": data["news"]["data"]["headlines"] if data["news"]["ok"] else [],
         "llm_calls": dict(budget.calls),  # real requests per agent
