@@ -4,10 +4,11 @@ FinBERT (ProsusAI/finbert) judges if the wording sounds positive, negative or ne
 It does not know if the news is really good or bad for the share, and it makes mistakes.
 """
 
+import re
 from functools import lru_cache
 from threading import Lock
 
-from tools.news import title_names_company
+from tools.news import short_name, title_names_company
 from tools.result import make_error
 
 MODEL = "ProsusAI/finbert"
@@ -16,6 +17,10 @@ LABELS = ("positive", "negative", "neutral")
 MIN_HEADLINES = 3  # fewer than this says too little about the overall mood
 CLEAR_SCORE = 0.2  # our own simple limit, not tuned on data
 
+# Places where a headline often changes from one statement to another, such as "despite" or a comma.
+JOINS = re.compile(
+    r"\s*[,;:]\s+|\s+[-–—]\s+|\s+(?:(?:even )?(?:as|though)|although|despite|while|whereas|but|yet|however|amid"
+    r"|offsets?|outweighs?)\s+", re.IGNORECASE)
 
 _LOADING = Lock()
 
@@ -75,6 +80,32 @@ def summarize(scores):
     return {"labels": labels, "counts": counts, "average": round(average, 2), "overall": overall}
 
 
+def split_title(title):
+    """"Profit up despite growing debt" becomes ["Profit up", "growing debt"]. One-word pieces are dropped."""
+    return [part for part in JOINS.split(title) if len(part.split()) > 1]
+
+
+def find_bad_parts(titles, ticker, name):
+    """For each title, the pieces that FinBERT calls negative when it reads them without the rest.
+
+    One label for a whole headline can hide its bad half. Each piece is scored alone and with the company
+    name in front, because short pieces such as "profit margins shrink" are hard to judge.
+    """
+    texts = []
+    for number, title in enumerate(titles):
+        parts = split_title(title)
+        for part in parts if len(parts) > 1 else []:
+            texts.append((number, part, part))
+            if not title_names_company(part, ticker, name):
+                texts.append((number, part, f"{short_name(name)} {part}"))
+    found = [[] for _ in titles]
+    scores = score_texts([text for _, _, text in texts]) if texts else []
+    for (number, part, _), score in zip(texts, scores):
+        if max(LABELS, key=score.get) == "negative" and part not in found[number]:
+            found[number].append(part)
+    return found
+
+
 def get_sentiment(news, ticker, name):
     """news is the result of tools.news.get_news().
 
@@ -86,13 +117,18 @@ def get_sentiment(news, ticker, name):
     if not headlines:
         return make_error("not enough data: no headline title names this company", news["source"])
     skipped = len(news["data"]["headlines"]) - len(headlines)
+    titles = [item["title"] for item in headlines]
     try:
-        scores = score_texts([item["title"] for item in headlines])
+        scores = score_texts(titles)
+        bad_parts = find_bad_parts(titles, ticker, name)
     except ModelMissing as error:
         return make_error(str(error), MODEL)
     summary = summarize(scores)
     scored = [
-        {**item, "label": label, "confidence": round(score[label], 2)}
-        for item, label, score in zip(headlines, summary.pop("labels"), scores)
+        {
+            **item, "label": label, "confidence": round(score[label], 2),
+            "bad_parts": [] if label == "negative" else bad,  # a negative label already shows the bad news
+        }
+        for item, label, score, bad in zip(headlines, summary.pop("labels"), scores, bad_parts)
     ]
     return {**news, "data": {"model": MODEL, "headlines": scored, "skipped": skipped, **summary}}

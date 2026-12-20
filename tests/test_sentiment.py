@@ -75,3 +75,27 @@ def test_only_one_thread_loads_the_model(monkeypatch):
     with ThreadPoolExecutor(5) as pool:
         assert list(pool.map(lambda _: sentiment._get_model(), range(5))) == [("tokenizer", "model")] * 5
     assert max(most) == 1
+
+
+@pytest.mark.parametrize("title, parts", [
+    ("Profit up despite growing debt", ["Profit up", "growing debt"]),
+    ("Fake wins deal even as margins shrink", ["Fake wins deal", "margins shrink"]),
+    ("Sales offset weak exports, lifts shares", ["weak exports", "lifts shares"]),  # "Sales" is one word
+    ("Assets and yet-to-open stores", ["Assets and yet-to-open stores"]),  # no join inside a word
+])
+def test_titles_are_split_where_the_statement_changes(title, parts):
+    assert sentiment.split_title(title) == parts
+
+
+def test_bad_half_is_found_without_changing_the_label_or_the_mood(monkeypatch):
+    bad = {"growing debt", "Fake Motors margins shrink", "FAKE falls but debt grows", "debt grows"}
+    monkeypatch.setattr(sentiment, "score_texts", lambda texts: [BAD if text in bad else GOOD for text in texts])
+    news = make_news("FAKE up despite growing debt", "FAKE wins as margins shrink", "FAKE falls but debt grows", "FAKE up")
+    data = sentiment.get_sentiment(news, "FAKE.NS", "Fake Motors")["data"]
+    assert [(item["label"], item["bad_parts"]) for item in data["headlines"]] == [
+        ("positive", ["growing debt"]),
+        ("positive", ["margins shrink"]),  # only negative together with the company name
+        ("negative", []),  # the label already shows it
+        ("positive", []),
+    ]
+    assert data["counts"] == {"positive": 3, "negative": 1, "neutral": 0} and data["average"] == 0.35

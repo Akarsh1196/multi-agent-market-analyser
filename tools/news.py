@@ -20,6 +20,11 @@ def _name_words(name):
     return [word for word in name.replace(",", " ").split() if word.lower().strip(".") not in COMPANY_ENDINGS]
 
 
+def short_name(name):
+    """The first two words of the name, such as "Tata Consultancy"."""
+    return " ".join(_name_words(name)[:2])
+
+
 def is_relevant(text, ticker, name):
     """True if the text mentions the company. This is a simple word match, not an AI model.
 
@@ -27,9 +32,9 @@ def is_relevant(text, ticker, name):
     for example "TCS" or "Tata Consultancy".
     """
     symbol = ticker.split(".")[0]
-    short_name = " ".join(_name_words(name)[:2])
+    short = short_name(name)
 
-    if short_name and re.search(rf"(?<!\w){re.escape(short_name)}(?!\w)", text, re.IGNORECASE):
+    if short and re.search(rf"(?<!\w){re.escape(short)}(?!\w)", text, re.IGNORECASE):
         return True
     if len(symbol) < 2:
         return False  # one-letter symbols like "F" would match almost anything
