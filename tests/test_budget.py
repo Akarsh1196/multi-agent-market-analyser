@@ -3,8 +3,9 @@ import json
 import httpx
 import pytest
 
+from agents import budget as budget_module
 from agents import llm
-from agents.budget import Budget, LimitReached
+from agents.budget import PER_MINUTE, Budget, LimitReached, Pace
 from agents.runner import Job, run_job
 from agents.schemas import RiskOutput
 
@@ -13,7 +14,7 @@ GOOD = json.dumps(dict.fromkeys(["overview", "volatility", "drawdown", "beta"], 
 
 def make_budget(**limits):
     """make_llm only returns the function that spends one call."""
-    return Budget(lambda on_request, on_tokens: on_request, **limits)
+    return Budget(lambda on_request, on_answer: on_request, **limits)
 
 
 def test_other_agents_cannot_use_the_calls_of_the_manager():
@@ -28,14 +29,52 @@ def test_other_agents_cannot_use_the_calls_of_the_manager():
     assert budget.calls == {"news": 2, "manager": 2}  # blocked requests are not counted
 
 
+class FakeClock:
+    """Sleeping only moves the clock, so these tests take no time."""
+
+    def __init__(self):
+        self.now = 1000.0
+        self.slept = []
+
+    def sleep(self, seconds):
+        self.slept.append(seconds)
+        self.now += seconds
+
+
 @pytest.fixture
-def internet(monkeypatch):
+def clock(monkeypatch):
+    clock = FakeClock()
+    monkeypatch.setattr(budget_module, "PACE", Pace(lambda: clock.now, clock.sleep))
+    return clock
+
+
+def test_pace_waits_before_the_limit_per_minute(clock):
+    for _ in range(PER_MINUTE):
+        budget_module.PACE.wait()
+    assert clock.slept == []
+    clock.now += 20
+    budget_module.PACE.wait()
+    assert clock.slept == [41]  # 61 seconds after the first request
+
+
+def test_pace_stops_when_the_break_is_long(clock):
+    budget_module.PACE.close(2735)
+    with pytest.raises(LimitReached, match="try again in about 46 minutes"):
+        budget_module.PACE.wait()
+    assert clock.slept == []
+    clock.now += 2736
+    budget_module.PACE.wait()  # open again
+
+
+@pytest.fixture
+def internet(monkeypatch, clock):
     """Real CrewAI and Google code with a fake network. Returns the list of answers to give."""
     answers = []
 
     def send(self, request):
         status, text = answers.pop(0)
-        body = {"error": {"code": status, "message": "quota", "status": "RESOURCE_EXHAUSTED"}}
+        details = [{"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": text}] if text else []
+        body = {"error": {"code": status, "message": "quota", "status": "RESOURCE_EXHAUSTED", "details": details}}
         if status == 200:
             body = {
                 "candidates": [{"content": {"role": "model", "parts": [{"text": text}]}, "finishReason": "STOP"}],
@@ -66,6 +105,20 @@ def test_requests_that_crewai_repeats_are_counted(internet):
     answer = run(budget)
     assert "usage limit" in answer["error"] and answer["llm_calls"] == 1  # our code sees one try
     assert budget.calls == {"risk": 3}  # but three requests were sent
+
+
+def test_short_break_is_waited_for(internet, clock):
+    internet += [(429, "43s"), (200, GOOD)]
+    budget = Budget(llm.get_llm)
+    assert run(budget)["ok"] and budget.calls == {"risk": 2}
+    assert clock.slept == [43]
+
+
+def test_long_break_stops_at_once(internet, clock):
+    internet += [(429, "2735.46s"), (200, GOOD)]
+    budget = Budget(llm.get_llm)
+    assert run(budget)["error"] == "the LLM usage limit was reached, try again in about 46 minutes"
+    assert budget.calls == {"risk": 1} and clock.slept == []
 
 
 @pytest.mark.parametrize("limits", [{"max_calls": 3}, {"max_tokens": 100}])

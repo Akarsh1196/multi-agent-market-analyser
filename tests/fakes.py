@@ -17,7 +17,7 @@ class FakeLLM(BaseLLM):
     def prompts(self):
         return self._prompts
 
-    def with_hooks(self, on_request=None, on_tokens=None):
+    def with_hooks(self, on_request=None, on_answer=None):
         """Use this as make_llm. Requests are then counted, as with the real LLM."""
         self._on_request = on_request
         return self

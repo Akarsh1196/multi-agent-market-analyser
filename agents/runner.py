@@ -11,6 +11,8 @@ from typing import NamedTuple
 from crewai import Agent, Crew, Task
 from pydantic import ValidationError
 
+from agents.budget import LimitReached
+
 MAX_TRIES = 2  # the first try, plus one retry if the structure is wrong
 # An extra comma before a closing bracket. JSON text cannot contain a real line break, so a comma
 # followed by one is never inside the LLM's sentences. The last } is never inside them either.
@@ -58,9 +60,12 @@ def _find_json(text):
 
 def _explain(error):
     """A short reason for the user. Full messages can contain internal details, so we hide them."""
+    cause = error
+    while cause:  # CrewAI puts its own errors around ours
+        if isinstance(cause, LimitReached):
+            return str(cause)
+        cause = cause.__cause__ or cause.__context__
     message = str(error).lower()
-    if "used all its llm calls" in message:  # from agents/budget.py
-        return "this report used all its LLM calls"
     if "429" in message or "resource_exhausted" in message or "rate limit" in message:
         return "the LLM usage limit was reached, try again later"
     if "api key" in message or "api_key" in message:
