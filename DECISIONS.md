@@ -47,8 +47,15 @@ Short notes on why things are the way they are. Keep this under one page.
 - **Still not caught by code:** numbers written as words, a correct figure used for the wrong thing, or a wrong conclusion from correct figures.
 
 ## Evaluation (Phase 4, in progress)
-- **Bad news is often hard to find when one headline mixes good and bad** (`evaluation/bad_news.py`, made-up companies, 12 mixed cases with 10 headlines each, 1 run). FinBERT called 8 of them positive: the Sentiment agent left the bad half out in 2 and named it only under "doubts" in 6. It called 4 negative: all 4 were clear. Not fixed yet.
-- The score is a word search, checked by hand. Half of the cases are kept aside and never used for tuning.
+- **Bad news in mixed headlines** (`evaluation/bad_news.py`, made-up companies, 10 headlines each). FinBERT gives one label to a whole headline, so "dividend up despite growing debt" counts as positive. Python now splits such headlines, FinBERT scores each piece, and code rejects an answer that skips a bad piece. FinBERT's label and the mood score do not change.
+
+| Mixed headlines that FinBERT called positive | Under "negative" | Only under "doubts" | Left out |
+|---|---|---|---|
+| Before (8 cases, 1 run) | 0 | 6 | 2 |
+| After, kept-aside cases (3 cases, 2 runs) | 4 | 2 | 0 |
+
+- **Limits:** very few cases, and the same person wrote the cases and the rule. Splitting still misses some pieces ("drug sales slip"). On 27 real headlines of the practice stocks it flagged 2, both correct.
+- The score is a word search, checked by hand. Kept-aside cases are never used for tuning.
 
 ## Practice stocks: never use these in the evaluation set
 TCS.NS, AAPL, HDFCBANK.NS, TSM
