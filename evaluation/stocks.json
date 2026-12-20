@@ -1,0 +1,12 @@
+[
+  {"ticker": "MARUTI.NS", "words": ["Maruti"], "why": "large Indian company"},
+  {"ticker": "SUNPHARMA.BO", "words": ["Sun Pharma"], "why": "traded on BSE instead of NSE"},
+  {"ticker": "AXISBANK.NS", "words": ["Axis Bank"], "why": "bank, so margins and debt work differently"},
+  {"ticker": "IDEA.NS", "words": ["Vodafone"], "why": "years of losses"},
+  {"ticker": "VGUARD.NS", "words": ["V-Guard"], "why": "smaller company, probably little news"},
+  {"ticker": "CAT", "words": ["Caterpillar"], "why": "large US company"},
+  {"ticker": "JPM", "words": ["JPMorgan"], "why": "bank, so margins and debt work differently"},
+  {"ticker": "SONY", "words": ["Sony"], "why": "foreign company, reports in another currency than its share price"},
+  {"ticker": "RIVN", "words": ["Rivian"], "why": "years of losses"},
+  {"ticker": "WDFC", "words": ["WD-40"], "why": "smaller company, probably little news"}
+]
