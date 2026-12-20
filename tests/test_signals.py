@@ -30,9 +30,15 @@ def test_growth_direction(growth, direction):
 @pytest.mark.parametrize("growth, direction", [((5, 5, 5, None), "mixed"), ((-5, None, -5, None), "negative"), ((None,) * 4, "negative")])
 def test_a_loss_is_never_positive_growth(growth, direction):
     signal = find_signals(make_data(growth=growth, profit_made=-100))[1]
-    assert signal["direction"] == direction and "made a loss in the last full year" in signal["detail"]
+    assert signal["direction"] == direction and "a loss" in signal["detail"].partition("last full year: ")[2]
     recent = find_signals(make_data(growth=growth, profit_made=None, made_loss=True))[1]
-    assert recent["direction"] == direction and "made a loss in the last 12 months" in recent["detail"]
+    assert recent["direction"] == direction and "last 12 months: a loss" in recent["detail"]
+
+
+def test_every_growth_figure_is_named():
+    detail = find_signals(make_data(growth=(5, -5, 5, None), profit_made=-100))[1]["detail"]
+    assert detail == "latest quarter: revenue rose, profit per share did not rise; last full year: revenue rose, a loss instead of a profit"
+    assert find_signals(make_data(growth=(None,) * 4))[1]["detail"] == "no growth figures"
 
 
 def test_slower_growth_is_shown_but_stays_positive():
