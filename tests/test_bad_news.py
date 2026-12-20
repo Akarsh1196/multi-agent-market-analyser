@@ -48,5 +48,5 @@ def test_kept_left_out_and_no_answer_are_different(monkeypatch):
     assert runs[0]["finbert_label"] == "neutral"
     summary = bad_news.summarize(runs)
     assert summary["all"] == summary["split: dev"] == {
-        "kept": 2, "only_in_doubts": 1, "answered": 3, "no_answer": 1
+        "kept": 2, "under_negative": 0, "only_in_doubts": 1, "answered": 3, "no_answer": 1
     }

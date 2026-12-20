@@ -27,6 +27,7 @@ def test_scores_and_labels_reach_the_llm(score):
     llm = FakeLLM(make_answer())
     assert run_sentiment_agent("Fake Motors", score("Profit up", "Profit down", "Meeting"), llm)["ok"]
     assert "Labels: 1 positive, 1 negative, 1 neutral" in llm.prompts[0]
+    assert "Negative parts inside" not in llm.prompts[0]  # nothing found is not a promise that there is nothing
     assert "in between is mixed or neutral): mixed" in llm.prompts[0]
     assert "Labelled negative: 1\n2. [2026-01-01] [80% sure] FAKE: Profit down" in llm.prompts[0]
 
@@ -62,3 +63,20 @@ def test_failed_news_means_no_llm_call():
     llm = FakeLLM()
     assert run_sentiment_agent("Fake Motors", {"ok": False, "error": "no news"}, llm)["ok"] is False
     assert llm.prompts == []
+
+
+def test_bad_half_of_a_positive_headline_must_be_named(monkeypatch):
+    monkeypatch.setattr(sentiment, "score_texts", lambda texts: [BAD if text == "growing debt pile" else GOOD for text in texts])
+    data = sentiment.get_sentiment(make_news("FAKE raises dividend despite growing debt pile"), "FAKE.NS", "Fake Motors")
+
+    def answer(negative):
+        return json.dumps({**json.loads(make_answer()), "negative": negative})
+
+    hidden = answer("There are no headlines labelled negative for Fake Motors.")
+    llm = FakeLLM(hidden, answer("One headline also says that debts are growing."))
+    assert run_sentiment_agent("Fake Motors", data, llm)["ok"]
+    assert 'Negative parts inside headlines with another label: 1\nFrom headline 1: "growing debt pile"' in llm.prompts[0]
+    assert "some headlines mix good and bad news" in " ".join(llm.prompts[0].split())
+    assert 'must name the negative part inside headline 1' in llm.prompts[1]
+    failed = run_sentiment_agent("Fake Motors", data, FakeLLM(hidden, hidden))
+    assert failed["ok"] is False and "debt" not in failed["error"]  # headline text never gets into the error

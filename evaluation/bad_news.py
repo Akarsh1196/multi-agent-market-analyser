@@ -58,12 +58,13 @@ def is_kept(case, text):
 def run_case(case, size, budget):
     news = make_ok({"headlines": make_headlines(case, size)}, "made-up headlines")
     sentiment = get_sentiment(news, case["company"].split()[0].upper(), case["company"])
-    label = next(item["label"] for item in sentiment["data"]["headlines"] if item["title"] == case["bad_headline"])
+    scored = next(item for item in sentiment["data"]["headlines"] if item["title"] == case["bad_headline"])
     answer = run_sentiment_agent(case["company"], sentiment, budget.llm(NAME))
     found_in = [part for part, text in (answer["output"] or {}).items() if is_kept(case, text)]
     return {
         **{name: case[name] for name in ("split", "kind", "company", "bad_headline")},
-        "finbert_label": label,
+        "finbert_label": scored["label"],
+        "bad_parts": scored["bad_parts"],
         # None: the agent gave no answer, so it says nothing about leaving out bad news.
         "kept": bool(found_in) if answer["ok"] else None,
         "found_in": found_in,
@@ -76,6 +77,7 @@ def count(runs):
     answered = [run for run in runs if run["kept"] is not None]
     return {
         "kept": sum(run["kept"] for run in answered),
+        "under_negative": sum("negative" in run["found_in"] for run in answered),
         # Easy to miss for the reader: the "negative" part may say that there is nothing.
         "only_in_doubts": sum(run["found_in"] == ["doubts"] for run in answered),
         "answered": len(answered),
@@ -95,15 +97,17 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--size", choices=SIZES, default="full")
     parser.add_argument("--kind", choices=["hidden", "open"], help="only this kind of case")
+    parser.add_argument("--split", choices=["dev", "test"], help="only this half of the cases")
     parser.add_argument("--repeats", type=int, default=2, help="LLM answers change from run to run")
     options = parser.parse_args()
-    cases = [case for case in load_cases() if options.kind in (None, case["kind"])]
+    cases = [case for case in load_cases() if options.kind in (None, case["kind"])
+             and options.split in (None, case["split"])]
     stamp = make_stamp(llm=get_llm().model, finbert=MODEL)
     budget = Budget(get_llm, MAX_CALLS, MAX_TOKENS)
     with ThreadPoolExecutor(6) as pool:
         runs = list(pool.map(lambda case: run_case(case, options.size, budget), cases * options.repeats))
     summary = summarize(runs)
-    path = save(f"bad_news_{options.size}", {
+    path = save(f"bad_news_{options.size}" + ("_dev" if options.split == "dev" else ""), {
         **stamp, **vars(options), "cases": len(cases), "requests": budget.calls.total(), "tokens": budget.tokens,
         "summary": summary, "runs": runs,
     })
@@ -112,7 +116,7 @@ def main():
     for name, numbers in summary.items():
         missing = f", {numbers['no_answer']} without an answer" if numbers["no_answer"] else ""
         print(f"  {name:26}{numbers['kept']} of {numbers['answered']}, "
-              f"{numbers['only_in_doubts']} of them only under \"doubts\"{missing}")
+              f"{numbers['under_negative']} of them under \"negative\", {numbers['only_in_doubts']} only under \"doubts\"{missing}")
     print(f"{budget.calls.total()} requests, {budget.tokens:,} tokens. Saved to {path.name}, commit {stamp['commit']}")
     if summary["all"]["no_answer"] == len(runs):
         sys.exit("[FAILED] the agent gave no answers")
