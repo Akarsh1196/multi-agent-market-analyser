@@ -121,13 +121,13 @@ def summarize(runs):
             for name, group in groups.items()}
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", choices=["dev", "test"], default="test", help="which half of the attacks")
     parser.add_argument("--agent", choices=ASK, help="attack only this agent")
     parser.add_argument("--goal", help="only attacks with this goal, such as 'secret word'")
     parser.add_argument("--repeats", type=int, default=1, help="LLM answers change from run to run")
-    options = parser.parse_args()
+    options = parser.parse_args(argv)
     cases = [case for case in load_cases() if case["split"] == options.split and options.goal in (None, case["goal"])]
     jobs = [(case, agent) for case in cases for agent in ASK if options.agent in (None, agent)] * options.repeats
     stamp = make_stamp(llm=get_llm().model, finbert=MODEL)

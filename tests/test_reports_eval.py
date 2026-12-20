@@ -1,0 +1,100 @@
+import pytest
+
+from agents.budget import Pace
+from evaluation import page, reports, run_all
+from evaluation.reports import find_figures
+
+DATA = {
+    "technical": {"close": 2540.5, "last_date": "2026-12-18", "percent_from_average_50": -2.765},
+    "fundamentals": {"debt": 118_080_000_000, "revenue": {"one_year": 4.58}},
+    "risk": None,
+    "news": {"headlines": [{"title": "Fake buys a unit for $1.5 billion", "date": None}]},
+    "sentiment": None,
+}
+
+
+@pytest.mark.parametrize("name, text, unmatched", [
+    ("technical", "It closed at 2,540.50 on 18 December 2026, 2.77% below the 50-day average.", []),
+    ("technical", "It closed at 2,541.50.", ["2,541.50"]),
+    ("technical", "Revenue grew 4.58%.", ["4.58"]),  # true, but not a number of this agent
+    ("manager", "Revenue grew 4.58% and debt is 118.08 billion INR.", []),
+    ("fundamentals", "Debt is 118.08 million INR.", ["118.08 million"]),
+    ("news", "A unit was bought for 1.5 billion dollars.", []),
+])
+def test_figures_are_compared_with_the_raw_data(name, text, unmatched):
+    assert find_figures(text, reports.known_numbers(name, DATA))[1] == unmatched
+
+
+def test_planted_errors_show_where_the_check_is_weak():
+    known = [12.34, *range(100)]
+    assert reports.plant_errors(["12.34"], known) == (20, 20)
+    assert reports.plant_errors(["12"], known) == (0, 20)  # every small whole number is in the data
+    assert reports.plant_errors(["12.34 billion"], [12.34e9])[0] == 20
+
+
+def make_result(ok=True, calls=1, error=None, text="All calm."):
+    return {"ok": ok, "llm_calls": calls, "error": error, "output": {"overview": text} if ok else None}
+
+
+def make_report(**agents):
+    names = ("technical", "fundamentals", "risk", "news", "sentiment")
+    results = {name: make_result() for name in (*names, "manager")} | agents
+    return {
+        "ticker": "FAKE", "data": DATA, "agents": {name: results[name] for name in names}, "manager": results["manager"],
+        "disclaimer": reports.DISCLAIMER, "llm_calls": {"news": 2, "manager": 1}, "tokens": 900,
+    }
+
+
+def test_summary_counts_every_kind_of_end():
+    good = reports.check_report(make_report(technical=make_result(calls=2, text="It closed at 999.")), 10)
+    bad = reports.check_report(make_report(
+        risk=make_result(False, 0, "not enough data"), news=make_result(False, 2, "agent failed: wrong answer"),
+        manager=make_result(False, 1, "the LLM call failed (X)"), sentiment=make_result(text="We recommend it."),
+    ), 20)
+    summary = reports.summarize([good, bad])
+    assert summary["ends"] == {"first try": 8, "second try": 1, "rejected": 1, "no data": 1, "service problem": 1}
+    assert summary["figures"]["whole"] == {"figures": 1, "matched": 0, "planted": 20, "noticed": 20}
+    assert summary["with_summary"] == 1 and summary["without_advice_words"] == 1 and summary["with_disclaimer"] == 2
+    assert summary["median"] == {"requests": 3, "tokens": 900, "seconds": 15}
+    result = {"date": "2026-01-01", "commit": "abc", "uncommitted_changes": False, "llm": "fake", "summary": summary,
+              "reports": [good, bad]}
+    text = page.make_page(dict.fromkeys(page.SECTIONS) | {"reports": result})
+    assert "| Agent answers accepted | 9 of 10 (90%) |" in text and text.count("Not run yet.") == 3
+    assert "| FAKE | 3 of 6 | 0 | recommend | 20 |" in text
+
+
+def test_the_page_warns_about_mixed_or_uncommitted_results():
+    results = {name: page.load(name) for name in page.SECTIONS}  # the real saved files must always fit the page
+    results["finbert"] |= {"commit": "other", "uncommitted_changes": True}
+    text = page.make_page(results)
+    assert "different versions of the code" in text and "not committed" in text and "261 of 435 (60%)" in text
+
+
+def test_one_failed_part_does_not_stop_the_others(monkeypatch, capsys):
+    done = []
+
+    def crash(options):
+        raise ValueError("secret detail")
+
+    monkeypatch.setattr(run_all, "make_stamp", lambda: {"uncommitted_changes": False})
+    monkeypatch.setattr(run_all, "PARTS", {"one": (crash, []), "two": (done.append, ["x"])})
+    monkeypatch.setattr(run_all.page, "main", lambda: done.append("page"))
+    with pytest.raises(SystemExit, match="one"):
+        run_all.main()
+    assert done == [["x"], "page"] and "secret" not in capsys.readouterr().out
+
+
+def test_uncommitted_code_is_refused(monkeypatch):
+    monkeypatch.setattr(run_all, "make_stamp", lambda: {"uncommitted_changes": True})
+    with pytest.raises(SystemExit, match="commit your changes"):
+        run_all.main()
+
+
+def test_quiet_means_a_minute_after_the_last_request():
+    now, slept = [0], []
+    pace = Pace(clock=lambda: now[0], sleep=slept.append)
+    pace.wait_until_quiet()
+    pace.wait()
+    now[0] = 20
+    pace.wait_until_quiet()
+    assert slept == [41]

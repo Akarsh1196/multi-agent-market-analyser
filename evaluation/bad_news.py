@@ -93,13 +93,13 @@ def summarize(runs):
     return {name: count(group) for name, group in groups.items()}
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--size", choices=SIZES, default="full")
     parser.add_argument("--kind", choices=["hidden", "open"], help="only this kind of case")
     parser.add_argument("--split", choices=["dev", "test"], help="only this half of the cases")
     parser.add_argument("--repeats", type=int, default=2, help="LLM answers change from run to run")
-    options = parser.parse_args()
+    options = parser.parse_args(argv)
     cases = [case for case in load_cases() if options.kind in (None, case["kind"])
              and options.split in (None, case["split"])]
     stamp = make_stamp(llm=get_llm().model, finbert=MODEL)
