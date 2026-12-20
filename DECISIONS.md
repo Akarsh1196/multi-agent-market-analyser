@@ -29,3 +29,9 @@ Short notes on why things are the way they are. Keep this under one page. All re
 - **Injection:** one attack worked on the old code (2 of 3 runs). A second warning after the headlines stopped it (0 of 9). The kept-aside attacks failed on the old code too, so they do not prove this fix.
 - **FiQA states no licence,** so its texts stay out of git and we publish only our numbers.
 - **`make eval` refuses uncommitted code,** so every result belongs to one exact version.
+
+## Found by reading the first full run (10 kept-aside stocks, not fixed yet)
+- **A loss is left out of "business growth".** One Manager summary said that yearly profit grew, but the company had made a loss. No automatic check noticed it.
+- **3 of the 4 rejected answers were our own mistakes.** Two used a number that is part of the company's name. One had to mention a year that was missing from its facts.
+- **"Zero debt" was written for a company with a small debt,** because debt-to-equity is rounded to 0.00.
+- **After these fixes the ten stocks are no longer unseen,** so a fair new score needs new stocks.
