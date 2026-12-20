@@ -7,11 +7,14 @@ from agents.runner import RuleBroken
 
 MISSING = "not enough data"
 
+# Plain advice. The News agent uses only this list, because words such as "premium" are normal in product news.
+_ADVICE = r"price targets?|strong (?:buy|sell)|should (?:buy|sell|hold)|investors should"
+ADVICE = re.compile(rf"\b({_ADVICE})\b", re.IGNORECASE)
 # Advice, forecasts, and opinions about the price. Calling a price high or low needs a comparison, and we have none.
 OPINION = re.compile(
-    r"\b(cheap|expensive|overvalued|undervalued|overpriced|underpriced|bargains?|attractive|premium"
-    r"|opportunit(?:y|ies)|price targets?|(?:positive|negative|strong|weak) outlook|(?:high|low) (?:price-to-book|p/e|valuation)"
-    r"|(?:buy|sell|hold) (?:the |this |these )?(?:stock|share)s?|investors should)\b", re.IGNORECASE)
+    rf"\b({_ADVICE}|cheap|expensive|overvalued|undervalued|overpriced|underpriced|bargains?|attractive|premium"
+    r"|opportunit(?:y|ies)|(?:positive|negative|strong|weak) outlook|(?:high|low) (?:price-to-book|p/e|valuation)"
+    r"|(?:buy|sell|hold) (?:the |this |these )?(?:stock|share)s?)\b", re.IGNORECASE)
 
 
 def show(value, unit=""):
@@ -49,9 +52,9 @@ def all_text(value):
     return " ".join(all_text(item) for item in value)
 
 
-def check_opinions(output):
+def check_opinions(output, words=OPINION):
     # Only words from our own list are repeated, so this cannot carry injected text.
-    if found := OPINION.search(all_text(output.model_dump())):
+    if found := words.search(all_text(output.model_dump())):
         raise RuleBroken(f'do not say "{found[0].lower()}", it sounds like advice, a forecast or an opinion about the price')
 
 
