@@ -118,10 +118,10 @@ def measure(people, model):
     }
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--show", type=int, default=0, help="print this many of the worst mistakes, never saved")
-    options = parser.parse_args()
+    options = parser.parse_args(argv)
     try:
         headlines, training = load_headlines(), load_training_sentences()
     except FileNotFoundError:
