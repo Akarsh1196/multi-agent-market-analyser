@@ -69,4 +69,4 @@ def run_risk_agent(company, risk, llm):
         return make_failure(NAME, risk["error"])
     facts = describe_facts(risk["data"])
     task = TASK.format(company=company, facts=facts)
-    return run_agent(NAME, ROLE, GOAL, task, RiskOutput, llm, check=lambda output: check_figures(output, facts))
+    return run_agent(NAME, ROLE, GOAL, task, RiskOutput, llm, check=lambda output: check_figures(output, facts, company))

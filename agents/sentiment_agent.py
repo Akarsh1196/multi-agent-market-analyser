@@ -105,7 +105,7 @@ def run_sentiment_agent(company, sentiment, llm):
     task = TASK.format(company=company, facts=facts, headlines=wrap_untrusted(headlines), mixed_rule=mixed_rule)
 
     def check(output):
-        check_figures(output, f"{facts}\n{headlines}")
+        check_figures(output, f"{facts}\n{headlines}", company)
         check_opinions(output)  # headlines often contain hidden advice, such as "bargain list"
         check_bad_parts(output, sentiment["data"], company)
 

@@ -150,7 +150,7 @@ def run_fundamentals_agent(company, analysis, llm):
     task = TASK.format(company=company, facts=facts)
 
     def check(output):
-        check_figures(output, facts)
+        check_figures(output, facts, company)
         check_opinions(output)
         check_growth(output, analysis["data"])
         check_pace(output, analysis["data"])

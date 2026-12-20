@@ -2,7 +2,7 @@
 
 import re
 
-from agents.numbers import turned_around, unknown_numbers
+from agents.numbers import turned_around, unknown_numbers, without_name
 from agents.runner import RuleBroken
 
 MISSING = "not enough data"
@@ -58,9 +58,9 @@ def check_opinions(output, words=OPINION):
         raise RuleBroken(f'do not say "{found[0].lower()}", it sounds like advice, a forecast or an opinion about the price')
 
 
-def check_figures(output, facts):
+def check_figures(output, facts, company):
     """Reject an answer with figures that are not in the facts, or that are used the wrong way round."""
-    text = all_text(output.model_dump())
+    text = without_name(all_text(output.model_dump()), company)
     # Naming the figure is safe: it is only a number, so it cannot carry injected text.
     if unknown := unknown_numbers(text, facts):
         raise RuleBroken(f"it used the figure {unknown[0]:g}, which is not in the facts. Do not calculate")

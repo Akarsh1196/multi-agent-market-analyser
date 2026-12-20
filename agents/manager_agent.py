@@ -88,7 +88,7 @@ def make_job(company, data, results, warnings, signals):
     headlines = format_headlines(data["news"]["data"]["headlines"]) if "news" in worked else ""
 
     def check(output):
-        check_figures(output, "\n".join([facts, comparison, weak, headlines]))
+        check_figures(output, "\n".join([facts, comparison, weak, headlines]), company)
         check_opinions(output)
         if "fundamentals" in worked:
             fundamentals_agent.check_pace(output, data["fundamentals"]["data"])

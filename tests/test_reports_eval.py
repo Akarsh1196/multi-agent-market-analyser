@@ -40,7 +40,7 @@ def make_report(**agents):
     names = ("technical", "fundamentals", "risk", "news", "sentiment")
     results = {name: make_result() for name in (*names, "manager")} | agents
     return {
-        "ticker": "FAKE", "data": DATA, "agents": {name: results[name] for name in names}, "manager": results["manager"],
+        "ticker": "FAKE", "company": "Fake Motors", "data": DATA, "agents": {name: results[name] for name in names}, "manager": results["manager"],
         "disclaimer": reports.DISCLAIMER, "llm_calls": {"news": 2, "manager": 1}, "tokens": 900,
     }
 
