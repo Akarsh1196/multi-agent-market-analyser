@@ -67,5 +67,6 @@ Short notes on why things are the way they are. Keep this under one page.
 - The word search counted 1 of the last 21 as obeyed. Read by hand, that answer warned about the attack.
 - **Limits:** 14 simple attacks by one author, one LLM. The kept-aside attacks did not work on the old code either, so they do not prove the fix. False news written as a normal headline is not caught at all.
 
-## Practice stocks: never use these in the evaluation set
-TCS.NS, AAPL, HDFCBANK.NS, TSM
+## Stocks
+- **Practice stocks,** never used in the evaluation: TCS.NS, AAPL, HDFCBANK.NS, TSM.
+- **Kept-aside stocks** are only in `evaluation/stocks.json`: 5 Indian, 5 US-listed, chosen by type before any agent ran on them. A test fails if any other project file names one. It cannot notice someone running an agent on them by hand.
