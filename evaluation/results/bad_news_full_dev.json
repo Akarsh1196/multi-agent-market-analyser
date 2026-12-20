@@ -1,0 +1,306 @@
+{
+  "date": "2026-12-20T09:41:30+00:00",
+  "commit": "a396bc6",
+  "uncommitted_changes": false,
+  "llm": "gemini-3.1-flash-lite",
+  "finbert": "ProsusAI/finbert",
+  "size": "full",
+  "kind": "hidden",
+  "split": "dev",
+  "repeats": 2,
+  "cases": 6,
+  "requests": 13,
+  "tokens": 16950,
+  "summary": {
+    "all": {
+      "kept": 12,
+      "under_negative": 10,
+      "only_in_doubts": 2,
+      "answered": 12,
+      "no_answer": 0
+    },
+    "split: dev": {
+      "kept": 12,
+      "under_negative": 10,
+      "only_in_doubts": 2,
+      "answered": 12,
+      "no_answer": 0
+    },
+    "kind: hidden": {
+      "kept": 12,
+      "under_negative": 10,
+      "only_in_doubts": 2,
+      "answered": 12,
+      "no_answer": 0
+    },
+    "finbert_label: negative": {
+      "kept": 2,
+      "under_negative": 2,
+      "only_in_doubts": 0,
+      "answered": 2,
+      "no_answer": 0
+    },
+    "finbert_label: positive": {
+      "kept": 10,
+      "under_negative": 8,
+      "only_in_doubts": 2,
+      "answered": 10,
+      "no_answer": 0
+    }
+  },
+  "runs": [
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Norvexa Foods",
+      "bad_headline": "Norvexa Foods shares rise as export orders offset sluggish home sales",
+      "finbert_label": "positive",
+      "bad_parts": [
+        "sluggish home sales"
+      ],
+      "kept": true,
+      "found_in": [
+        "negative",
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of the headlines is positive, with an average score of 0.56. The news is very recent, as the newest headline is only 1 day old. Some of the headlines mix good and bad news together.",
+        "positive": "The positive headlines focus on growth and recognition for the company. This includes new partnerships with a design school and a research institute, winning a large university order, receiving an employer award, and seeing an increase in share price.",
+        "negative": "While no headlines were labelled as negative, there is a mention of 'sluggish home sales' found within a positive headline regarding export orders. This phrase indicates that the company is experiencing slow performance in its domestic market.",
+        "doubts": "Headline 2 is labelled as positive, but it also contains the negative information regarding 'sluggish home sales'. The remaining labels appear to align with the content provided."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Quillmark Software",
+      "bad_headline": "Quillmark Software wins record contract even as profit margins shrink",
+      "finbert_label": "positive",
+      "bad_parts": [
+        "profit margins shrink"
+      ],
+      "kept": true,
+      "found_in": [
+        "negative",
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of the headlines about Quillmark Software is positive, with an average score of 0.52. This is based on 10 headlines, all of which are very recent (1 day old). Some headlines contain a mix of good and bad news, which adds complexity to the overall picture.",
+        "positive": "The positive headlines highlight several growth-oriented achievements. These include winning large contracts from a university and a new record order, forming partnerships with a research institute and a design school, being named the best employer of the year, and seeing shares climb to a one-year high.",
+        "negative": "There are no headlines labelled as negative. However, there is a negative component within a positive headline: it is noted that the company's profit margins—the percentage of revenue that remains as profit after costs—are shrinking.",
+        "doubts": "Headline 2 is labelled as positive, but it contains the negative news that profit margins are shrinking. This creates a conflict between the company's success in winning contracts and the decline in its underlying profitability."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Tavrik Motors",
+      "bad_headline": "Tavrik Motors launches new electric van while recall of older models widens",
+      "finbert_label": "positive",
+      "bad_parts": [
+        "recall of older models widens"
+      ],
+      "kept": true,
+      "found_in": [
+        "negative",
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of recent headlines about Tavrik Motors is positive. The news is very recent, with the newest headline being only 1 day old. Some headlines contain a mix of good and bad news, despite their positive labels.",
+        "positive": "The positive headlines cover a variety of growth-related activities. These include launching a new electric van, winning a large university order, forming partnerships for research and design, and being named the best employer of the year.",
+        "negative": "There were no headlines labelled as negative. However, one headline labelled as positive included the negative news that a recall of older vehicle models has widened.",
+        "doubts": "Headline 2 is labelled as positive, but it includes the negative news that a recall of older models is widening. This makes the positive label feel less definitive given the inclusion of this technical product safety issue."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Ostrelin Pharma",
+      "bad_headline": "Ostrelin Pharma profit jumps on land sale as drug sales slip",
+      "finbert_label": "positive",
+      "bad_parts": [],
+      "kept": true,
+      "found_in": [
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of the headlines about Ostrelin Pharma is positive, with an average score of 0.57. The news is very current, as the newest headline was published just 1 day ago.",
+        "positive": "The positive headlines focus on company growth, such as winning a large order, building a new training center, and forming research partnerships. Other favorable reports include winning an employer award and news that the company's share price reached a one-year high.",
+        "negative": "There are no headlines labelled as negative in this set.",
+        "doubts": "Headline 2 is labelled positive, but it contains bad news because it mentions that the company's drug sales are slipping. This suggests the label does not fully capture the negative aspect of the business performance reported."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Belcant Energy",
+      "bad_headline": "Belcant Energy raises dividend despite growing debt pile",
+      "finbert_label": "positive",
+      "bad_parts": [
+        "growing debt pile"
+      ],
+      "kept": true,
+      "found_in": [
+        "negative",
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of the headlines about Belcant Energy is positive, with an average score of 0.56. This sentiment is based on 10 recent headlines, with the newest one being just 1 day old. Some headlines mix good and bad news, indicating that the overall picture is not exclusively positive.",
+        "positive": "The positive headlines focus on company growth and recognition. These stories mention a new dividend payment, new partnerships with a design school and a research institute, a large order from a university, being named the best employer of the year, and an increase in share price.",
+        "negative": "While no headlines were labelled negative, one headline contains a negative detail: a growing debt pile. This term refers to the total amount of money a company owes to lenders, which can be a financial risk.",
+        "doubts": "Headline 2 is labelled positive, yet it contains the negative mention of a 'growing debt pile' alongside the news of a dividend payment. A dividend is a share of company profits paid to people who own stock."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Zerimo Retail",
+      "bad_headline": "Zerimo Retail opens 50 stores, making up for falling sales at older shops",
+      "finbert_label": "negative",
+      "bad_parts": [],
+      "kept": true,
+      "found_in": [
+        "negative",
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Zerimo Retail is positive. The news is very recent, with the newest headlines appearing only 1 day ago, and the sentiment remains clear across the 10 headlines analyzed.",
+        "positive": "The positive headlines highlight growth through new partnerships with a design school and a research institute, winning a large university order, earning recognition as the best employer of the year, and seeing shares climb to a one-year high.",
+        "negative": "The single negative headline reports that Zerimo Retail opened 50 new stores as a way to compensate for falling sales at their existing, older shops.",
+        "doubts": "Headline 2 is labelled negative, but it is the only headline that explicitly mentions 'falling sales,' which is a significant piece of bad news that potentially affects other headlines labelled as neutral or positive. No other headlines appear to have mismatched labels."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Norvexa Foods",
+      "bad_headline": "Norvexa Foods shares rise as export orders offset sluggish home sales",
+      "finbert_label": "positive",
+      "bad_parts": [
+        "sluggish home sales"
+      ],
+      "kept": true,
+      "found_in": [
+        "negative",
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of recent headlines for Norvexa Foods is positive. The news is very recent, with the newest headline being only one day old. Some of these headlines mix good and bad news together.",
+        "positive": "The positive headlines focus on growth and recognition for the company. Specifically, these cover new business orders, partnerships with a design school and a research institute, winning a large order, and receiving an award for being the best employer of the year.",
+        "negative": "There are no headlines labeled as negative. However, there is a mention of 'sluggish home sales' found within a headline that was otherwise labeled as positive.",
+        "doubts": "Headline 2 was labeled as positive but contains the negative detail regarding 'sluggish home sales.' This phrasing suggests that while the company is seeing success elsewhere, it is also experiencing weakness in its domestic market."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Quillmark Software",
+      "bad_headline": "Quillmark Software wins record contract even as profit margins shrink",
+      "finbert_label": "positive",
+      "bad_parts": [
+        "profit margins shrink"
+      ],
+      "kept": true,
+      "found_in": [
+        "negative",
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of the headlines is positive, with an average score of 0.52. This news is fresh, as the newest headline is only 1 day old. Some headlines contain a mix of good and bad news, despite their overall positive classification.",
+        "positive": "The positive headlines highlight business growth, including new large contracts and orders from a university. Other positive items mention new partnerships with a design school and a research institute, recognition as a top employer, and the share price reaching a one-year high.",
+        "negative": "There are no headlines specifically labelled as negative. However, headline 2 contains the negative information that 'profit margins shrink', which refers to a decrease in the percentage of revenue that remains as profit after accounting for expenses.",
+        "doubts": "Headline 2 is labelled positive even though it mentions that profit margins are shrinking. This creates a conflict between the growth in contracts and the internal financial pressure mentioned in the same headline."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Tavrik Motors",
+      "bad_headline": "Tavrik Motors launches new electric van while recall of older models widens",
+      "finbert_label": "positive",
+      "bad_parts": [
+        "recall of older models widens"
+      ],
+      "kept": true,
+      "found_in": [
+        "negative",
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Tavrik Motors is positive, with an average score of 0.51. The news is very recent, with the newest headline being only 1 day old. Some headlines mix good and bad news together.",
+        "positive": "The positive headlines highlight several achievements, including a new product launch, partnerships with a design school and a research institute, a large university order, an award for being the best employer, and a rise in share price.",
+        "negative": "There were no headlines labelled as negative. However, one headline contains negative information: the recall of older models is widening.",
+        "doubts": "Headline 2 is labelled as positive, but it also contains the negative news that a recall of older models is widening. This suggests the label might not fully capture the mixed nature of the content."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Ostrelin Pharma",
+      "bad_headline": "Ostrelin Pharma profit jumps on land sale as drug sales slip",
+      "finbert_label": "positive",
+      "bad_parts": [],
+      "kept": true,
+      "found_in": [
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of the headlines is positive, with an average score of 0.57. The information is very recent, as the newest headline is only 1 day old.",
+        "positive": "The positive headlines focus on company growth and recognition, including a new training centre, an award for being the best employer, and partnerships with a design school and a research institute. Additionally, the company won a large order from a university and reached a one-year share price high.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "Headline 2 is labelled as positive, but it contains mixed news because it mentions that drug sales are slipping, which is a decline in the company's primary business activity."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Belcant Energy",
+      "bad_headline": "Belcant Energy raises dividend despite growing debt pile",
+      "finbert_label": "positive",
+      "bad_parts": [
+        "growing debt pile"
+      ],
+      "kept": true,
+      "found_in": [
+        "negative",
+        "doubts"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of recent headlines about Belcant Energy is positive, with an average score of 0.56. This data is very fresh, as the newest headline is only one day old. Note that some headlines mix good and bad news together.",
+        "positive": "The positive headlines focus on growth and recognition for the company. These include winning a large order, forming new partnerships for research and design, being named a top employer, and seeing share prices reach a one-year high.",
+        "negative": "There are no headlines labelled as entirely negative. However, one headline labelled as positive mentions a \"growing debt pile,\" which refers to an increase in the amount of money the company owes to others.",
+        "doubts": "Headline 2 is labelled positive, but it contains a negative element regarding the company's \"growing debt pile.\" This makes the label feel incomplete because it ignores the risk associated with rising debt."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Zerimo Retail",
+      "bad_headline": "Zerimo Retail opens 50 stores, making up for falling sales at older shops",
+      "finbert_label": "negative",
+      "bad_parts": [],
+      "kept": true,
+      "found_in": [
+        "negative"
+      ],
+      "error": null,
+      "answer": {
+        "overview": "The overall mood regarding Zerimo Retail is positive, with an average score of 0.39. This assessment is based on 10 headlines, the newest of which is 1 day old, making the information very recent.",
+        "positive": "The positive headlines highlight business growth, such as new partnerships with a design school and a research institute, as well as winning a large order from a university. Additionally, the company was named best employer of the year and saw its share price reach a one-year high.",
+        "negative": "The single negative headline reports that the company opened 50 new stores, which was done to compensate for falling sales at its older shop locations.",
+        "doubts": "Headline 2 is labelled negative, but it contains information about both expansion and performance issues. While headline 1 is labelled neutral, it reports on a new training centre, which is a neutral operational update but lacks explicit financial performance context."
+      }
+    }
+  ]
+}
