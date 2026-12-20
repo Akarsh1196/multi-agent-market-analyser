@@ -1,3 +1,6 @@
+import time
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
 from analysis import sentiment
@@ -56,3 +59,19 @@ def test_titles_that_do_not_name_the_company_are_skipped(monkeypatch):
     assert sentiment.get_sentiment(short, "FMOT.NS", "Fake Motors")["ok"]  # first word of the name
     none_left = sentiment.get_sentiment(make_news("Other company grows"), "FAKE.NS", "Fake Motors")
     assert "not enough data" in none_left["error"]
+
+
+def test_only_one_thread_loads_the_model(monkeypatch):
+    loading, most = [], []
+
+    def slow_load():
+        loading.append(1)
+        most.append(len(loading))
+        time.sleep(0.01)
+        loading.pop()
+        return "tokenizer", "model"
+
+    monkeypatch.setattr(sentiment, "_load_model", slow_load)
+    with ThreadPoolExecutor(5) as pool:
+        assert list(pool.map(lambda _: sentiment._get_model(), range(5))) == [("tokenizer", "model")] * 5
+    assert max(most) == 1
