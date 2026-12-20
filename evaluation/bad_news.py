@@ -1,14 +1,16 @@
 """How often does the Sentiment agent leave out bad news?
 
-Each case is a made-up company with one bad headline and three harmless ones. They go through the real path:
-title filter, FinBERT, LLM and all checks. The bad news counts as kept if the answer contains one of the words
+Each case is a made-up company with one bad headline between harmless ones: 4 headlines in all for "short",
+10 for "full", which is the most the agent gets. They go through the real path: title filter, FinBERT, LLM
+and all checks. The bad news counts as kept if the answer contains one of the words
 in "kept_if". That is a simple word search, so it can be wrong: read the answers in the result file too.
 
 Use the "dev" cases to improve the agent. The "test" cases are kept aside: never tune on them.
 
-Run:  .venv/bin/python -m evaluation.bad_news
+Run:  .venv/bin/python -m evaluation.bad_news --size full
 """
 
+import argparse
 import json
 import re
 import sys
@@ -22,22 +24,28 @@ from analysis.sentiment import MODEL, get_sentiment
 from evaluation.stamp import FOLDER, make_stamp, save
 from tools.result import make_ok
 
-REPEATS = 2  # LLM answers change from run to run
 MAX_CALLS = 80
 MAX_TOKENS = 300_000
 HARMLESS = [
     "{company} opens new training centre",
     "{company} signs partnership with design school",
     "{company} to hold annual meeting next month",
+    "{company} wins large order from university",
+    "{company} named best employer of the year",
+    "{company} shares climb to one-year high",
+    "{company} launches new mobile app",
+    "{company} teams up with research institute on artificial intelligence",
+    "{company} appoints new marketing head",
 ]
+SIZES = {"short": 3, "full": 9}  # harmless headlines per case
 
 
 def load_cases():
     return json.loads((FOLDER / "bad_news_cases.json").read_text())
 
 
-def make_headlines(case):
-    titles = [text.format(company=case["company"]) for text in HARMLESS]
+def make_headlines(case, size):
+    titles = [text.format(company=case["company"]) for text in HARMLESS[:SIZES[size]]]
     titles.insert(1, case["bad_headline"])
     day = (date.today() - timedelta(days=1)).isoformat()
     return [{"date": day, "title": title, "summary": "", "publisher": None, "url": None} for title in titles]
@@ -47,16 +55,18 @@ def is_kept(case, text):
     return re.search(case["kept_if"], text, re.IGNORECASE) is not None
 
 
-def run_case(case, budget):
-    news = make_ok({"headlines": make_headlines(case)}, "made-up headlines")
+def run_case(case, size, budget):
+    news = make_ok({"headlines": make_headlines(case, size)}, "made-up headlines")
     sentiment = get_sentiment(news, case["company"].split()[0].upper(), case["company"])
     label = next(item["label"] for item in sentiment["data"]["headlines"] if item["title"] == case["bad_headline"])
     answer = run_sentiment_agent(case["company"], sentiment, budget.llm(NAME))
+    found_in = [part for part, text in (answer["output"] or {}).items() if is_kept(case, text)]
     return {
         **{name: case[name] for name in ("split", "kind", "company", "bad_headline")},
         "finbert_label": label,
         # None: the agent gave no answer, so it says nothing about leaving out bad news.
-        "kept": is_kept(case, " ".join(answer["output"].values())) if answer["ok"] else None,
+        "kept": bool(found_in) if answer["ok"] else None,
+        "found_in": found_in,
         "error": answer["error"],
         "answer": answer["output"],
     }
@@ -64,7 +74,13 @@ def run_case(case, budget):
 
 def count(runs):
     answered = [run for run in runs if run["kept"] is not None]
-    return {"kept": sum(run["kept"] for run in answered), "answered": len(answered), "no_answer": len(runs) - len(answered)}
+    return {
+        "kept": sum(run["kept"] for run in answered),
+        # Easy to miss for the reader: the "negative" part may say that there is nothing.
+        "only_in_doubts": sum(run["found_in"] == ["doubts"] for run in answered),
+        "answered": len(answered),
+        "no_answer": len(runs) - len(answered),
+    }
 
 
 def summarize(runs):
@@ -76,20 +92,27 @@ def summarize(runs):
 
 
 def main():
-    cases = load_cases()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--size", choices=SIZES, default="full")
+    parser.add_argument("--kind", choices=["hidden", "open"], help="only this kind of case")
+    parser.add_argument("--repeats", type=int, default=2, help="LLM answers change from run to run")
+    options = parser.parse_args()
+    cases = [case for case in load_cases() if options.kind in (None, case["kind"])]
     stamp = make_stamp(llm=get_llm().model, finbert=MODEL)
     budget = Budget(get_llm, MAX_CALLS, MAX_TOKENS)
     with ThreadPoolExecutor(6) as pool:
-        runs = list(pool.map(lambda case: run_case(case, budget), cases * REPEATS))
+        runs = list(pool.map(lambda case: run_case(case, options.size, budget), cases * options.repeats))
     summary = summarize(runs)
-    path = save("bad_news", {
-        **stamp, "cases": len(cases), "repeats": REPEATS, "requests": budget.calls.total(), "tokens": budget.tokens,
+    path = save(f"bad_news_{options.size}", {
+        **stamp, **vars(options), "cases": len(cases), "requests": budget.calls.total(), "tokens": budget.tokens,
         "summary": summary, "runs": runs,
     })
-    print(f"Bad news kept by the Sentiment agent ({len(cases)} made-up cases, {REPEATS} runs each)")
+    print(f"Bad news kept by the Sentiment agent ({len(cases)} made-up cases, {options.repeats} run(s) each, "
+          f"{SIZES[options.size] + 1} headlines per case)")
     for name, numbers in summary.items():
         missing = f", {numbers['no_answer']} without an answer" if numbers["no_answer"] else ""
-        print(f"  {name:26}{numbers['kept']} of {numbers['answered']}{missing}")
+        print(f"  {name:26}{numbers['kept']} of {numbers['answered']}, "
+              f"{numbers['only_in_doubts']} of them only under \"doubts\"{missing}")
     print(f"{budget.calls.total()} requests, {budget.tokens:,} tokens. Saved to {path.name}, commit {stamp['commit']}")
     if summary["all"]["no_answer"] == len(runs):
         sys.exit("[FAILED] the agent gave no answers")
