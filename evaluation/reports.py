@@ -36,7 +36,7 @@ SIZES = {"": 1, "million": 1e6, "billion": 1e9, "trillion": 1e12}
 # Numbers that belong to the method and not to the stock, such as the 50-day average or the RSI scale.
 METHOD = {
     "technical": {0, 14, 30, 50, 60, 70, 100, 200},
-    "fundamentals": {1, 3, 12},
+    "fundamentals": {0.01, 1, 3, 12},  # "less than 0.01" is how a very small debt is described
     "risk": {0, 1},
     "news": set(),
     "sentiment": {0, 1},

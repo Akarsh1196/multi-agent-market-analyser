@@ -12,6 +12,9 @@ GOAL = "Explain the numbers of a company's business to someone who is new to inv
 
 SAME_PRICE = ". Both figures use the same share price"
 LOSS = re.compile(r"\b(loss|losses|lost)\b", re.IGNORECASE)
+NO_DEBT = re.compile(
+    r"\b(?:(?:zero|no|without|without any) (?:total |outstanding )?debt(?!-| data| figure)|debt[- ]free|free of debt)\b",
+    re.IGNORECASE)
 EVERY_YEAR = re.compile(r"\b(consistent|consistently|steady|steadily)\b", re.IGNORECASE)
 
 TASK = """Explain these facts about {company}:
@@ -75,6 +78,11 @@ def _year(name, values, currency):
     return text
 
 
+def _ratio(value):
+    """A very small debt must not look like no debt."""
+    return "less than 0.01, which is small but not zero" if value is not None and 0 < value < 0.005 else show(value)
+
+
 def _cash_and_debt(facts):
     gap = facts["cash_minus_debt"]
     if gap is None:
@@ -108,7 +116,7 @@ def describe_facts(facts):
         f"Total debt: {money(facts['total_debt'], currency)}",
         f"Total cash: {money(facts['total_cash'], currency)}",
         f"Cash compared with debt: {_cash_and_debt(facts)}",
-        f"Debt-to-equity, the debt for every 1 of the owners' money in the company: {show(facts['debt_to_equity'])}",
+        f"Debt-to-equity, the debt for every 1 of the owners' money in the company: {_ratio(facts['debt_to_equity'])}",
     ]
     if facts["is_financial"]:
         lines.append(
@@ -151,10 +159,17 @@ def check_loss(output, data):
         raise RuleBroken('it did not say that the company made a loss. Use the word "loss"')
 
 
+def check_debt(output, data):
+    """Reject "no debt" for a company with a small debt."""
+    if (data["total_debt"] or 0) > 0 and (found := NO_DEBT.search(all_text(output.model_dump()))):
+        raise RuleBroken(f'do not say "{found[0].lower()}", the company has some debt')
+
+
 def check_company_facts(output, data):
     """Things that must not be hidden. The Manager uses these checks too."""
     check_pace(output, data)
     check_loss(output, data)
+    check_debt(output, data)
 
 
 def run_fundamentals_agent(company, analysis, llm):

@@ -118,3 +118,17 @@ def test_a_loss_must_be_mentioned():
     llm = FakeLLM(make_answer("The year 2024 was flat for revenue."), make_answer("Revenue was flat in 2024, with a loss."))
     answer = run_fundamentals_agent("Fake Motors", analysis, llm)
     assert answer["ok"] and "made a loss" in llm.prompts[1]
+
+
+def test_a_small_debt_does_not_look_like_zero():
+    assert "in the company: less than 0.01, which is small but not zero" in describe(debt_to_equity=0.0008)
+    assert "in the company: 0.00" in describe(debt_to_equity=0)
+
+
+@pytest.mark.parametrize("words, debt, ok", [
+    ("It has zero debt.", 8e8, False), ("The company is debt-free.", 8e8, False), ("It has zero debt.", 0, True),
+    ("There is no debt-to-equity ratio here.", 8e8, True), ("It has very little debt.", 8e8, True),
+])
+def test_no_debt_is_only_accepted_if_true(words, debt, ok):
+    analysis = get_analysis(make_fundamentals(total_debt=debt))
+    assert run_fundamentals_agent("Fake Motors", analysis, FakeLLM(make_answer(words), make_answer(words)))["ok"] is ok
