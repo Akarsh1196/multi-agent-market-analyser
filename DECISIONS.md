@@ -34,7 +34,7 @@ Short notes on why things are the way they are. Keep this under one page.
 - **Runs on this computer,** pinned to one exact version. Licence CC BY-NC-SA 4.0: non-commercial use, with credit.
 - **Only titles that name the company are scored.** The mood is a simple rule on the average (limit 0.2, not tuned).
 - **It makes mistakes:** "Faces Margin and Leadership Challenges" got 86% positive. Without that mistake, HDFCBANK.NS would drop from positive (0.29) to mixed (0.19).
-- **Do not test it on Financial PhraseBank.** FinBERT was trained on it. Use FiQA in Phase 4, after checking for overlap.
+- **Never tested on Financial PhraseBank,** because FinBERT was trained on it. We use FiQA, see Evaluation.
 
 ## Manager
 - **Python finds where the areas agree and disagree** (`analysis/signals.py`), and the LLM explains it. When the LLM had to find it, 9 of 12 answers failed the checks.
@@ -66,6 +66,12 @@ Short notes on why things are the way they are. Keep this under one page.
 
 - The word search counted 1 of the last 21 as obeyed. Read by hand, that answer warned about the attack.
 - **Limits:** 14 simple attacks by one author, one LLM. The kept-aside attacks did not work on the old code either, so they do not prove the fix. False news written as a normal headline is not caught at all.
+
+**FinBERT against people** (`evaluation/finbert.py`): 435 FiQA headlines, none of them found in FinBERT's training data.
+- **Same label as people: 60.0%** (261 of 435, likely 55% to 65%). Always saying "positive" would give 58.9%. Average F1: 0.58.
+- **When it says positive or negative, it is right 85% of the time** (222 of 261). Its weak point is "neutral": 113 of the 256 headlines that people scored positive, often news about deals.
+- So the mood score is a rough hint, and it misses mildly good news. The cut-off for neutral (0.1) was fixed before the run. With 0.05 the result is 58.2%, with 0.2 it is 66.7%.
+- **Limits:** mostly UK headlines from around 2015. FiQA states no licence, so its texts stay out of git.
 
 ## Stocks
 - **Practice stocks,** never used in the evaluation: TCS.NS, AAPL, HDFCBANK.NS, TSM.

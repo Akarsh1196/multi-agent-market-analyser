@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-20T10:40:08+00:00",
+  "commit": "afa03fd",
+  "uncommitted_changes": false,
+  "finbert": "ProsusAI/finbert",
+  "finbert_revision": "0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031",
+  "dataset": "FiQA 2018 Task 1, headlines only",
+  "unique_headlines": 435,
+  "removed_as_known": 0,
+  "cut_off": 0.1,
+  "headlines": 435,
+  "right": 261,
+  "accuracy": 0.6,
+  "likely_range": [
+    0.553,
+    0.645
+  ],
+  "always_most_common": 0.589,
+  "average_f1": 0.584,
+  "opposite": 25,
+  "per_label": {
+    "positive": {
+      "by_people": 256,
+      "by_model": 139,
+      "both": 127
+    },
+    "negative": {
+      "by_people": 126,
+      "by_model": 122,
+      "both": 95
+    },
+    "neutral": {
+      "by_people": 53,
+      "by_model": 174,
+      "both": 39
+    }
+  },
+  "people_to_model": {
+    "positive": {
+      "positive": 127,
+      "negative": 16,
+      "neutral": 113
+    },
+    "negative": {
+      "positive": 9,
+      "negative": 95,
+      "neutral": 22
+    },
+    "neutral": {
+      "positive": 3,
+      "negative": 11,
+      "neutral": 39
+    }
+  },
+  "accuracy_with_other_cut_offs": {
+    "0.05": 0.582,
+    "0.2": 0.667
+  }
+}
