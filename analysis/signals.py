@@ -20,23 +20,34 @@ def _trend(result):
 
 
 def _growth(result):
-    figures, slower = [], []
-    if result["ok"]:
-        data = result["data"]
-        figures = [
-            data["quarter_revenue_growth"], data["quarter_eps_growth"],
-            data["revenue"]["one_year"], data["net_income"]["one_year"],
-        ]
-        slower = [name for name, key in (("revenue", "revenue"), ("profit", "net_income")) if data[key]["pace"] == "slower"]
-    known = [figure for figure in figures if figure is not None]
-    rises = sum(figure > 0 for figure in known)
-    direction = None
-    if known:
-        direction = "positive" if rises == len(known) else "negative" if rises == 0 else "mixed"
-    detail = f"{rises} of {len(known)} revenue and profit figures rose in the latest quarter and last full year"
+    """Every figure is named, because "3 of 3 figures rose" made the LLM say that a yearly loss was a rise in profit."""
+    if not result["ok"]:
+        return _signal("business growth", "fundamentals", None, "no growth figures")
+    data = result["data"]
+    revenue, profit = data["revenue"], data["net_income"]
+    periods = {
+        "latest quarter": {"revenue": data["quarter_revenue_growth"], "profit per share": data["quarter_eps_growth"]},
+        "last full year": {"revenue": revenue["one_year"], "profit": profit["one_year"]},
+    }
+    # Growth from or to a loss has no useful percentage, so a loss is counted by itself.
+    losses = {"last full year": (profit["latest"] or 0) < 0, "last 12 months": data["made_loss"]}
+    good, parts = [], []
+    for period in ("latest quarter", "last full year", "last 12 months"):
+        known = {name: value > 0 for name, value in periods.get(period, {}).items() if value is not None}
+        words = [f"{name} {'rose' if rose else 'did not rise'}" for name, rose in known.items()]
+        good += known.values()
+        if losses.get(period):
+            good.append(False)
+            words.append("a loss instead of a profit")
+        if words:
+            parts.append(f"{period}: {', '.join(words)}")
+    slower = [name for name, values in (("revenue", revenue), ("profit", profit)) if values["pace"] == "slower"]
     if slower:
-        detail += f", but the yearly rise in {' and '.join(slower)} was slower than average"
-    return _signal("business growth", "fundamentals", direction, detail)
+        parts.append(f"the yearly rise in {' and '.join(slower)} was slower than average")
+    direction = None
+    if good:
+        direction = "positive" if all(good) else "mixed" if any(good) else "negative"
+    return _signal("business growth", "fundamentals", direction, "; ".join(parts) or "no growth figures")
 
 
 def _mood(result):

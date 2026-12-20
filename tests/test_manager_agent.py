@@ -93,3 +93,10 @@ def test_report_is_still_built_when_agents_fail(monkeypatch):
     assert "They agree: no areas with the same clear direction" in report["comparison"]
     assert report["disclaimer"] == DISCLAIMER and report["llm_calls"] == {}
     assert sorted(seen) == sorted([*names, "manager"]) and seen[-1] == "manager"
+
+
+@pytest.mark.parametrize("results", [RESULTS, {**RESULTS, "fundamentals": make_failure("fundamentals", "agent failed")}])
+def test_manager_must_mention_a_loss_even_without_the_fundamentals_agent(results):
+    data = {**DATA, "fundamentals": get_analysis(make_fundamentals(net_margin=-0.1))}
+    llm = FakeLLM(*[make_answer("Profit grew.")] * 2)
+    assert "made a loss" in run_manager_agent("Fake Motors", data, results, [], SIGNALS, llm)["error"]

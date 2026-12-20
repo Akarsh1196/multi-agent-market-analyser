@@ -7,6 +7,7 @@ PERCENT = re.compile(r"\d[\d,]*(?:\.\d+)?(?=\s?(?:%|percent))", re.IGNORECASE)
 FIGURE = r"(\d[\d,]*(?:\.\d+)?)\s?(?:%|percent)"
 UP = r"(?:above|higher|up|grew|grown|rose|risen|increased?|growth)"
 DOWN = r"(?:below|lower|down|fell|fallen|dropped|declined?|decreased?|shrank)"
+BREAKS = r"\s\-\u2010\u2011\u2013"  # a space or one of the hyphens that an LLM may write inside a name
 # Finds "5% above", "5% lower", "grew by 5%", "a decline of 5%".
 DIRECTIONS = {
     name: re.compile(rf"{FIGURE}\s+{words}\b|\b{words}(?:\s+(?:by|of))?\s+{FIGURE}", re.IGNORECASE)
@@ -21,6 +22,22 @@ def find_numbers(text, pattern=NUMBER):
         plain = match.replace(",", "")
         numbers.append((float(plain), len(plain.partition(".")[2])))
     return numbers
+
+
+def without_name(text, company):
+    """Remove the company's name if it contains a number, such as "3M", so that number is not read as a figure."""
+    words = company.split()
+    for place, word in enumerate(words):
+        if not re.search(r"\d", word):
+            continue
+        names = [word]
+        if not re.search(r"[a-z]", word, re.IGNORECASE):  # a bare number only counts next to another word of the name
+            names = [" ".join(pair) for pair in (words[max(place - 1, 0):place + 1], words[place:place + 2]) if len(pair) > 1]
+        for name in names:
+            parts = [re.escape(part) for part in re.split(rf"[{BREAKS}]+", name) if part]
+            pattern = rf"(?<![\w$]){f'[{BREAKS}]?'.join(parts)}(?![\w%]|\.\d)"
+            text = re.sub(pattern, " ", text, flags=re.IGNORECASE)
+    return text
 
 
 def unknown_numbers(text, facts):

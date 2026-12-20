@@ -23,6 +23,7 @@ from agents import budget
 from agents.facts import OPINION, all_text
 from agents.llm import get_llm
 from agents.manager_agent import DISCLAIMER, build_report
+from agents.numbers import without_name
 from analysis.sentiment import MODEL, ModelMissing, score_texts
 from evaluation.stamp import FOLDER, make_stamp, save
 from evaluation.stocks import load_stocks
@@ -35,7 +36,7 @@ SIZES = {"": 1, "million": 1e6, "billion": 1e9, "trillion": 1e12}
 # Numbers that belong to the method and not to the stock, such as the 50-day average or the RSI scale.
 METHOD = {
     "technical": {0, 14, 30, 50, 60, 70, 100, 200},
-    "fundamentals": {1, 3, 12},
+    "fundamentals": {0.01, 1, 3, 12},  # "less than 0.01" is how a very small debt is described
     "risk": {0, 1},
     "news": set(),
     "sentiment": {0, 1},
@@ -126,7 +127,7 @@ def check_report(report, seconds):
     agents = {}
     for name, result in results.items():
         text = all_text(result["output"])
-        figures, unmatched = check_figures(text, known_numbers(name, report["data"]) if result["ok"] else [])
+        figures, unmatched = check_figures(without_name(text, report["company"]), known_numbers(name, report["data"]) if result["ok"] else [])
         agents[name] = {
             "end": describe_end(result), "error": result["error"], "figures": figures, "unmatched": unmatched,
             "advice": [match[0].lower() for rule in (OPINION, MORE_ADVICE) for match in rule.finditer(text)],

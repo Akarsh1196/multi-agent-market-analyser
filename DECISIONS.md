@@ -30,8 +30,8 @@ Short notes on why things are the way they are. Keep this under one page. All re
 - **FiQA states no licence,** so its texts stay out of git and we publish only our numbers.
 - **`make eval` refuses uncommitted code,** so every result belongs to one exact version.
 
-## Found by reading the first full run (10 kept-aside stocks, not fixed yet)
-- **A loss is left out of "business growth".** One Manager summary said that yearly profit grew, but the company had made a loss. No automatic check noticed it.
-- **3 of the 4 rejected answers were our own mistakes.** Two used a number that is part of the company's name. One had to mention a year that was missing from its facts.
-- **"Zero debt" was written for a company with a small debt,** because debt-to-equity is rounded to 0.00.
-- **After these fixes the ten stocks are no longer unseen,** so a fair new score needs new stocks.
+## Found by reading the first full run (10 kept-aside stocks)
+- **A loss was left out of "business growth",** so one Manager summary said that yearly profit grew. Now a loss counts against growth, every figure is named, and code rejects an answer that hides a loss. With a made-up loss-making company, 8 of 8 Manager answers were right, read by hand.
+- **3 of the 4 rejected answers were our own mistakes:** a number inside the company's name (2), and a year that the facts did not contain (1). Both are fixed.
+- **"Zero debt" was written for a small debt.** It is now shown as "less than 0.01", and code rejects "no debt" if there is some.
+- **The results page still shows the run before these fixes.** The ten stocks are no longer unseen, so a fair new score needs new ones.

@@ -55,7 +55,7 @@ def run_news_agent(company, news, llm):
         used = {number for theme in output.themes for number in theme.headline_numbers}
         if not used <= set(range(1, len(headlines) + 1)):
             raise RuleBroken("a theme points to a headline that does not exist")
-        check_figures(output, f"{age}\n{text}")
+        check_figures(output, f"{age}\n{text}", company)
         check_opinions(output, ADVICE)
 
     task = TASK.format(

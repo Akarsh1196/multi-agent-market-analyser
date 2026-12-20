@@ -96,3 +96,41 @@ def test_a_slowdown_must_be_mentioned():
     llm = FakeLLM(make_answer("Revenue rose."), make_answer("Revenue rose, but slower than average."))
     answer = run_fundamentals_agent("Fake Motors", analysis, llm)
     assert answer["ok"] and answer["llm_calls"] == 2
+
+
+def make_profits(*profits):
+    """Revenue rises every year, so only the profit line can name a year without a rise."""
+    years = make_years(*[100e9 * 1.1**year for year in range(len(profits))])
+    return [{**year, "net_income": profit} for year, profit in zip(years, profits)]
+
+
+@pytest.mark.parametrize("profits", [(9e9, 8e9, 7e9, -3e9), (-9e9, 5e9, -4e9), (9e9, -1e9), (-9e9, -5e9, 2e9), (5e9, 4e9, 6e9)])
+def test_every_year_that_must_be_mentioned_is_in_the_facts(profits):
+    data = get_analysis(make_fundamentals(make_profits(*profits)))["data"]
+    assert all(day in describe_facts(data) for day in data["net_income"]["no_rise"])
+
+
+def test_a_smaller_loss_is_not_called_a_rise_in_profit():
+    text = describe(make_profits(-9e9, -5e9, -2e9))
+    assert "-2.00 billion INR, which is a loss. The result was better than in the year before in 2 of the last 2 years" in text
+
+
+def test_a_loss_must_be_mentioned():
+    analysis = get_analysis(make_fundamentals(make_profits(-9e9, -2e9)))
+    llm = FakeLLM(make_answer("Revenue rose."), make_answer("Revenue rose, but there was a loss."))
+    answer = run_fundamentals_agent("Fake Motors", analysis, llm)
+    assert answer["ok"] and "made a loss" in llm.prompts[1]
+
+
+def test_a_small_debt_does_not_look_like_zero():
+    assert "in the company: less than 0.01, which is small but not zero" in describe(debt_to_equity=0.0008)
+    assert "in the company: 0.00" in describe(debt_to_equity=0)
+
+
+@pytest.mark.parametrize("words, debt, ok", [
+    ("It has zero debt.", 8e8, False), ("The company is debt-free.", 8e8, False), ("It has zero debt.", 0, True),
+    ("There is no debt-to-equity ratio here.", 8e8, True), ("It has very little debt.", 8e8, True),
+])
+def test_no_debt_is_only_accepted_if_true(words, debt, ok):
+    analysis = get_analysis(make_fundamentals(total_debt=debt))
+    assert run_fundamentals_agent("Fake Motors", analysis, FakeLLM(make_answer(words), make_answer(words)))["ok"] is ok

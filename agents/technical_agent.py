@@ -48,5 +48,5 @@ def run_technical_agent(company, technical, llm):
 
     task = TASK.format(company=company, facts=facts)
     return run_agent(
-        NAME, ROLE, GOAL, task, TechnicalOutput, llm, check=lambda output: check_figures(output, facts)
+        NAME, ROLE, GOAL, task, TechnicalOutput, llm, check=lambda output: check_figures(output, facts, company)
     )

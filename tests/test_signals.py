@@ -5,13 +5,14 @@ from analysis.signals import compare_signals, describe_signals, find_signals
 FAILED = {"ok": False}
 
 
-def make_data(trend="up", growth=(5, 5, 5, 5), mood="positive", headlines=10, pace=None):
+def make_data(trend="up", growth=(5, 5, 5, 5), mood="positive", headlines=10, pace=None, profit_made=100, made_loss=False):
     quarter_revenue, quarter_eps, revenue, profit = growth
     return {
         "technical": {"ok": True, "data": {"trend": trend}},
         "fundamentals": {"ok": True, "data": {
             "quarter_revenue_growth": quarter_revenue, "quarter_eps_growth": quarter_eps,
-            "revenue": {"one_year": revenue, "pace": None}, "net_income": {"one_year": profit, "pace": pace},
+            "revenue": {"one_year": revenue, "pace": None}, "net_income": {"one_year": profit, "pace": pace, "latest": profit_made},
+            "made_loss": made_loss,
         }},
         "sentiment": {"ok": True, "data": {"overall": mood, "headlines": [{"date": None}] * headlines}},
     }
@@ -24,6 +25,20 @@ def make_data(trend="up", growth=(5, 5, 5, 5), mood="positive", headlines=10, pa
 )
 def test_growth_direction(growth, direction):
     assert find_signals(make_data(growth=growth))[1]["direction"] == direction
+
+
+@pytest.mark.parametrize("growth, direction", [((5, 5, 5, None), "mixed"), ((-5, None, -5, None), "negative"), ((None,) * 4, "negative")])
+def test_a_loss_is_never_positive_growth(growth, direction):
+    signal = find_signals(make_data(growth=growth, profit_made=-100))[1]
+    assert signal["direction"] == direction and "a loss" in signal["detail"].partition("last full year: ")[2]
+    recent = find_signals(make_data(growth=growth, profit_made=None, made_loss=True))[1]
+    assert recent["direction"] == direction and "last 12 months: a loss" in recent["detail"]
+
+
+def test_every_growth_figure_is_named():
+    detail = find_signals(make_data(growth=(5, -5, 5, None), profit_made=-100))[1]["detail"]
+    assert detail == "latest quarter: revenue rose, profit per share did not rise; last full year: revenue rose, a loss instead of a profit"
+    assert find_signals(make_data(growth=(None,) * 4))[1]["detail"] == "no growth figures"
 
 
 def test_slower_growth_is_shown_but_stays_positive():
