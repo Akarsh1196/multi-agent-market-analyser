@@ -17,7 +17,7 @@ Short notes on why things are the way they are. Keep this under one page.
 - **News filter:** a simple word match, not an AI model. Not measured yet.
 
 ## LLM and agents
-- **Gemini free tier** (`gemini-3.1-flash-lite`), set in `.env`. It allows 15 requests a minute and 500 a day. A normal report uses 6 or 7 requests and 11,000 to 12,000 tokens (2 reports measured).
+- **Gemini free tier** (`gemini-3.1-flash-lite`), set in `.env`. It allows 15 requests a minute and 500 a day. A normal report uses 6 or 7 requests and 10,800 to 12,500 tokens (5 reports measured).
 - **Every real request is counted** in `agents/budget.py`, also the ones CrewAI repeats by itself. One report may use 12 requests or 40,000 tokens. Short limits are waited for, long ones stop the report. The scripts that run one agent have no limit.
 - **We check the JSON ourselves:** one retry, then "agent failed", with a 90 second limit.
 - **Headlines are marked as data.** This lowers the risk of prompt injection but does not remove it. Block rate: planned (Phase 4).
