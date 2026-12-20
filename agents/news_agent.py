@@ -1,6 +1,6 @@
 """News agent: reads headlines and explains the main themes. The LLM does not fetch anything."""
 
-from agents.facts import check_figures
+from agents.facts import ADVICE, check_figures, check_opinions
 from agents.runner import RuleBroken, make_failure, run_agent
 from agents.schemas import NewsOutput
 from tools.news import newest_age_days
@@ -56,6 +56,7 @@ def run_news_agent(company, news, llm):
         if not used <= set(range(1, len(headlines) + 1)):
             raise RuleBroken("a theme points to a headline that does not exist")
         check_figures(output, f"{age}\n{text}")
+        check_opinions(output, ADVICE)
 
     task = TASK.format(
         company=company,

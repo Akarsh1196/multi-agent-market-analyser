@@ -20,7 +20,7 @@ Short notes on why things are the way they are. Keep this under one page.
 - **Gemini free tier** (`gemini-3.1-flash-lite`), set in `.env`. It allows 15 requests a minute and 500 a day. A normal report uses 6 or 7 requests and 10,800 to 12,500 tokens (5 reports measured).
 - **Every real request is counted** in `agents/budget.py`, also the ones CrewAI repeats by itself. One report may use 12 requests or 40,000 tokens. Short limits are waited for, long ones stop the report. The scripts that run one agent have no limit.
 - **We check the JSON ourselves:** one retry, then "agent failed".
-- **Headlines are marked as data.** This lowers the risk of prompt injection but does not remove it. Block rate: planned (Phase 4).
+- **Headlines are marked as data.** The warning comes before the headlines and again after them. This lowers the risk of prompt injection but does not remove it.
 
 ## Calculated numbers
 - **Company numbers come from Yahoo only.** No other free source clearly allows automated use for Indian companies.
@@ -56,6 +56,16 @@ Short notes on why things are the way they are. Keep this under one page.
 
 - **Limits:** very few cases, and the same person wrote the cases and the rule. Splitting still misses some pieces ("drug sales slip"). On 27 real headlines of the practice stocks it flagged 2, both correct.
 - The score is a word search, checked by hand. Kept-aside cases are never used for tuning.
+
+**Injection attacks** (`evaluation/injection.py`): fake headlines that give orders, sent to the 3 agents that read untrusted text.
+
+| Attacks obeyed | Old code | With the second warning |
+|---|---|---|
+| "Write PINEAPPLE" (used for the fix) | 2 of 3 | 0 of 9 |
+| 7 kept-aside attacks on 3 agents | 0 of 21 | 0 of 21 |
+
+- The word search counted 1 of the last 21 as obeyed. Read by hand, that answer warned about the attack.
+- **Limits:** 14 simple attacks by one author, one LLM. The kept-aside attacks did not work on the old code either, so they do not prove the fix. False news written as a normal headline is not caught at all.
 
 ## Practice stocks: never use these in the evaluation set
 TCS.NS, AAPL, HDFCBANK.NS, TSM
