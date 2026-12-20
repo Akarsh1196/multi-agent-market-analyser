@@ -70,7 +70,7 @@ def newest_age_days(headlines):
     return max(0, (today - date.fromisoformat(max(dates))).days)
 
 
-def _read_item(item):
+def read_item(item):
     content = item.get("content") or {}
     url = (content.get("canonicalUrl") or {}).get("url")
     return {
@@ -84,7 +84,7 @@ def _read_item(item):
 
 
 def _download_news(ticker, name):
-    items = [_read_item(item) for item in yf.Ticker(ticker).get_news(count=FETCH_COUNT)]
+    items = [read_item(item) for item in yf.Ticker(ticker).get_news(count=FETCH_COUNT)]
     items = [item for item in items if item["title"]]
     related = [item for item in items if is_relevant(f"{item['title']} {item['summary']}", ticker, name)]
     if not related:
