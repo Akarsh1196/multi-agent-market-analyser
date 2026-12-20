@@ -6,6 +6,8 @@ from tools.ticker import TICKER_PATTERN
 
 ROOT = Path(__file__).resolve().parent.parent
 PRACTICE = {"TCS.NS", "AAPL", "HDFCBANK.NS", "TSM"}
+# Kept aside for the run of 2026-12-20. We read those reports and fixed the agents, so they are not unseen any more.
+SEEN = {"MARUTI.NS", "SUNPHARMA.BO", "AXISBANK.NS", "IDEA.NS", "VGUARD.NS", "CAT", "JPM", "SONY", "RIVN", "WDFC"}
 ALLOWED = ("evaluation/stocks.json", "evaluation/results/")  # the list itself, and results made from it
 
 
@@ -26,7 +28,8 @@ def test_kept_aside_stocks_are_never_named_in_the_project():
 def test_the_list_is_valid():
     tickers = [stock["ticker"] for stock in load_stocks()]
     assert len(set(tickers)) == len(tickers) == 10
-    assert all(TICKER_PATTERN.fullmatch(ticker) for ticker in tickers) and not PRACTICE & set(tickers)
+    assert all(TICKER_PATTERN.fullmatch(ticker) for ticker in tickers)
+    assert not (PRACTICE | SEEN) & set(tickers)
     assert sum(ticker.endswith((".NS", ".BO")) for ticker in tickers) == 5
 
 
@@ -35,4 +38,4 @@ def test_every_stock_is_found_by_ticker_symbol_and_name():
         symbol = stock["ticker"].split(".")[0]
         for word in (stock["ticker"], symbol, *stock["words"], stock["words"][0].lower()):
             assert find_mentions(f"For example, {word} grew.") == [stock["ticker"]]
-    assert find_mentions("A good idea: the cat sat on the wall. STRETCH IDEAS for TCS.NS") == []
+    assert find_mentions("The cost rose, so plug the gap. LTD, COSTS and ATM for TCS.NS") == []
