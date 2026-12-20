@@ -59,6 +59,8 @@ def _find_json(text):
 def _explain(error):
     """A short reason for the user. Full messages can contain internal details, so we hide them."""
     message = str(error).lower()
+    if "used all its llm calls" in message:  # from agents/budget.py
+        return "this report used all its LLM calls"
     if "429" in message or "resource_exhausted" in message or "rate limit" in message:
         return "the LLM usage limit was reached, try again later"
     if "api key" in message or "api_key" in message:
