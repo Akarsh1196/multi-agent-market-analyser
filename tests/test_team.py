@@ -1,6 +1,7 @@
 import pytest
 
 from agents import team
+from agents.budget import Budget
 from agents.runner import make_failure
 from tests.test_news_agent import make_news
 
@@ -22,7 +23,7 @@ DATA = dict.fromkeys(["technical", "fundamentals", "risk", "news", "sentiment"])
 
 def test_all_agents_run_and_keep_their_order(runners):
     seen = []
-    results = team.run_team("Fake Motors", DATA, lambda: None, lambda result: seen.append(result["agent"]))
+    results = team.run_team("Fake Motors", DATA, Budget(lambda **hooks: None), lambda result: seen.append(result["agent"]))
     assert list(results) == list(DATA) and sorted(seen) == sorted(DATA)
 
 
@@ -31,7 +32,7 @@ def test_one_crash_does_not_stop_the_others(runners):
         raise ValueError("secret detail")
 
     runners["risk"] = crash
-    results = team.run_team("Fake Motors", DATA, lambda: None)
+    results = team.run_team("Fake Motors", DATA, Budget(lambda **hooks: None))
     assert results["risk"]["error"] == "agent failed (ValueError)"  # no internal details
     assert [name for name, result in results.items() if result["ok"]] == ["technical", "fundamentals", "news", "sentiment"]
 

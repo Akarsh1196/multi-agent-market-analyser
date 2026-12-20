@@ -38,9 +38,9 @@ def collect_data(ticker, company):
     }
 
 
-def run_one(name, company, data, make_llm):
+def run_one(name, company, data, budget):
     try:
-        return RUNNERS[name](company, data, make_llm())
+        return RUNNERS[name](company, data, budget.llm(name))
     except Exception as error:  # one broken agent must not stop the report
         return make_failure(name, f"agent failed ({type(error).__name__})")
 
@@ -50,14 +50,14 @@ def in_order(results):
     return {name: results[name] for name in RUNNERS}
 
 
-def run_team(company, data, make_llm, on_done=None):
+def run_team(company, data, budget, on_done=None):
     """Run all agents at the same time. Returns {agent name: result}.
 
     on_done(result) is called as soon as each agent finishes, so progress can be shown.
     """
     results = {}
     with ThreadPoolExecutor(len(RUNNERS)) as pool:
-        jobs = [pool.submit(run_one, name, company, data[name], make_llm) for name in RUNNERS]
+        jobs = [pool.submit(run_one, name, company, data[name], budget) for name in RUNNERS]
         for job in as_completed(jobs):
             result = job.result()
             results[result["agent"]] = result

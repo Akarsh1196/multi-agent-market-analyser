@@ -25,7 +25,7 @@ def fake_team(monkeypatch):
 
 def run(build_report, *answers):
     llm, seen = FakeLLM(*answers), []
-    report = build_report("FAKE.NS", "Fake Motors", lambda: llm, lambda result: seen.append(result["agent"]))
+    report = build_report("FAKE.NS", "Fake Motors", llm.with_hooks, lambda result: seen.append(result["agent"]))
     return report, llm, seen
 
 
@@ -44,7 +44,8 @@ def test_both_versions_give_the_same_report_and_prompts(fake_team, answers):
     second, second_llm, _ = run(graph.build_report, *answers)
     assert first == second and list(first["agents"]) == list(second["agents"]) == NAMES
     without_marker = [[re.sub(r"DATA-\w+", "DATA", prompt) for prompt in llm.prompts] for llm in (first_llm, second_llm)]
-    assert without_marker[0] == without_marker[1] and len(second_llm.prompts) == len(answers)
+    assert without_marker[0] == without_marker[1]
+    assert first["llm_calls"] == second["llm_calls"] == {"manager": len(answers)}
 
 
 def test_progress_is_shown_for_every_agent_and_the_manager_is_last(fake_team):

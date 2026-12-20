@@ -88,8 +88,8 @@ def test_report_is_still_built_when_agents_fail(monkeypatch):
     names = ["technical", "fundamentals", "risk", "news", "sentiment"]
     monkeypatch.setattr(manager_agent, "collect_data", lambda ticker, company: dict.fromkeys(names, failed))
     seen = []
-    report = build_report("FAKE.NS", "Fake Motors", FakeLLM, lambda result: seen.append(result["agent"]))
+    report = build_report("FAKE.NS", "Fake Motors", FakeLLM().with_hooks, lambda result: seen.append(result["agent"]))
     assert report["manager"]["ok"] is False and len(report["warnings"]) == 5
     assert "They agree: no areas with the same clear direction" in report["comparison"]
-    assert report["disclaimer"] == DISCLAIMER and report["llm_calls"] == 0
+    assert report["disclaimer"] == DISCLAIMER and report["llm_calls"] == {}
     assert sorted(seen) == sorted([*names, "manager"]) and seen[-1] == "manager"

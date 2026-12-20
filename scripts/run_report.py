@@ -64,7 +64,10 @@ def main():
     print(f"Working on {company}:")
     report = build_report(ticker, company, get_llm, show_progress)
     print_report(report)
-    print(f"{report['llm_calls']} LLM calls, {time.monotonic() - began:.0f} seconds")
+    calls = report["llm_calls"]
+    more = ", ".join(f"{name} {count}" for name, count in calls.items() if count > 1)
+    print(f"{sum(calls.values())} LLM calls{f' (more than one: {more})' if more else ''}, "
+          f"{report['tokens']:,} tokens, {time.monotonic() - began:.0f} seconds")
 
 
 if __name__ == "__main__":

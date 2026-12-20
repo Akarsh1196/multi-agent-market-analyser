@@ -7,6 +7,7 @@ because in tests it often invented agreements when it had to find them itself.
 import json
 
 from agents import fundamentals_agent, risk_agent, sentiment_agent, technical_agent
+from agents.budget import Budget
 from agents.facts import check_figures, check_opinions
 from agents.news_agent import describe_age, format_headlines
 from agents.runner import Job, make_failure, run_job
@@ -111,16 +112,17 @@ def run_manager_agent(company, data, results, warnings, signals, llm):
 
 def build_report(ticker, company, make_llm, on_done=None):
     """The whole flow: data, five agents at the same time, then the Manager."""
+    budget = Budget(make_llm)
     data = collect_data(ticker, company)
-    results = run_team(company, data, make_llm, on_done)
+    results = run_team(company, data, budget, on_done)
     warnings, signals = find_warnings(data, results), find_signals(data)
-    manager = run_manager_agent(company, data, results, warnings, signals, make_llm())
+    manager = run_manager_agent(company, data, results, warnings, signals, budget.llm(NAME))
     if on_done:
         on_done(manager)
-    return make_report(ticker, company, data, results, warnings, signals, manager)
+    return make_report(ticker, company, data, results, warnings, signals, manager, budget)
 
 
-def make_report(ticker, company, data, results, warnings, signals, manager):
+def make_report(ticker, company, data, results, warnings, signals, manager, budget):
     """Put all parts together. The comparison, warnings and disclaimer come from Python, not from the LLM."""
     return {
         "ticker": ticker,
@@ -131,6 +133,7 @@ def make_report(ticker, company, data, results, warnings, signals, manager):
         "warnings": warnings,
         "sources": {name: {key: item[key] for key in ("source", "fetched_at")} for name, item in data.items()},
         "headlines": data["news"]["data"]["headlines"] if data["news"]["ok"] else [],
-        "llm_calls": manager["llm_calls"] + sum(result["llm_calls"] for result in results.values()),
+        "llm_calls": dict(budget.calls),  # real requests per agent
+        "tokens": budget.tokens,
         "disclaimer": DISCLAIMER,
     }

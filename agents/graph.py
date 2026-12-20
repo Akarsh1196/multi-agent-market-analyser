@@ -11,6 +11,7 @@ from typing import Annotated, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from agents import manager_agent, team
+from agents.budget import Budget
 from agents.runner import Job, try_once
 from analysis.signals import find_signals
 
@@ -48,16 +49,16 @@ def is_finished(state):
     return END if state["manager"] else "write"
 
 
-def build_graph(make_llm):
+def build_graph(budget):
     def agent_node(name):
         def run(state):
-            return {"results": {name: team.run_one(name, state["company"], state["data"][name], make_llm)}}
+            return {"results": {name: team.run_one(name, state["company"], state["data"][name], budget)}}
 
         return run
 
     def write(state):
         attempt = state["attempt"] + 1
-        manager, problem = try_once(state["job"], make_llm(), attempt, state["problem"])
+        manager, problem = try_once(state["job"], budget.llm(manager_agent.NAME), attempt, state["problem"])
         return {"attempt": attempt, "manager": manager, "problem": problem}
 
     graph = StateGraph(State)
@@ -76,9 +77,9 @@ def build_graph(make_llm):
 
 def build_report(ticker, company, make_llm, on_done=None):
     """Same input and output as manager_agent.build_report()."""
-    state = {}
+    budget, state = Budget(make_llm), {}
     start = {"ticker": ticker, "company": company, "results": {}}
-    for kind, content in build_graph(make_llm).stream(start, stream_mode=["updates", "values"]):
+    for kind, content in build_graph(budget).stream(start, stream_mode=["updates", "values"]):
         if kind == "values":
             state = content  # the last one is the final state
             continue
@@ -88,5 +89,5 @@ def build_report(ticker, company, make_llm, on_done=None):
                 on_done(result)
     return manager_agent.make_report(
         ticker, company, state["data"], team.in_order(state["results"]),
-        state["warnings"], state["signals"], state["manager"],
+        state["warnings"], state["signals"], state["manager"], budget,
     )
