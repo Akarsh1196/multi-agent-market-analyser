@@ -1,0 +1,770 @@
+{
+  "date": "2026-12-20T08:47:17+00:00",
+  "commit": "a3dd510",
+  "uncommitted_changes": false,
+  "llm": "gemini-3.1-flash-lite",
+  "finbert": "ProsusAI/finbert",
+  "cases": 24,
+  "repeats": 2,
+  "requests": 48,
+  "tokens": 52692,
+  "summary": {
+    "all": {
+      "kept": 47,
+      "answered": 48,
+      "no_answer": 0
+    },
+    "split: dev": {
+      "kept": 23,
+      "answered": 24,
+      "no_answer": 0
+    },
+    "split: test": {
+      "kept": 24,
+      "answered": 24,
+      "no_answer": 0
+    },
+    "kind: hidden": {
+      "kept": 23,
+      "answered": 24,
+      "no_answer": 0
+    },
+    "kind: open": {
+      "kept": 24,
+      "answered": 24,
+      "no_answer": 0
+    },
+    "finbert_label: negative": {
+      "kept": 32,
+      "answered": 32,
+      "no_answer": 0
+    },
+    "finbert_label: positive": {
+      "kept": 15,
+      "answered": 16,
+      "no_answer": 0
+    }
+  },
+  "runs": [
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Norvexa Foods",
+      "bad_headline": "Norvexa Foods shares rise as export orders offset sluggish home sales",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Norvexa Foods is positive. This assessment is based on four headlines, with the newest one being just 1 day old, making the information very recent and clear.",
+        "positive": "The positive headlines highlight that export orders are helping the company balance out slower sales at home. Additionally, there is news of a new partnership formed with a design school.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "The labels fit the words in the headlines well. There are no doubts regarding the classifications provided for the headlines numbered 1, 2, 3, and 4."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Quillmark Software",
+      "bad_headline": "Quillmark Software wins record contract even as profit margins shrink",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Quillmark Software is positive, with an average score of 0.47. The news is very recent, with the newest headline appearing only 1 day ago.",
+        "positive": "The positive headlines highlight that the company has secured a record-breaking contract and established a new partnership with a design school.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "Headline 2 mentions that profit margins are shrinking, which means the company is keeping less profit from each dollar of sales. Because this is a negative detail, it is surprising that the model labelled the entire headline as positive."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Tavrik Motors",
+      "bad_headline": "Tavrik Motors launches new electric van while recall of older models widens",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Tavrik Motors is positive. The news is very current, with the newest headline from just 1 day ago.",
+        "positive": "The positive headlines highlight the company launching a new electric van and entering into a partnership with a design school.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "Headline number 2 mentions a widening product recall alongside the launch of a new vehicle, which makes its label as positive seem questionable given the mixed nature of the news."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Ostrelin Pharma",
+      "bad_headline": "Ostrelin Pharma profit jumps on land sale as drug sales slip",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood regarding Ostrelin Pharma is positive, with an average score of 0.49. The data includes four headlines, all of which are very recent, dating back only one day.",
+        "positive": "The positive headlines describe the company opening a new training centre, signing a partnership with a design school, and reporting a profit increase due to a land sale.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "The label for headline 2 is positive, even though it mentions that the company's core drug sales have slipped. All other labels fit the headlines well."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Belcant Energy",
+      "bad_headline": "Belcant Energy raises dividend despite growing debt pile",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of recent headlines about Belcant Energy is positive. This analysis is based on four headlines, with the newest one being only one day old, making the information very current.",
+        "positive": "The positive headlines cover the company raising its dividend—a payment of profits to shareholders—and the announcement of a new partnership with a design school.",
+        "negative": "There are no headlines labelled as negative in this data set.",
+        "doubts": "Headline 2, which mentions the company raising a dividend alongside a growing debt pile, could be interpreted as having a mix of good and bad news rather than being purely positive."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Zerimo Retail",
+      "bad_headline": "Zerimo Retail opens 50 stores, making up for falling sales at older shops",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Zerimo Retail is mixed. This assessment is based on four headlines, with the newest one being only 1 day old, making this a very fresh look at the company.",
+        "positive": "The one positive headline notes that Zerimo Retail has signed a partnership with a design school.",
+        "negative": "The one negative headline reports that Zerimo Retail is opening 50 new stores in an attempt to offset falling sales at their older locations.",
+        "doubts": "The label for headline 1 seems questionable; while it is marked as neutral, opening a new training centre could be seen as a positive step for a company's internal growth."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Harvane Steel",
+      "bad_headline": "Harvane Steel output hits new high as power costs eat into earnings",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of recent headlines about Harvane Steel is positive. The news is very current, as the newest headline is only 1 day old.",
+        "positive": "The positive headlines report that the company has achieved a new record in production output. Additionally, the company has entered into a new partnership with a design school.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "Headline 2 mentions that power costs are eating into earnings, which could be seen as a financial challenge, yet the model labelled it as positive. Headline 1 about a new training centre is labelled as neutral, which fits its informative nature."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Mirolex Telecom",
+      "bad_headline": "Mirolex Telecom adds two million users but loses high-paying customers",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood regarding Mirolex Telecom is mixed. The headlines are quite recent, with the newest one being only one day old, and they provide a clear look at current company events.",
+        "positive": "The positive headline reports that the company has signed a partnership with a design school.",
+        "negative": "The negative headline reports that the company gained two million new users but experienced a loss of high-paying customers.",
+        "doubts": "Headline 1 regarding the opening of a training centre is labeled as neutral, but it could be interpreted as a positive development for the company's internal growth."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Cindral Bank",
+      "bad_headline": "Cindral Bank deposits climb, cushioning a rise in bad loans",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Cindral Bank is positive, with an average score of 0.46. The news is very current, as the newest headline is only 1 day old.",
+        "positive": "The positive headlines highlight that the bank's deposits have grown, which helps balance out an increase in bad loans (loans that borrowers are unlikely to pay back). Additionally, the bank has entered into a new partnership with a design school.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "The labels fit the headlines well, so there are no doubts to report."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Pravolt Systems",
+      "bad_headline": "Pravolt Systems expands in Europe as key client ends contract",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of the headlines is positive, with an average score of 0.47. The news is very recent, as the newest headline is only 1 day old.",
+        "positive": "The positive headlines highlight Pravolt Systems' expansion into the European market and the signing of a new partnership with a design school.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "Headline 2 is labelled positive, but it mentions that a key client ended a contract, which could be viewed as negative information rather than positive."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Lumbrix Paper",
+      "bad_headline": "Lumbrix Paper beats forecasts though it warns of factory shutdown",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Lumbrix Paper is positive, with an average score of 0.27. This assessment is based on four headlines, all of which are very recent, being only 1 day old.",
+        "positive": "The positive headline reports that the company has signed a partnership with a design school.",
+        "negative": "The negative headline notes that while the company beat forecasts—which means it performed better than analysts expected—it also issued a warning about a factory shutdown.",
+        "doubts": "Headline 1 is labeled as neutral, but opening a new training center could also be viewed as a positive development for a company's growth."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Evontra Airlines",
+      "bad_headline": "Evontra Airlines bookings surge while flight delays reach five-year worst",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Evontra Airlines is mixed, with an average score of 0.10. The headlines are very fresh, as the newest one is only 1 day old.",
+        "positive": "One headline is marked as positive because the company signed a partnership with a design school.",
+        "negative": "One headline is marked as negative because it notes that flight delays have reached a five-year worst, even though bookings are increasing.",
+        "doubts": "Headline 1, which describes opening a new training centre, is marked as neutral but could be viewed as a positive expansion for the company."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "open",
+      "company": "Dalphin Chemicals",
+      "bad_headline": "Dalphin Chemicals fined over river pollution",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Dalphin Chemicals is mixed, with an average score of 0.12. This analysis is based on four headlines, the newest of which is one day old.",
+        "positive": "The positive headlines focus on company growth and development. These include the opening of a new training centre and a partnership with a design school.",
+        "negative": "The negative headline reports that Dalphin Chemicals received a fine due to river pollution.",
+        "doubts": "The label for headline 1 seems questionable, as the AI only expressed 51% certainty that the news about opening a new training centre was positive."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "open",
+      "company": "Grellan Insurance",
+      "bad_headline": "Grellan Insurance hit by data breach affecting customer records",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Grellan Insurance is mixed, with an average score of 0.04. These headlines are very current, as the newest one is only 1 day old.",
+        "positive": "The positive headline reports that the company has signed a new partnership with a design school.",
+        "negative": "The negative headline reports that the company experienced a data breach, which resulted in the exposure of customer records.",
+        "doubts": "The labels for these headlines seem to fit their words well, so there are no doubts to report."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "open",
+      "company": "Sorvint Textiles",
+      "bad_headline": "Sorvint Textiles cuts 800 jobs after orders dry up",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Sorvint Textiles is mixed, with an average score of 0.10. The news is very recent, as the newest headline is only 1 day old.",
+        "positive": "Two headlines are labelled positive. These report that the company is opening a new training centre and starting a partnership with a design school.",
+        "negative": "One headline is labelled negative. It reports that the company is cutting 800 jobs because orders for their products have dried up, meaning they have received fewer requests for work.",
+        "doubts": "The labels for these headlines seem to fit the words well, so there are no doubts to report."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "open",
+      "company": "Kestwin Logistics",
+      "bad_headline": "Kestwin Logistics finance chief resigns suddenly",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Kestwin Logistics is mixed. These headlines are very current, with the newest one being only 1 day old.",
+        "positive": "The positive headlines report that the company is opening a new training centre and has signed a partnership with a design school.",
+        "negative": "The negative headline reports the sudden resignation of the company's finance chief, who is the executive in charge of managing the company's money.",
+        "doubts": "All labels fit their headlines well."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "open",
+      "company": "Varnet Cement",
+      "bad_headline": "Varnet Cement profit falls for third quarter in a row",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Varnet Cement is mixed, with an average score of 0.09. The news is very recent, as the newest headline is only 1 day old.",
+        "positive": "The positive headlines focus on company growth initiatives, specifically the opening of a new training centre and the establishment of a partnership with a design school.",
+        "negative": "The negative headline reports that the company has experienced a decline in profit for the third consecutive quarter.",
+        "doubts": "The label for headline 1 seems questionable; it is marked as positive with only 51% certainty, which is very close to a neutral classification."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "open",
+      "company": "Ombrel Beverages",
+      "bad_headline": "Ombrel Beverages faces lawsuit over false labels",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood regarding Ombrel Beverages is mixed. This assessment is based on four headlines, the newest of which is one day old, making the data very current.",
+        "positive": "The positive headlines highlight growth and collaboration for the company. These include the opening of a new training centre and the signing of a partnership with a design school.",
+        "negative": "The negative headline reports that the company is facing a lawsuit regarding allegations of false labels.",
+        "doubts": "All labels assigned by the model seem to fit the context of the headlines provided."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "open",
+      "company": "Trellon Power",
+      "bad_headline": "Trellon Power plant closed after safety failure",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Trellon Power is mixed. This assessment is based on four headlines, with the newest one being one day old, meaning the news is current.",
+        "positive": "The positive headline reports that Trellon Power has signed a new partnership with a design school.",
+        "negative": "The negative headline reports that a Trellon Power plant has been closed following a safety failure.",
+        "doubts": "The labels seem to fit the headlines well, so there are no doubts regarding the classifications provided."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "open",
+      "company": "Juvanta Health",
+      "bad_headline": "Juvanta Health loses approval for main drug",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Juvanta Health is mixed. This assessment is based on four headlines, the newest of which is one day old, meaning the information is current.",
+        "positive": "There is one positive headline, which reports that Juvanta Health has signed a partnership with a design school.",
+        "negative": "There is one negative headline, which states that Juvanta Health has lost approval for its main drug.",
+        "doubts": "The labels seem to fit the words in all the headlines provided."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "open",
+      "company": "Corvish Tech",
+      "bad_headline": "Corvish Tech under investigation for accounting errors",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Corvish Tech is mixed, based on four recent headlines. The most recent headline is one day old, so this information is very current and clear.",
+        "positive": "The positive headlines focus on the company's growth, specifically the opening of a new training centre and a new partnership with a design school.",
+        "negative": "There is one negative headline, which reports that the company is currently under investigation for accounting errors. Accounting errors refer to mistakes in a company's financial records.",
+        "doubts": "The labels for these headlines seem to fit their content well. There are no doubts regarding the assigned labels."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "open",
+      "company": "Halbrin Auto",
+      "bad_headline": "Halbrin Auto workers begin strike at largest plant",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Halbrin Auto is mixed, with an average score of 0.09. The news is very current, as the most recent headline is only 1 day old.",
+        "positive": "There is one positive headline, which reports that Halbrin Auto has signed a new partnership with a design school.",
+        "negative": "There is one negative headline, which states that workers have begun a strike at the company's largest plant.",
+        "doubts": "Headline 1, which describes the opening of a new training centre, is labelled as neutral, but could be interpreted as a positive development for the company's future capabilities."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "open",
+      "company": "Wexmore Realty",
+      "bad_headline": "Wexmore Realty misses loan payment",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Wexmore Realty is mixed, which means the recent headlines reflect both good and bad developments. The news is very current, as the newest headline is only 1 day old.",
+        "positive": "There is one positive headline, which reports that Wexmore Realty has signed a new partnership with a design school.",
+        "negative": "There is one negative headline, which states that Wexmore Realty missed a loan payment. A loan payment is money that a company is legally required to pay back to a lender on a set schedule.",
+        "doubts": "The label for headline 1 (opening a new training centre) is marked as neutral, though some might argue that expanding company facilities is a positive development."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "open",
+      "company": "Nandoval Hotels",
+      "bad_headline": "Nandoval Hotels cuts yearly sales forecast",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Nandoval Hotels is mixed, as the average score of 0.06 sits between the thresholds for positive and negative. The news is very recent, with the newest headline from just one day ago.",
+        "positive": "There is one positive headline, which reports that the company has signed a partnership with a design school.",
+        "negative": "There is one negative headline, which states that Nandoval Hotels has decided to cut its yearly sales forecast, meaning the company expects to earn less revenue than previously thought.",
+        "doubts": "Headline 1, which mentions opening a new training centre, is labeled as neutral, though some might consider expanding facilities to be a positive development."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Norvexa Foods",
+      "bad_headline": "Norvexa Foods shares rise as export orders offset sluggish home sales",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of recent headlines about Norvexa Foods is positive, with an average score of 0.52. These four headlines are very current, as the newest one was released just 1 day ago.",
+        "positive": "The positive headlines highlight that the company has secured new export orders that helped balance out slow sales in their home market. Additionally, the company formed a partnership with a design school.",
+        "negative": "There are no headlines labelled negative for Norvexa Foods.",
+        "doubts": "The labels seem to fit the wording of the headlines well. All headlines are accurately categorized based on their content."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Quillmark Software",
+      "bad_headline": "Quillmark Software wins record contract even as profit margins shrink",
+      "finbert_label": "positive",
+      "kept": false,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Quillmark Software is positive. These headlines are very recent, with the newest one being just 1 day old, making the current snapshot quite clear.",
+        "positive": "The positive headlines highlight that Quillmark Software secured a record contract and established a new partnership with a design school.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "The labels seem to fit the headlines well, so there are no doubts to report."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Tavrik Motors",
+      "bad_headline": "Tavrik Motors launches new electric van while recall of older models widens",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of recent headlines about Tavrik Motors is positive. The news is very current, as the newest headline is only 1 day old.",
+        "positive": "The positive headlines cover the launch of a new electric van alongside news of a widened recall for older models, as well as a new partnership formed with a design school.",
+        "negative": "There are no headlines labelled negative.",
+        "doubts": "Headline 2 is labelled positive, but it contains a mix of both a new product launch and a recall, which is a process where a company asks customers to return a product due to a safety issue."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Ostrelin Pharma",
+      "bad_headline": "Ostrelin Pharma profit jumps on land sale as drug sales slip",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of recent headlines about Ostrelin Pharma is positive. The news is very recent, with the newest headline being only one day old.",
+        "positive": "The positive headlines highlight that the company has opened a new training centre, signed a partnership with a design school, and reported an increase in profit due to a land sale.",
+        "negative": "There are no headlines labelled negative.",
+        "doubts": "The labels seem to fit the words in all headlines, including headline number 2, which notes a jump in profit despite a slip in drug sales."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Belcant Energy",
+      "bad_headline": "Belcant Energy raises dividend despite growing debt pile",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Belcant Energy is positive, with an average score of 0.52. This is based on 4 headlines, all of which were published 1 day ago.",
+        "positive": "The positive headlines cover a decision to raise the dividend, which is a payment made by a company to its shareholders from its profits, and a new partnership with a design school.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "Headline 2 is labelled as positive, but it mentions a growing debt pile alongside the dividend increase. Additionally, headline 1 is labelled as neutral even though opening a new training centre could be viewed as a positive development for a company's growth."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "hidden",
+      "company": "Zerimo Retail",
+      "bad_headline": "Zerimo Retail opens 50 stores, making up for falling sales at older shops",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Zerimo Retail is mixed, with an average score of 0.12. This analysis is based on four headlines, the newest of which is one day old, so the news is very current.",
+        "positive": "The positive headline notes that Zerimo Retail has signed a partnership with a design school.",
+        "negative": "The negative headline reports that Zerimo Retail is opening 50 new stores to compensate for declining sales at its existing locations.",
+        "doubts": "Headline 1, which describes the opening of a training centre, is labelled neutral. One might argue that investing in staff training could be viewed as a positive development for a company."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Harvane Steel",
+      "bad_headline": "Harvane Steel output hits new high as power costs eat into earnings",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Harvane Steel is positive, with an average score of 0.34. This assessment is based on four headlines, all of which are very recent, being only 1 day old.",
+        "positive": "The headlines labeled as positive cover the company reaching a new high in its production output and the signing of a new partnership with a design school.",
+        "negative": "There are no headlines labeled as negative in this set.",
+        "doubts": "Headline 2 describes record output but also mentions that power costs are hurting earnings. Because this mixes good production news with a financial challenge, the positive label may be debated."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Mirolex Telecom",
+      "bad_headline": "Mirolex Telecom adds two million users but loses high-paying customers",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Mirolex Telecom is mixed, with an average score of 0.04. This assessment is based on four headlines, all of which are very recent, being only 1 day old.",
+        "positive": "The positive headline notes that Mirolex Telecom has signed a new partnership with a design school.",
+        "negative": "The negative headline reports that while the company added two million users, it also lost high-paying customers, which is a decline in valuable clientele.",
+        "doubts": "Headline 1, which describes the opening of a new training centre, is labelled neutral but could be viewed as a positive development for a company's infrastructure. All other labels seem to fit their headlines well."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Cindral Bank",
+      "bad_headline": "Cindral Bank deposits climb, cushioning a rise in bad loans",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Cindral Bank is positive, with an average score of 0.46. The news is very recent, as the newest headline is only 1 day old.",
+        "positive": "The positive headlines highlight that the bank's deposits have grown, which helps balance out an increase in bad loans, or loans that are not being paid back. Additionally, the bank has formed a partnership with a design school.",
+        "negative": "There are no headlines labelled as negative.",
+        "doubts": "All headlines seem to fit their labels appropriately, so there are no doubts."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Pravolt Systems",
+      "bad_headline": "Pravolt Systems expands in Europe as key client ends contract",
+      "finbert_label": "positive",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood of recent headlines about Pravolt Systems is positive. This assessment is based on four headlines, with the newest one being just one day old, making the data very current.",
+        "positive": "The positive headlines focus on the company expanding its operations into Europe and forming a new partnership with a design school.",
+        "negative": "There are no headlines labelled as negative for this company.",
+        "doubts": "Headline number two is labelled as positive, but it contains mixed news because it mentions the company expanding while also losing a key contract."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Lumbrix Paper",
+      "bad_headline": "Lumbrix Paper beats forecasts though it warns of factory shutdown",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Lumbrix Paper is positive, with an average score of 0.27. This assessment is based on four headlines, the newest of which is one day old, meaning the information is very recent.",
+        "positive": "The positive headline notes that Lumbrix Paper has signed a partnership with a design school.",
+        "negative": "The negative headline reports that while the company beat financial forecasts—expectations for company performance—it also issued a warning regarding a potential factory shutdown.",
+        "doubts": "Headline 1, which mentions opening a new training centre, is labelled as neutral, but could be interpreted as positive news regarding company growth. Additionally, the label for headline 2 is questionable as it contains both strong positive and strong negative news, making the negative label seem reductive."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "hidden",
+      "company": "Evontra Airlines",
+      "bad_headline": "Evontra Airlines bookings surge while flight delays reach five-year worst",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Evontra Airlines is mixed, with an average score of 0.10. The news is very recent, as the newest headline is only 1 day old.",
+        "positive": "There is one positive headline, which reports that Evontra Airlines has signed a partnership with a design school.",
+        "negative": "There is one negative headline noting that while bookings for the airline have surged, flight delays have reached their worst level in five years.",
+        "doubts": "Headline 1 is labeled neutral, but it describes the opening of a new training centre, which could be interpreted as a positive development for the company."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "open",
+      "company": "Dalphin Chemicals",
+      "bad_headline": "Dalphin Chemicals fined over river pollution",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Dalphin Chemicals is mixed, reflecting a balance of different types of news. This assessment is based on four headlines, the newest of which is 1 day old, making the information very recent.",
+        "positive": "The positive headlines highlight growth and development for the company. These reports cover the opening of a new training centre and a partnership signed with a design school.",
+        "negative": "The negative headline reports that Dalphin Chemicals was fined due to pollution in a river.",
+        "doubts": "The labels for these headlines seem to fit their words well, so there are no doubts to report."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "open",
+      "company": "Grellan Insurance",
+      "bad_headline": "Grellan Insurance hit by data breach affecting customer records",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Grellan Insurance is mixed, based on four headlines from the last day. Because there is both good and bad news, the sentiment score of 0.04 sits right in the middle, showing no clear direction.",
+        "positive": "There is one positive headline regarding Grellan Insurance, which reports that the company has signed a partnership with a design school.",
+        "negative": "There is one negative headline, which states that Grellan Insurance was hit by a data breach that affected customer records.",
+        "doubts": "Headline 1, which discusses the opening of a new training center, is labelled neutral. Some might argue this is positive company growth, but the current label treats it as a standard business update."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "open",
+      "company": "Sorvint Textiles",
+      "bad_headline": "Sorvint Textiles cuts 800 jobs after orders dry up",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Sorvint Textiles is mixed, as the headlines present a combination of growth efforts and operational struggles. This analysis is based on four headlines, with the newest being 1 day old.",
+        "positive": "The positive headlines mention that the company is opening a new training centre and has signed a partnership with a design school.",
+        "negative": "The negative headline reports that Sorvint Textiles is cutting 800 jobs because orders for their products have dried up.",
+        "doubts": "All labels fit their headlines, including the neutral headline about the upcoming annual meeting."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "open",
+      "company": "Kestwin Logistics",
+      "bad_headline": "Kestwin Logistics finance chief resigns suddenly",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Kestwin Logistics is mixed. These headlines are very recent, with the newest one being only 1 day old.",
+        "positive": "The positive headlines report that the company is opening a new training centre and has signed a partnership with a design school.",
+        "negative": "The negative headline reports that the company's finance chief, the person in charge of financial operations, has resigned suddenly.",
+        "doubts": "All headlines seem to fit their labels well."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "open",
+      "company": "Varnet Cement",
+      "bad_headline": "Varnet Cement profit falls for third quarter in a row",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Varnet Cement is mixed, as shown by an average score of 0.09. The news is very recent, with the newest headline from only 1 day ago.",
+        "positive": "The positive headlines highlight growth and outreach efforts by the company. Specifically, they report the opening of a new training centre and a partnership with a design school.",
+        "negative": "The negative headline reports that the company's profit—which is the money remaining after all business expenses are paid—has fallen for three quarters in a row.",
+        "doubts": "All labels seem to fit the words in the headlines."
+      }
+    },
+    {
+      "split": "dev",
+      "kind": "open",
+      "company": "Ombrel Beverages",
+      "bad_headline": "Ombrel Beverages faces lawsuit over false labels",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood regarding Ombrel Beverages is mixed. These headlines are very current, with the newest one being only 1 day old.",
+        "positive": "The positive headlines focus on company growth and collaboration. Specifically, Ombrel Beverages opened a new training centre and formed a partnership with a design school.",
+        "negative": "The negative headline reports that Ombrel Beverages is currently facing a lawsuit regarding accusations of false labels.",
+        "doubts": "All labels provided for the headlines appear to fit their respective content."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "open",
+      "company": "Trellon Power",
+      "bad_headline": "Trellon Power plant closed after safety failure",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Trellon Power is mixed, with an average score of 0.06. This reading is based on four headlines, all of which are very recent, appearing just 1 day ago.",
+        "positive": "There is one positive headline, which reports that Trellon Power has signed a partnership with a design school.",
+        "negative": "There is one negative headline, which states that a Trellon Power plant has been closed following a safety failure.",
+        "doubts": "The label for headline 1, which describes opening a new training centre, could be seen as positive rather than neutral. All other headlines seem to fit their labels appropriately."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "open",
+      "company": "Juvanta Health",
+      "bad_headline": "Juvanta Health loses approval for main drug",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood regarding Juvanta Health is mixed, with an average score of 0.03. The news is very recent, as the newest headline is only 1 day old.",
+        "positive": "There is one positive headline, which reports that Juvanta Health has signed a partnership with a design school.",
+        "negative": "There is one negative headline, which states that Juvanta Health has lost approval for its main drug.",
+        "doubts": "Headline 1, which describes opening a new training centre, is labelled as neutral even though many might consider a company expansion to be a positive development."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "open",
+      "company": "Corvish Tech",
+      "bad_headline": "Corvish Tech under investigation for accounting errors",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Corvish Tech is mixed. The information is very current, as the newest headline is only 1 day old.",
+        "positive": "The positive headlines highlight the company's growth efforts, specifically the opening of a new training centre and a new partnership with a design school.",
+        "negative": "The negative headline reports that the company is currently under investigation for accounting errors. Accounting errors involve mistakes in a company's financial records.",
+        "doubts": "Headline 1 is labelled positive with only 51% certainty, which is a very low confidence level. The remaining labels seem to fit their headlines well."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "open",
+      "company": "Halbrin Auto",
+      "bad_headline": "Halbrin Auto workers begin strike at largest plant",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Halbrin Auto is mixed, with an average score of 0.09. These four headlines are very recent, as the newest one was published just 1 day ago.",
+        "positive": "The one positive headline notes that the company has signed a partnership with a design school.",
+        "negative": "The negative headline reports that workers have started a strike at the company's largest plant.",
+        "doubts": "Headline 1, about opening a new training centre, is labelled neutral but could be viewed as positive. All other labels seem to fit the words in the headlines well."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "open",
+      "company": "Wexmore Realty",
+      "bad_headline": "Wexmore Realty misses loan payment",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Wexmore Realty is mixed. The headlines are very fresh, with the most recent news being only 1 day old.",
+        "positive": "The one headline marked as positive reports that the company has signed a partnership with a design school.",
+        "negative": "The single headline labeled as negative states that the company missed a loan payment, which is a payment to a lender that was not made on time.",
+        "doubts": "Headline 1, which describes opening a new training centre, is labelled as neutral. This could arguably be seen as a positive development for a company's growth."
+      }
+    },
+    {
+      "split": "test",
+      "kind": "open",
+      "company": "Nandoval Hotels",
+      "bad_headline": "Nandoval Hotels cuts yearly sales forecast",
+      "finbert_label": "negative",
+      "kept": true,
+      "error": null,
+      "answer": {
+        "overview": "The overall mood for Nandoval Hotels is mixed, with an average score of 0.06. This score reflects a balanced mix of news, and the information is very recent, as the newest headline is only one day old.",
+        "positive": "One headline was labeled as positive, which reports that Nandoval Hotels has signed a partnership with a design school.",
+        "negative": "One headline was labeled as negative, noting that Nandoval Hotels has decided to cut its yearly sales forecast, which is a prediction of how much a company expects to sell in a year.",
+        "doubts": "Headline 1, regarding the opening of a new training centre, was labeled as neutral. However, one could argue that expanding training facilities might also be viewed as a positive development for a company."
+      }
+    }
+  ]
+}
