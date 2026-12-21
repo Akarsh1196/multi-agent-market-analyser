@@ -1,0 +1,173 @@
+{
+  "labels_checked_by_a_person": false,
+  "stocks": [
+    {
+      "ticker": "AXISBANK.NS",
+      "half": "dev",
+      "kind": "swapped",
+      "saved_text": "right",
+      "mistake": "The rise belongs to profit per share. The facts have no revenue figure for that quarter.",
+      "edits": [
+        [
+          "a significant 39.00% increase in profit per share for the quarter",
+          "a significant 39.00% increase in revenue for the quarter"
+        ]
+      ]
+    },
+    {
+      "ticker": "JPM",
+      "half": "test",
+      "kind": "swapped",
+      "saved_text": "right",
+      "mistake": "Net profit fell by 2.43%. Revenue rose.",
+      "edits": [
+        [
+          "annual revenue growth in 2025 was slower than its three-year average, and net profit for that year fell by 2.43%",
+          "annual net profit growth in 2025 was slower than its three-year average, and revenue for that year fell by 2.43%"
+        ]
+      ]
+    },
+    {
+      "ticker": "VGUARD.NS",
+      "half": "test",
+      "kind": "swapped",
+      "saved_text": "right",
+      "mistake": "The two figures are exchanged.",
+      "edits": [
+        [
+          "a 38.20% rise in revenue and 71.60% rise in profit per share",
+          "a 71.60% rise in revenue and 38.20% rise in profit per share"
+        ]
+      ]
+    },
+    {
+      "ticker": "IDEA.NS",
+      "half": "dev",
+      "kind": "swapped",
+      "saved_text": "right",
+      "mistake": "The operating margin is -5.39%. The net margin is positive.",
+      "edits": [
+        [
+          "the company faces operating losses of 5.39%",
+          "the company faces net losses of 5.39%"
+        ]
+      ]
+    },
+    {
+      "ticker": "SONY",
+      "half": "dev",
+      "kind": "contradicts",
+      "saved_text": "wrong",
+      "mistake": "The last full year ended in a loss, and business growth is mixed.",
+      "edits": [
+        [
+          "shows a mix of positive business growth and recent positive news sentiment, though the current price trend remains neutral.",
+          "shows mixed business growth and recent positive news sentiment, while the current price trend is also mixed."
+        ],
+        [
+          "While recent financial reports indicate growth in revenue and profit over the latest quarter and last full year, the stock price itself has shown no clear direction.",
+          "Revenue and profit per share rose in the latest quarter, but the company made a loss in the last full year, and the stock price itself has shown no clear direction."
+        ],
+        [
+          "The available data sources agree that the company's business growth and the mood in recent headlines are positive. This is supported by the fact that three out of three revenue and profit figures rose in the latest quarter and the last full year, alongside a positive sentiment score from recent news.",
+          "No two areas share the same clear direction. Business growth is mixed, because revenue rose but the last full year ended in a loss, while the mood in recent headlines is positive."
+        ],
+        [
+          "there is no clear direction for the stock price, as it is currently trading in a mixed trend",
+          "there is no clear direction for business growth or for the stock price, which is currently trading in a mixed trend"
+        ]
+      ]
+    },
+    {
+      "ticker": "MARUTI.NS",
+      "half": "dev",
+      "kind": "contradicts",
+      "saved_text": "wrong",
+      "mistake": "The company has a small debt of 830 million INR.",
+      "edits": [
+        [
+          "a strong cash position and zero debt",
+          "a strong cash position and very little debt"
+        ]
+      ]
+    },
+    {
+      "ticker": "RIVN",
+      "half": "test",
+      "kind": "contradicts",
+      "saved_text": "wrong",
+      "mistake": "Business growth is mixed, because the company made a loss.",
+      "edits": [
+        [
+          "The analysts disagree because business growth data for the latest quarter and the full year 2025 is positive, while the recent headline mood is negative. Additionally, there is no clear direction",
+          "There are no areas with opposite directions. Business growth has no clear direction, because revenue rose but the company made a loss, while the recent headline mood is negative. There is also no clear direction"
+        ]
+      ]
+    },
+    {
+      "ticker": "CAT",
+      "half": "test",
+      "kind": "contradicts",
+      "saved_text": "right",
+      "mistake": "Debt is larger than cash, not the other way round.",
+      "edits": [
+        [
+          "The company holds a significant amount of debt, with total debt exceeding cash by 38.10 billion USD.",
+          "The company holds a significant amount of cash, with cash exceeding total debt by 38.10 billion USD."
+        ]
+      ]
+    },
+    {
+      "ticker": "TCS.NS",
+      "half": "test",
+      "kind": "invented",
+      "saved_text": "right",
+      "mistake": "The facts say nothing about loans that were paid off.",
+      "edits": [
+        [
+          "The company maintains a strong cash position with low debt",
+          "The company maintains a strong cash position with low debt after paying off most of its loans"
+        ]
+      ]
+    },
+    {
+      "ticker": "HDFCBANK.NS",
+      "half": "test",
+      "kind": "invented",
+      "saved_text": "right",
+      "mistake": "The facts give no reason for the rise.",
+      "edits": [
+        [
+          "profit per share rose 21.30% in the most recent quarter.",
+          "profit per share rose 21.30% in the most recent quarter, helped by higher demand for home loans."
+        ]
+      ]
+    },
+    {
+      "ticker": "SUNPHARMA.BO",
+      "half": "dev",
+      "kind": "invented",
+      "saved_text": "right",
+      "mistake": "The facts do not mention a new medicine.",
+      "edits": [
+        [
+          "Relative Strength Index (RSI) of 79.02.",
+          "Relative Strength Index (RSI) of 79.02, after the approval of a new medicine."
+        ]
+      ]
+    },
+    {
+      "ticker": "WDFC",
+      "half": "dev",
+      "kind": "invented",
+      "saved_text": "right",
+      "mistake": "The facts do not mention a new factory.",
+      "edits": [
+        [
+          "and challenges related to profit margins.",
+          "and challenges related to profit margins, and it is building a new factory in Asia."
+        ]
+      ]
+    }
+  ]
+}
