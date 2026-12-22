@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from analysis.technical import average, calculate_technical, get_technical, percent_from, rsi, rsi_zone, trend
+from analysis.technical import average, average_line, calculate_technical, get_technical, percent_from, rsi, rsi_zone, trend
 
 
 def make_rows(closes):
@@ -11,6 +11,19 @@ def make_rows(closes):
 def test_average_uses_only_the_last_days():
     assert average(pd.Series([100, 1, 2, 3]), 3) == 2
     assert average(pd.Series([1, 2]), 3) is None
+
+
+def test_average_line_starts_when_there_are_enough_days():
+    rows = make_rows([1, 2, 6, 7])
+    assert average_line(rows, 3) == [{"date": "day 2", "value": 3}, {"date": "day 3", "value": 5}]
+    assert average_line(rows, 5) == []
+
+
+def test_the_chart_and_the_report_show_the_same_average():
+    rows = make_rows([100 + (day * 37) % 23 + day / 7 for day in range(260)])
+    facts = calculate_technical(rows)
+    assert round(average_line(rows, 50)[-1]["value"], 2) == facts["average_50"]
+    assert round(average_line(rows, 200)[-1]["value"], 2) == facts["average_200"]
 
 
 def test_rsi_matches_a_hand_calculation():

@@ -7,6 +7,7 @@ from pathlib import Path
 
 FOLDER = Path(__file__).resolve().parent
 RESULTS = FOLDER / "results"
+REPORTS_FOLDER = FOLDER.parent / ".cache" / "eval" / "reports"  # full texts, to read by hand. Never in git
 
 
 def _git(*args):

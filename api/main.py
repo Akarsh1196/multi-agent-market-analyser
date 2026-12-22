@@ -1,0 +1,239 @@
+"""The web API. The website talks to this, never to Yahoo or the LLM directly.
+
+Run:  make api    then open http://127.0.0.1:8000/docs
+"""
+
+import asyncio
+import os
+import re
+from collections.abc import AsyncIterable
+from contextlib import asynccontextmanager
+from typing import Annotated
+
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.sse import EventSourceResponse, ServerSentEvent
+from pydantic import BaseModel
+
+from analysis.technical import LONG_DAYS, SHORT_DAYS, average_line
+from api.jobs import Job, Jobs
+from api.limits import REQUESTS_PER_MINUTE, ReportLimits, SmallBodies, TooMany, Window, describe_wait, name_user
+from api.replay import Replay
+from tools.prices import get_prices
+from tools.ticker import validate_ticker
+
+DEFAULT_ORIGIN = "http://localhost:3000"  # the website while we build it
+LOOK_SECONDS = 0.1  # how often a listener looks for new messages
+ORIGIN_PATTERN = re.compile(r"https?://[A-Za-z0-9.-]+(:\d+)?")
+
+
+class Stock(BaseModel):
+    ticker: str
+    name: str
+    exchange: str | None
+    currency: str | None
+    source: str
+    fetched_at: str
+
+
+class Candle(BaseModel):
+    date: str
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: float | None
+
+
+class Point(BaseModel):
+    date: str
+    value: float
+
+
+class PriceHistory(BaseModel):
+    ticker: str
+    currency: str | None
+    adjusted: bool  # old prices are corrected for splits and dividends
+    rows: list[Candle]  # about two years, the oldest first
+    average_50: list[Point]  # empty if the stock is too young
+    average_200: list[Point]
+    source: str
+    fetched_at: str
+
+
+class ReportRequest(BaseModel):
+    ticker: str
+
+
+class StartedReport(BaseModel):
+    id: str
+    ticker: str
+    company: str
+    mode: str  # "live" or "replay"
+    started_at: str
+    reused: bool  # True if somebody asked for the same stock in the last half hour
+
+
+def read_origins(text):
+    """The websites whose pages may use this API in a browser, separated by commas."""
+    origins = [origin.strip().rstrip("/") for origin in (text or DEFAULT_ORIGIN).split(",")]
+    for origin in origins:
+        if not ORIGIN_PATTERN.fullmatch(origin):  # also refuses "*", which would let every website in
+            raise ValueError("FRONTEND_ORIGIN must look like https://example.com, with commas between several")
+    return origins
+
+
+def open_answer(answer):
+    """The data of a tool with its source and time, or an HTTP error that says whose problem it is."""
+    if answer["ok"]:
+        return {**answer["data"], "source": answer["source"], "fetched_at": answer["fetched_at"]}
+    if answer["error"].startswith("invalid ticker"):
+        status = 400  # what the user typed cannot be a ticker
+    elif answer["error"].startswith("not enough data"):
+        status = 404  # Yahoo does not know it, it is not a company, or it has no prices
+    else:
+        status = 503  # Yahoo cannot be reached now. The ticker may be fine
+    raise HTTPException(status, answer["error"])
+
+
+def find_stock(text):
+    return open_answer(validate_ticker(text))
+
+
+def find_prices(text):
+    ticker = find_stock(text)["ticker"]
+    prices = open_answer(get_prices(ticker))  # the same saved prices the agents use
+    for row in prices["rows"]:
+        row.update({name: round(row[name], 4) for name in ("open", "high", "low", "close")})  # a smaller download
+    return {"ticker": ticker, **prices, "average_50": average_line(prices["rows"], SHORT_DAYS),
+            "average_200": average_line(prices["rows"], LONG_DAYS)}
+
+
+def make_live():
+    """The real agents. Imported here, because loading them takes seconds and the replay does not need them."""
+    from agents.llm import get_llm
+    from agents.manager_agent import build_report
+
+    def build(ticker, company, on_data, on_done):
+        return build_report(ticker, company, get_llm, on_done, on_data)
+
+    def find(text):
+        stock = find_stock(text)
+        return stock["ticker"], stock["name"]
+
+    return Jobs(build, "live", ReportLimits()), find
+
+
+def make_replay(replay):
+    def find(text):
+        ticker = text.strip().upper()
+        report = replay.load(ticker)
+        if report is None:  # the input is not repeated, because it is untrusted text
+            raise HTTPException(404, f"replay mode has no saved report for this. It has: {', '.join(replay.tickers())}")
+        return ticker, report["company"]
+
+    return Jobs(replay.build, "replay"), find
+
+
+def choose_mode(text):
+    """Replay is the default, so nobody uses up the free LLM requests by accident."""
+    mode = text or "replay"
+    if mode not in ("live", "replay"):
+        raise ValueError("API_MODE must be live or replay")
+    return make_live() if mode == "live" else make_replay(Replay())
+
+
+def create_app(origins, jobs, find):
+    """find(text) checks what the user typed and returns (ticker, company), or raises an HTTP error."""
+
+    @asynccontextmanager
+    async def lifespan(app):
+        yield
+        jobs.close()
+
+    app = FastAPI(title="Market Analyst API", lifespan=lifespan,
+                  description="For research and learning only, not financial advice.")
+    # The one added last sees a request first. CORS is last, so the website can also read refusals.
+    app.add_middleware(SmallBodies)
+    app.add_middleware(GZipMiddleware, minimum_size=1000)  # it leaves live messages alone
+    # This stops other websites in a browser. It does not stop scripts, so the request limits are still needed.
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
+                       allow_headers=["Content-Type"], expose_headers=["Retry-After"])
+    speed = Window(REQUESTS_PER_MINUTE, 60)
+
+    @app.exception_handler(TooMany)
+    async def refuse(request, error):
+        return JSONResponse({"detail": str(error)}, error.status, {"Retry-After": str(error.seconds)})
+
+    async def find_user(request: Request) -> str:
+        """Counts every request. The address comes from the connection: a header could be made up by the visitor.
+
+        Run uvicorn with --no-proxy-headers. Behind a host's proxy, all visitors then look like one user, so there
+        it must trust exactly that proxy instead (--forwarded-allow-ips), and never "*".
+        """
+        user = name_user(request.client.host if request.client else None)
+        if seconds := speed.seconds_to_wait(user):
+            raise TooMany(f"too many requests, try again in {describe_wait(seconds)}", seconds)
+        speed.add(user)
+        return user
+
+    counted = [Depends(find_user)]
+
+    @app.get("/api/health")
+    def health():
+        return {"status": "ok", "mode": jobs.mode}
+
+    # A normal function, not "async": FastAPI then runs it in a thread, so a slow Yahoo does not block other users.
+    @app.get("/api/stocks/{ticker}", dependencies=counted)
+    def stock(ticker: str) -> Stock:
+        return find_stock(ticker)
+
+    @app.get("/api/stocks/{ticker}/prices", dependencies=counted)
+    def prices(ticker: str) -> PriceHistory:
+        """Daily prices and two moving averages for the chart."""
+        return find_prices(ticker)
+
+    @app.exception_handler(RequestValidationError)
+    async def wrong_request(request, error):
+        """FastAPI's own message repeats the input, which is untrusted text."""
+        return JSONResponse({"detail": 'send JSON like {"ticker": "TCS.NS"}'}, 422)
+
+    @app.post("/api/reports", status_code=202)
+    def start_report(request: ReportRequest, user: Annotated[str, Depends(find_user)]) -> StartedReport:
+        """Start a report in the background. Listen to its messages with the returned id."""
+        job, reused = jobs.start(*find(request.ticker), user)
+        return StartedReport(id=job.id, ticker=job.ticker, company=job.company, mode=jobs.mode,
+                             started_at=job.started_at, reused=reused)
+
+    def find_position(report_id: str, last_event_id: Annotated[str | None, Header()] = None) -> tuple[Job, int]:
+        """The report and how many messages the browser already has. It tells us so when it reconnects."""
+        job = jobs.get(report_id)
+        if job is None:
+            raise HTTPException(404, "this report does not exist any more, start a new one")
+        seen = int(last_event_id) if last_event_id and re.fullmatch(r"[0-9]{1,4}", last_event_id) else 0
+        if job.finished and seen >= len(job.messages):
+            raise HTTPException(204)  # everything was sent. This tells a browser to stop reconnecting
+        return job, seen
+
+    @app.get("/api/reports/{report_id}/messages", response_class=EventSourceResponse, dependencies=counted)
+    async def listen(position: Annotated[tuple[Job, int], Depends(find_position)]) -> AsyncIterable[ServerSentEvent]:
+        """Send every message of this report, the old ones first. See api/jobs.py for the kinds."""
+        job, sent = position
+        while True:
+            finished = job.finished  # read before the messages, so the last one cannot be missed
+            for kind, text in job.messages[sent:]:
+                sent += 1
+                yield ServerSentEvent(event=kind, raw_data=text, id=str(sent))
+            if finished:
+                return
+            await asyncio.sleep(LOOK_SECONDS)
+
+    return app
+
+
+load_dotenv()
+app = create_app(read_origins(os.getenv("FRONTEND_ORIGIN")), *choose_mode(os.getenv("API_MODE")))

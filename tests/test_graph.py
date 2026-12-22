@@ -25,7 +25,8 @@ def fake_team(monkeypatch):
 
 def run(build_report, *answers):
     llm, seen = FakeLLM(*answers), []
-    report = build_report("FAKE.NS", "Fake Motors", llm.with_hooks, lambda result: seen.append(result["agent"]))
+    report = build_report("FAKE.NS", "Fake Motors", llm.with_hooks, lambda result: seen.append(result["agent"]),
+                          lambda data: seen.append("data"))
     return report, llm, seen
 
 
@@ -43,14 +44,16 @@ def test_both_versions_give_the_same_report_and_prompts(fake_team, answers):
     first, first_llm, _ = run(manager_agent.build_report, *answers)
     second, second_llm, _ = run(graph.build_report, *answers)
     assert first == second and list(first["agents"]) == list(second["agents"]) == NAMES
-    without_marker = [[re.sub(r"DATA-\w+", "DATA", prompt) for prompt in llm.prompts] for llm in (first_llm, second_llm)]
+    without_marker = [[re.sub(r"DATA-\w+", "DATA", prompt) for prompt in llm.prompts]
+                      for llm in (first_llm, second_llm)]
     assert without_marker[0] == without_marker[1]
     assert first["llm_calls"] == second["llm_calls"] == {"manager": len(answers)}
 
 
-def test_progress_is_shown_for_every_agent_and_the_manager_is_last(fake_team):
-    _, _, seen = run(graph.build_report, make_answer("It will double to 77%."), make_answer())
-    assert sorted(seen) == sorted([*NAMES, "manager"]) and seen[-1] == "manager"
+@pytest.mark.parametrize("build_report", [manager_agent.build_report, graph.build_report])
+def test_progress_shows_the_data_first_then_every_agent_and_the_manager_last(fake_team, build_report):
+    _, _, seen = run(build_report, make_answer("It will double to 77%."), make_answer())
+    assert seen[0] == "data" and sorted(seen[1:-1]) == sorted(NAMES) and seen[-1] == "manager"
 
 
 def test_manager_is_not_called_when_too_few_agents_worked(fake_team):
