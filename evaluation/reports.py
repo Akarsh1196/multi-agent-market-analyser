@@ -25,12 +25,11 @@ from agents.llm import get_llm
 from agents.manager_agent import DISCLAIMER, build_report
 from agents.numbers import without_name
 from analysis.sentiment import MODEL, ModelMissing, score_texts
-from evaluation.stamp import FOLDER, make_stamp, save
+from evaluation.stamp import REPORTS_FOLDER, make_stamp, save
 from evaluation.stocks import load_stocks
 from tools.news import newest_age_days
 from tools.ticker import validate_ticker
 
-REPORTS_FOLDER = FOLDER.parent / ".cache" / "eval" / "reports"  # full texts, to read by hand. Never in git
 FIGURE = re.compile(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)(?:\s*(million|billion|trillion)\b)?", re.IGNORECASE)
 SIZES = {"": 1, "million": 1e6, "billion": 1e9, "trillion": 1e12}
 # Numbers that belong to the method and not to the stock, such as the 50-day average or the RSI scale.
