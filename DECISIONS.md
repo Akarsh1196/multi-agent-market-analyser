@@ -29,6 +29,7 @@ Short notes on why things are the way they are. Keep this under one page. All re
 - **Injection:** one attack worked on the old code (2 of 3 runs). A second warning after the headlines stopped it (0 of 9). The kept-aside attacks failed on the old code too, so they do not prove this fix.
 - **FiQA states no licence,** so its texts stay out of git and we publish only our numbers.
 - **`make eval` refuses uncommitted code,** so every result belongs to one exact version.
+- **Test for an LLM grader:** 24 summaries, half of them wrong. A person checked the 6 pairs that measure it and caught 2 mistakes in the AI-written labels. Our code checks miss all 6 wrong summaries there.
 
 ## Found by reading the first full run (10 kept-aside stocks)
 - **A loss was left out of "business growth",** so one Manager summary said that yearly profit grew. Now a loss counts against growth, every figure is named, and code rejects an answer that hides a loss. With a made-up loss-making company, 8 of 8 Manager answers were right, read by hand.

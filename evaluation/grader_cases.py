@@ -10,6 +10,8 @@ Kinds of mistakes:
 - invented: the facts say nothing about it
 
 The "dev" half is for adjusting the grader, the "test" half for measuring it once. A pair is never split.
+In the test half a person checked every sentence of the saved text. A text is wrong if they marked a sentence wrong.
+Sentences they were unsure about are listed with the case, because a grader may reasonably differ on them.
 The full texts contain headlines from Yahoo, so they stay out of git, in data/grader/.
 
 Run:  .venv/bin/python -m evaluation.grader_cases
@@ -97,18 +99,31 @@ def find_by_code(report, data, output):
     return None
 
 
+def find_unsure(stock, saved):
+    """The sentences that the person was unsure about. Their numbers must still fit the saved text."""
+    person = stock.get("person")
+    if not person:
+        return []
+    sentences = split_sentences(saved)
+    if sorted(person["right"] + person["unsure"] + person["wrong"]) != list(range(1, len(sentences) + 1)):
+        raise CaseError("the person's answers do not fit the sentences of the saved text")
+    return [sentences[number - 1] for number in person["unsure"]]
+
+
 def build_pair(stock, report):
     data = restore_data(report)
     facts = collect_facts(report, data)
     saved = report["manager"]["output"]
     other = "wrong" if stock["saved_text"] == "right" else "right"
     texts = ((stock["saved_text"], saved, True), (other, apply_edits(saved, stock["edits"]), False))
+    unsure = find_unsure(stock, saved)
     cases = []
     for label, output, is_saved in texts:
         cases.append({
             "id": f"{stock['ticker']} {label}", "ticker": stock["ticker"], "company": report["company"],
             "half": stock["half"], "label": label, "kind": stock["kind"] if label == "wrong" else None,
             "is_saved_text": is_saved, "output": output, "facts": facts,
+            "unsure": [sentence for sentence in unsure if sentence in split_sentences(output)],
             "found_by_code": find_by_code(report, data, output),
         })
     return cases
