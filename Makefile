@@ -2,10 +2,14 @@
 PYTHON = .venv/bin/python
 EVAL_PYTHON = .venv-eval/bin/python
 
-.PHONY: test eval eval-page eval-data eval-env grader-cases grader-dev
+.PHONY: test api eval eval-page eval-data eval-env grader-cases grader-dev
 
 test:
 	$(PYTHON) -m pytest -q
+
+# Starts the web API on this computer: http://127.0.0.1:8000/docs
+api:
+	$(PYTHON) -m uvicorn api.main:app --host 127.0.0.1 --port 8000
 
 # Runs every evaluation with the real LLM and writes evaluation/results/README.md
 eval:
