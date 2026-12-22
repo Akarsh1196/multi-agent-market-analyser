@@ -26,7 +26,8 @@ def make_report(days_ago=10):
     sentiment = {"headlines": [scored] * 3, "skipped": 0, "average": 0.9, "overall": "positive",
                  "counts": {"positive": 3, "negative": 0, "neutral": 0}}
     data = {
-        "technical": None, "fundamentals": None, "risk": None, "news": {"headlines": [headline]}, "sentiment": sentiment,
+        "technical": None, "fundamentals": None, "risk": None,
+        "news": {"headlines": [headline]}, "sentiment": sentiment,
     }
     return {
         "ticker": "TEST", "company": "Test Ltd", "data": data, "headlines": [headline],
@@ -65,6 +66,24 @@ def test_a_pair_has_one_right_and_one_wrong_text_with_the_same_facts():
     assert (saved["label"], saved["is_saved_text"], corrected["label"]) == ("wrong", True, "right")
 
 
+def test_the_person_decides_the_label_in_the_test_half():
+    for stock in load_list()["stocks"]:
+        person = stock.get("person")
+        assert (person is not None) == (stock["half"] == "test")
+        if person:
+            numbers = person["right"] + person["unsure"] + person["wrong"]
+            assert sorted(numbers) == list(range(1, len(numbers) + 1))
+            assert (stock["saved_text"] == "wrong") == bool(person["wrong"])
+
+
+def test_unsure_sentences_go_with_both_texts_while_they_are_unchanged():
+    person = {"right": [2, 3, 4, 5], "unsure": [1], "wrong": []}
+    right, wrong = build_pair({**STOCK, "person": person}, make_report())
+    assert right["unsure"] == ["The mood is positive."] and wrong["unsure"] == []  # the edit changed that sentence
+    with pytest.raises(CaseError, match="do not fit"):
+        build_pair({**STOCK, "person": {**person, "right": [2, 3, 4]}}, make_report())
+
+
 def test_it_says_what_our_own_checks_notice():
     stock = {**STOCK, "edits": [["It comes from 3 headlines.", "It comes from 87 headlines."]]}
     right, wrong = build_pair(stock, make_report())
@@ -100,4 +119,5 @@ def test_all_cases_are_built_from_saved_reports(tmp_path, monkeypatch):
     (tmp_path / "TEST.json").write_text(json.dumps(make_report()))
     grader_cases.main()
     cases = json.loads((tmp_path / "out" / "cases.json").read_text())
-    assert [case["id"] for case in cases] == ["TEST right", "TEST wrong"] and (tmp_path / "out" / "check_me.md").exists()
+    assert [case["id"] for case in cases] == ["TEST right", "TEST wrong"]
+    assert (tmp_path / "out" / "check_me.md").exists()

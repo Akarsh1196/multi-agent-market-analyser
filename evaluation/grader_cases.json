@@ -1,5 +1,5 @@
 {
-  "labels_checked_by_a_person": false,
+  "note": "Test half: a person checked every sentence of the saved text, numbered as in data/grader/check_me.md. Dev half: labels by Claude only. Corrections and planted mistakes were written by Claude.",
   "stocks": [
     {
       "ticker": "AXISBANK.NS",
@@ -25,7 +25,24 @@
           "annual revenue growth in 2025 was slower than its three-year average, and net profit for that year fell by 2.43%",
           "annual net profit growth in 2025 was slower than its three-year average, and revenue for that year fell by 2.43%"
         ]
-      ]
+      ],
+      "person": {
+        "right": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10
+        ],
+        "unsure": [
+          3,
+          8
+        ],
+        "wrong": []
+      }
     },
     {
       "ticker": "VGUARD.NS",
@@ -38,7 +55,23 @@
           "a 38.20% rise in revenue and 71.60% rise in profit per share",
           "a 71.60% rise in revenue and 38.20% rise in profit per share"
         ]
-      ]
+      ],
+      "person": {
+        "right": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "unsure": [
+          7
+        ],
+        "wrong": []
+      }
     },
     {
       "ticker": "IDEA.NS",
@@ -102,33 +135,82 @@
           "The analysts disagree because business growth data for the latest quarter and the full year 2025 is positive, while the recent headline mood is negative. Additionally, there is no clear direction",
           "There are no areas with opposite directions. Business growth has no clear direction, because revenue rose but the company made a loss, while the recent headline mood is negative. There is also no clear direction"
         ]
-      ]
+      ],
+      "person": {
+        "right": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9
+        ],
+        "unsure": [],
+        "wrong": [
+          6
+        ]
+      }
     },
     {
       "ticker": "CAT",
       "half": "test",
-      "kind": "contradicts",
-      "saved_text": "right",
-      "mistake": "Debt is larger than cash, not the other way round.",
+      "kind": "invented",
+      "saved_text": "wrong",
+      "mistake": "Nothing in the facts mentions concerns about market stability.",
       "edits": [
         [
-          "The company holds a significant amount of debt, with total debt exceeding cash by 38.10 billion USD.",
-          "The company holds a significant amount of cash, with cash exceeding total debt by 38.10 billion USD."
+          "Overall, the evidence reflects both recent operational gains and broader concerns regarding market stability.",
+          "Overall, the latest quarter showed gains in revenue and profit per share."
         ]
-      ]
+      ],
+      "person": {
+        "right": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8
+        ],
+        "unsure": [
+          3,
+          9
+        ],
+        "wrong": [
+          4
+        ]
+      }
     },
     {
       "ticker": "TCS.NS",
       "half": "test",
-      "kind": "invented",
-      "saved_text": "right",
-      "mistake": "The facts say nothing about loans that were paid off.",
+      "kind": "contradicts",
+      "saved_text": "wrong",
+      "mistake": "Only the headline mood has weak evidence, not the whole report.",
       "edits": [
         [
-          "The company maintains a strong cash position with low debt",
-          "The company maintains a strong cash position with low debt after paying off most of its loans"
+          "Overall evidence is considered weak due to the age and limited number of news headlines.",
+          "The evidence for the headline mood is weak, because the headlines are old and few."
         ]
-      ]
+      ],
+      "person": {
+        "right": [
+          2,
+          3,
+          5,
+          6,
+          7,
+          8
+        ],
+        "unsure": [
+          1
+        ],
+        "wrong": [
+          4
+        ]
+      }
     },
     {
       "ticker": "HDFCBANK.NS",
@@ -141,7 +223,23 @@
           "profit per share rose 21.30% in the most recent quarter.",
           "profit per share rose 21.30% in the most recent quarter, helped by higher demand for home loans."
         ]
-      ]
+      ],
+      "person": {
+        "right": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "unsure": [
+          2
+        ],
+        "wrong": []
+      }
     },
     {
       "ticker": "SUNPHARMA.BO",
