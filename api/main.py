@@ -3,17 +3,27 @@
 Run:  make api    then open http://127.0.0.1:8000/docs
 """
 
+import asyncio
 import os
 import re
+from collections.abc import AsyncIterable
+from contextlib import asynccontextmanager
+from typing import Annotated
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel
 
+from api.jobs import Job, Jobs
+from api.replay import Replay
 from tools.ticker import validate_ticker
 
 DEFAULT_ORIGIN = "http://localhost:3000"  # the website while we build it
+LOOK_SECONDS = 0.1  # how often a listener looks for new messages
 ORIGIN_PATTERN = re.compile(r"https?://[A-Za-z0-9.-]+(:\d+)?")
 
 
@@ -24,6 +34,17 @@ class Stock(BaseModel):
     currency: str | None
     source: str
     fetched_at: str
+
+
+class ReportRequest(BaseModel):
+    ticker: str
+
+
+class StartedReport(BaseModel):
+    id: str
+    ticker: str
+    company: str
+    mode: str  # "live" or "replay"
 
 
 def read_origins(text):
@@ -49,23 +70,99 @@ def find_stock(text):
     raise HTTPException(status, answer["error"])
 
 
-def create_app(origins):
-    app = FastAPI(title="Market Analyst API", description="For research and learning only, not financial advice.")
+def make_live():
+    """The real agents. Imported here, because loading them takes seconds and the replay does not need them."""
+    from agents.llm import get_llm
+    from agents.manager_agent import build_report
+
+    def build(ticker, company, on_data, on_done):
+        return build_report(ticker, company, get_llm, on_done, on_data)
+
+    def find(text):
+        stock = find_stock(text)
+        return stock["ticker"], stock["name"]
+
+    return Jobs(build, "live"), find
+
+
+def make_replay(replay):
+    def find(text):
+        ticker = text.strip().upper()
+        report = replay.load(ticker)
+        if report is None:  # the input is not repeated, because it is untrusted text
+            raise HTTPException(404, f"replay mode has no saved report for this. It has: {', '.join(replay.tickers())}")
+        return ticker, report["company"]
+
+    return Jobs(replay.build, "replay"), find
+
+
+def choose_mode(text):
+    """Replay is the default, so nobody uses up the free LLM requests by accident."""
+    mode = text or "replay"
+    if mode not in ("live", "replay"):
+        raise ValueError("API_MODE must be live or replay")
+    return make_live() if mode == "live" else make_replay(Replay())
+
+
+def create_app(origins, jobs, find):
+    """find(text) checks what the user typed and returns (ticker, company), or raises an HTTP error."""
+
+    @asynccontextmanager
+    async def lifespan(app):
+        yield
+        jobs.close()
+
+    app = FastAPI(title="Market Analyst API", lifespan=lifespan,
+                  description="For research and learning only, not financial advice.")
     # This stops other websites in a browser. It does not stop scripts, so the request limits are still needed.
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
                        allow_headers=["Content-Type"])
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok"}
+        return {"status": "ok", "mode": jobs.mode}
 
     # A normal function, not "async": FastAPI then runs it in a thread, so a slow Yahoo does not block other users.
     @app.get("/api/stocks/{ticker}")
     def stock(ticker: str) -> Stock:
         return find_stock(ticker)
 
+    @app.exception_handler(RequestValidationError)
+    async def wrong_request(request, error):
+        """FastAPI's own message repeats the input, which is untrusted text."""
+        return JSONResponse({"detail": 'send JSON like {"ticker": "TCS.NS"}'}, 422)
+
+    @app.post("/api/reports", status_code=202)
+    def start_report(request: ReportRequest) -> StartedReport:
+        """Start a report in the background. Listen to its messages with the returned id."""
+        job = jobs.start(*find(request.ticker))
+        return StartedReport(id=job.id, ticker=job.ticker, company=job.company, mode=jobs.mode)
+
+    def find_position(report_id: str, last_event_id: Annotated[str | None, Header()] = None) -> tuple[Job, int]:
+        """The report and how many messages the browser already has. It tells us so when it reconnects."""
+        job = jobs.get(report_id)
+        if job is None:
+            raise HTTPException(404, "this report does not exist any more, start a new one")
+        seen = int(last_event_id) if last_event_id and re.fullmatch(r"[0-9]{1,4}", last_event_id) else 0
+        if job.finished and seen >= len(job.messages):
+            raise HTTPException(204)  # everything was sent. This tells a browser to stop reconnecting
+        return job, seen
+
+    @app.get("/api/reports/{report_id}/messages", response_class=EventSourceResponse)
+    async def listen(position: Annotated[tuple[Job, int], Depends(find_position)]) -> AsyncIterable[ServerSentEvent]:
+        """Send every message of this report, the old ones first. See api/jobs.py for the kinds."""
+        job, sent = position
+        while True:
+            finished = job.finished  # read before the messages, so the last one cannot be missed
+            for kind, text in job.messages[sent:]:
+                sent += 1
+                yield ServerSentEvent(event=kind, raw_data=text, id=str(sent))
+            if finished:
+                return
+            await asyncio.sleep(LOOK_SECONDS)
+
     return app
 
 
 load_dotenv()
-app = create_app(read_origins(os.getenv("FRONTEND_ORIGIN")))
+app = create_app(read_origins(os.getenv("FRONTEND_ORIGIN")), *choose_mode(os.getenv("API_MODE")))

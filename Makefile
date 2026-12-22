@@ -8,8 +8,9 @@ test:
 	$(PYTHON) -m pytest -q
 
 # Starts the web API on this computer: http://127.0.0.1:8000/docs
+# It plays back saved reports. For real ones, which use the LLM: API_MODE=live make api
 api:
-	$(PYTHON) -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+	$(PYTHON) -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --timeout-graceful-shutdown 3
 
 # Runs every evaluation with the real LLM and writes evaluation/results/README.md
 eval:

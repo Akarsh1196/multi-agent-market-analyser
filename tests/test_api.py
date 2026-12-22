@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api import main
+from api.jobs import Jobs
 from tools.result import make_error, make_ok
 
 SITE = "http://localhost:3000"
@@ -9,7 +10,7 @@ SITE = "http://localhost:3000"
 
 @pytest.fixture
 def client():
-    return TestClient(main.create_app([SITE]))
+    return TestClient(main.create_app([SITE], Jobs(None, "replay"), None))
 
 
 def fake_check(monkeypatch, answer):
@@ -18,7 +19,7 @@ def fake_check(monkeypatch, answer):
 
 def test_health(client):
     answer = client.get("/api/health")
-    assert (answer.status_code, answer.json()) == (200, {"status": "ok"})
+    assert (answer.status_code, answer.json()) == (200, {"status": "ok", "mode": "replay"})
 
 
 def test_good_ticker_returns_the_company_with_source_and_time(client, monkeypatch):
