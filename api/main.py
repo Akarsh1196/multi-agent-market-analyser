@@ -14,12 +14,15 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel
 
+from analysis.technical import LONG_DAYS, SHORT_DAYS, average_line
 from api.jobs import Job, Jobs
 from api.replay import Replay
+from tools.prices import get_prices
 from tools.ticker import validate_ticker
 
 DEFAULT_ORIGIN = "http://localhost:3000"  # the website while we build it
@@ -32,6 +35,31 @@ class Stock(BaseModel):
     name: str
     exchange: str | None
     currency: str | None
+    source: str
+    fetched_at: str
+
+
+class Candle(BaseModel):
+    date: str
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: float | None
+
+
+class Point(BaseModel):
+    date: str
+    value: float
+
+
+class PriceHistory(BaseModel):
+    ticker: str
+    currency: str | None
+    adjusted: bool  # old prices are corrected for splits and dividends
+    rows: list[Candle]  # about two years, the oldest first
+    average_50: list[Point]  # empty if the stock is too young
+    average_200: list[Point]
     source: str
     fetched_at: str
 
@@ -56,18 +84,30 @@ def read_origins(text):
     return origins
 
 
-def find_stock(text):
-    """The checked stock, or an HTTP error that says whose problem it is."""
-    answer = validate_ticker(text)
+def open_answer(answer):
+    """The data of a tool with its source and time, or an HTTP error that says whose problem it is."""
     if answer["ok"]:
         return {**answer["data"], "source": answer["source"], "fetched_at": answer["fetched_at"]}
     if answer["error"].startswith("invalid ticker"):
         status = 400  # what the user typed cannot be a ticker
     elif answer["error"].startswith("not enough data"):
-        status = 404  # Yahoo does not know it, or it is not a company
+        status = 404  # Yahoo does not know it, it is not a company, or it has no prices
     else:
         status = 503  # Yahoo cannot be reached now. The ticker may be fine
     raise HTTPException(status, answer["error"])
+
+
+def find_stock(text):
+    return open_answer(validate_ticker(text))
+
+
+def find_prices(text):
+    ticker = find_stock(text)["ticker"]
+    prices = open_answer(get_prices(ticker))  # the same saved prices the agents use
+    for row in prices["rows"]:
+        row.update({name: round(row[name], 4) for name in ("open", "high", "low", "close")})  # a smaller download
+    return {"ticker": ticker, **prices, "average_50": average_line(prices["rows"], SHORT_DAYS),
+            "average_200": average_line(prices["rows"], LONG_DAYS)}
 
 
 def make_live():
@@ -117,6 +157,7 @@ def create_app(origins, jobs, find):
     # This stops other websites in a browser. It does not stop scripts, so the request limits are still needed.
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
                        allow_headers=["Content-Type"])
+    app.add_middleware(GZipMiddleware, minimum_size=1000)  # it leaves live messages alone
 
     @app.get("/api/health")
     def health():
@@ -126,6 +167,11 @@ def create_app(origins, jobs, find):
     @app.get("/api/stocks/{ticker}")
     def stock(ticker: str) -> Stock:
         return find_stock(ticker)
+
+    @app.get("/api/stocks/{ticker}/prices")
+    def prices(ticker: str) -> PriceHistory:
+        """Daily prices and two moving averages for the chart."""
+        return find_prices(ticker)
 
     @app.exception_handler(RequestValidationError)
     async def wrong_request(request, error):
