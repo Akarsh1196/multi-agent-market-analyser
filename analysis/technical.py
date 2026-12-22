@@ -15,6 +15,14 @@ def average(closes, days):
     return None if len(closes) < days else float(closes.iloc[-days:].mean())
 
 
+def average_line(rows, days):
+    """The moving average for each day, for the chart. It starts on the first day with enough days before it."""
+    closes = pd.Series([row["close"] for row in rows], dtype=float)
+    values = closes.rolling(days).mean()
+    return [{"date": row["date"], "value": round(value, 4)}
+            for row, value in zip(rows, values.tolist()) if value == value]  # NaN is not equal to itself
+
+
 def rsi(closes, days=RSI_DAYS):
     """Relative Strength Index with Wilder's smoothing: 0 (only falls) to 100 (only rises)."""
     changes = closes.diff().dropna()
