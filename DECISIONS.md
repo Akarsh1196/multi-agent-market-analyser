@@ -30,6 +30,7 @@ Short notes on why things are the way they are. Keep this under one page. All re
 - **FiQA states no licence,** so its texts stay out of git and we publish only our numbers.
 - **`make eval` refuses uncommitted code,** so every result belongs to one exact version.
 - **Test for an LLM grader:** 24 summaries, half of them wrong. A person checked the 6 pairs that measure it and caught 2 mistakes in the AI-written labels. Our code checks miss all 6 wrong summaries there.
+- **LLM grader (built, not measured yet):** DeepEval's faithfulness check, but it gets our fact lines directly, because its own shortened list lost most of them. Flash-Lite as judge wrongly flagged 3 of 6 right practice texts, so the judge is a stronger model with a free limit of 20 requests a day.
 
 ## Found by reading the first full run (10 kept-aside stocks)
 - **A loss was left out of "business growth",** so one Manager summary said that yearly profit grew. Now a loss counts against growth, every figure is named, and code rejects an answer that hides a loss. With a made-up loss-making company, 8 of 8 Manager answers were right, read by hand.
