@@ -15,6 +15,10 @@ LOSS = re.compile(r"\b(loss|losses|lost)\b", re.IGNORECASE)
 NO_DEBT = re.compile(
     r"\b(?:(?:zero|no|without|without any) (?:total |outstanding )?debt(?!-| data| figure)|debt[- ]free|free of debt)\b",
     re.IGNORECASE)
+# We never give these totals, so any sentence about them is invented. "Net assets" is part of price-to-book.
+TOTALS = re.compile(
+    r"\bliabilit(?:y|ies)\b|(?<!\bnet )\bassets\b|\bow(?:es more than \w+(?: \w+)? owns|ns less than \w+(?: \w+)? owes)\b",
+    re.IGNORECASE)
 EVERY_YEAR = re.compile(r"\b(consistent|consistently|steady|steadily)\b", re.IGNORECASE)
 
 TASK = """Explain these facts about {company}:
@@ -37,6 +41,7 @@ Rules:
 - Missing data says nothing about the company. It only means that our source does not have it.
 - Do not give reasons for a change, or compare with other companies. The facts do not contain them.
 - Use the explanations of the terms that are given in the facts. Do not add your own meaning, also not in the overview.
+- The facts do not give the total assets or liabilities. Do not write about them. Compare debt only with cash and equity.
 - The P/E figures do not show what investors think or whether they disagree.
 - If a fact says "not enough data" or "does not apply", say so. Do not guess."""
 
@@ -165,6 +170,14 @@ def check_debt(output, data):
         raise RuleBroken(f'do not say "{found[0].lower()}", the company has some debt')
 
 
+def check_totals(output, source):
+    """Reject claims such as "its liabilities exceed its assets". A word that the source itself uses is fine."""
+    known = {match[0].lower() for match in TOTALS.finditer(source)}
+    for match in TOTALS.finditer(all_text(output.model_dump())):
+        if match[0].lower() not in known:
+            raise RuleBroken("do not write about total assets or liabilities, the facts do not give them")
+
+
 def check_company_facts(output, data):
     """Things that must not be hidden. The Manager uses these checks too."""
     check_pace(output, data)
@@ -184,5 +197,6 @@ def run_fundamentals_agent(company, analysis, llm):
         check_opinions(output)
         check_growth(output, analysis["data"])
         check_company_facts(output, analysis["data"])
+        check_totals(output, f"{company}\n{facts}")
 
     return run_agent(NAME, ROLE, GOAL, task, FundamentalsOutput, llm, check)

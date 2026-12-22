@@ -69,6 +69,12 @@ def test_figures_from_headlines_are_known():
     assert run(make_answer("The company won 12 deals."))[0]["ok"]
 
 
+@pytest.mark.parametrize("title, ok", [("Fake Motors sells assets", True), ("Fake Motors opens a plant", False)])
+def test_manager_may_only_mention_assets_if_a_headline_does(title, ok):
+    llm = FakeLLM(*[make_answer("The news is about assets.")] * 2)
+    assert run_manager_agent("Fake Motors", {**DATA, "news": make_news(title)}, RESULTS, [], SIGNALS, llm)["ok"] is ok
+
+
 def test_manager_is_told_when_the_risk_agent_is_missing():
     results = {**RESULTS, "risk": make_failure("risk", "no prices")}
     _, without_risk = run(make_answer(), results=results)

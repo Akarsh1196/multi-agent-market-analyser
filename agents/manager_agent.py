@@ -90,8 +90,10 @@ def make_job(company, data, results, warnings, signals):
     headlines = format_headlines(data["news"]["data"]["headlines"]) if "news" in worked else ""
 
     def check(output):
-        check_figures(output, "\n".join([facts, comparison, weak, headlines]), company)
+        source = "\n".join([facts, comparison, weak, headlines])
+        check_figures(output, source, company)
         check_opinions(output)
+        fundamentals_agent.check_totals(output, f"{company}\n{source}")
         if data["fundamentals"]["ok"]:  # the comparison shows a loss or a slowdown even if that agent failed
             fundamentals_agent.check_company_facts(output, data["fundamentals"]["data"])
 
