@@ -18,6 +18,8 @@ It needs its own environment, because DeepEval needs older versions of some pack
     make eval-env       once
     make grader-dev     the dev half, about 25 to 30 requests
 The judge is a stronger Gemini model than the one that writes the reports, and each model has its own daily limit.
+The free limit of the default judge is 20 requests a day, so one half takes two days. A run stops cleanly at the limit,
+and the next day `--resume` keeps the texts already graded and grades the rest.
 """
 
 import argparse
@@ -40,7 +42,7 @@ os.environ.setdefault("DEEPEVAL_CACHE_FOLDER", str(ROOT / ".cache" / "deepeval")
 
 CASES = ROOT / "data" / "grader" / "cases.json"
 RUNS = ROOT / "data" / "grader" / "runs"  # full answers with the texts, to read by hand. Never in git
-DEFAULT_MODEL = "gemini-3-flash-preview"  # 3.5 to 3.8 Flash were overloaded on 2026-12-22, Pro had no free quota
+DEFAULT_MODEL = "gemini-3-flash-preview"  # free: 20 requests a day. Newer ones were overloaded on 2026-12-22
 PER_MINUTE = 6  # unknown free limit of the judge, so we stay well below the usual ones
 MAX_WAIT = 65  # wait for the limit per minute, but not for the limit per day
 BUSY_WAIT = 20  # seconds, when Google is overloaded (error 503), too slow, or cannot be reached
@@ -152,6 +154,24 @@ def ask(client, model, prompt, config, pace, on_request, sleep=time.sleep):
     raise LimitReached(f"the judge was still busy or too slow after {TRIES} tries")
 
 
+def latest_run(half, judge, folder=None):
+    """The newest saved run of this half with this judge, or None."""
+    for path in sorted((folder or RUNS).glob(f"{half}-*.json"), reverse=True):
+        run = json.loads(path.read_text())
+        if run["judge"] == judge:
+            return run
+    return None
+
+
+def carry_over(run, half, judge, commit):
+    """The texts an earlier run graded, to keep when resuming. A broken text is graded again."""
+    if run is None:
+        sys.exit(f"[FAILED] there is no earlier run of the {half} half with {judge} to resume")
+    if half == "test" and run["commit"] != commit:
+        sys.exit("[STOPPED] the earlier test run was made on another commit, so the two parts would not be one test")
+    return [result for result in run["results"] if not result["error"]]
+
+
 def make_judge(model, key, pace):
     """The judge LLM, in the form DeepEval expects. Imported here, because only the grader environment has DeepEval."""
     from deepeval.models import DeepEvalBaseLLM
@@ -255,10 +275,13 @@ def main(argv=None):
     parser.add_argument("--half", choices=("dev", "test"), default="dev")
     parser.add_argument("--first", type=int, help="grade only the first few cases, for a try-out")
     parser.add_argument("--model", default=None, help=f"the judge, default GRADER_MODEL in .env or {DEFAULT_MODEL}")
+    parser.add_argument("--resume", action="store_true", help="keep the texts the last run of this half graded")
     options = parser.parse_args(argv)
     stamp = make_stamp()
     if options.half == "test" and (RULE is None or stamp["uncommitted_changes"] or options.first):
         sys.exit("[STOPPED] the test half is graded once: choose RULE on the dev half and commit everything first")
+    if options.half == "test" and not options.resume and any(RUNS.glob("test-*.json")):
+        sys.exit("[STOPPED] the test half was already started. It is graded once: finish it with --resume")
     if not CASES.exists():
         sys.exit("[FAILED] data/grader/cases.json is missing. Build it with: make grader-cases")
     load_dotenv(ROOT / ".env")
@@ -268,11 +291,18 @@ def main(argv=None):
     model = options.model or os.getenv("GRADER_MODEL") or DEFAULT_MODEL
 
     cases = [case for case in json.loads(CASES.read_text()) if case["half"] == options.half][:options.first]
+    earlier, results = {}, []
+    if options.resume:
+        earlier = latest_run(options.half, model) or {}
+        results = carry_over(earlier or None, options.half, model, stamp["commit"])
+    done = {result["id"] for result in results}
+    todo = [case for case in cases if case["id"] not in done]
     judge = make_judge(model, key, Pace(PER_MINUTE))
-    print(f"Grading {len(cases)} {options.half} cases with {model}, at most {PER_MINUTE} requests a minute")
-    results, stopped, began = [], None, time.monotonic()
+    print(f"Grading {len(todo)} {options.half} cases with {model}, at most {PER_MINUTE} requests a minute"
+          + (f" ({len(results)} kept from the earlier run)" if results else ""))
+    stopped, began = None, time.monotonic()
     try:
-        grade(cases, judge, results)
+        grade(todo, judge, results)
     except LimitReached as error:
         stopped = str(error)
         print(f"[STOPPED] {stopped}. The cases graded so far are saved.")
@@ -280,14 +310,18 @@ def main(argv=None):
     from deepeval import __version__ as deepeval_version
     run = {
         **stamp, "judge": model, "deepeval": deepeval_version, "half": options.half, "cases": len(cases),
-        "graded": len(results), "stopped": stopped, "requests": judge.requests, "reused_answers": judge.reused,
-        "tokens": judge.tokens, "minutes": round((time.monotonic() - began) / 60, 1),
+        "graded": len(results), "stopped": stopped, "parts": earlier.get("parts", 1) + 1 if earlier else 1,
+        # Totals over all parts of a resumed run, so the cost is not undercounted.
+        "requests": earlier.get("requests", 0) + judge.requests,
+        "reused_answers": earlier.get("reused_answers", 0) + judge.reused,
+        "tokens": earlier.get("tokens", 0) + judge.tokens,
+        "minutes": round(earlier.get("minutes", 0) + (time.monotonic() - began) / 60, 1),
         "summary": [summarize(results, rule) for rule in RULES],
     }
     RUNS.mkdir(parents=True, exist_ok=True)
     name = f"{options.half}-{datetime.now(timezone.utc):%Y%m%dT%H%M%S}.json"
     (RUNS / name).write_text(json.dumps({**run, "results": results}, indent=2, ensure_ascii=False))
-    shown = ("requests", "reused_answers", "tokens", "minutes", "summary")
+    shown = ("cases", "graded", "parts", "requests", "reused_answers", "tokens", "minutes", "summary")
     print(json.dumps({key: run[key] for key in shown}, indent=2))
     print(f"Full answers: data/grader/runs/{name}")
     if options.half == "test" and not stopped:

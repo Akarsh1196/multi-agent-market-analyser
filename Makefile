@@ -29,6 +29,7 @@ eval-env:
 grader-cases:
 	$(PYTHON) -m evaluation.grader_cases
 
-# Grades the dev half with the judge LLM, about 25 to 30 requests.
+# Grades the dev half with the judge LLM, about 25 to 30 requests. The free limit is 20 a day, so continue the
+# next day with: make grader-dev ARGS=--resume
 grader-dev:
-	$(EVAL_PYTHON) -m evaluation.grader --half dev
+	$(EVAL_PYTHON) -m evaluation.grader --half dev $(ARGS)

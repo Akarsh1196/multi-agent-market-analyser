@@ -1,10 +1,14 @@
+import json
+
 import pytest
 
 from evaluation import grader
 import httpx
 from google.genai import errors
 
-from evaluation.grader import LimitReached, Pace, ask, decide, make_context, passes, read_limit, summarize
+from evaluation.grader import (
+    LimitReached, Pace, ask, carry_over, decide, latest_run, make_context, passes, read_limit, summarize,
+)
 
 
 def make_result(label, verdicts, kind=None, error=None, unsure=(), name=None):
@@ -158,3 +162,33 @@ def test_ask_gives_up_on_the_daily_limit_and_after_three_tries():
     assert ask_fake(FakeClient(busy, busy, busy, "too late"))[1] == 3
     with pytest.raises(errors.ClientError):  # a wrong request is a bug, not a limit
         ask_fake(FakeClient(errors.ClientError(400, {"error": {"message": "bad request"}})))
+
+
+def test_resume_keeps_graded_texts_of_the_newest_run_with_the_same_judge(tmp_path):
+    def write(name, judge, results):
+        (tmp_path / name).write_text(json.dumps({"judge": judge, "commit": "abc", "results": results}))
+
+    write("dev-20261222T100000.json", "strong", [{"id": "old", "error": None}])
+    write("dev-20261222T110000.json", "strong", [{"id": "a", "error": None}, {"id": "b", "error": "ValueError"}])
+    write("dev-20261222T120000.json", "weak", [{"id": "c", "error": None}])
+    run = latest_run("dev", "strong", folder=tmp_path)
+    assert [result["id"] for result in carry_over(run, "dev", "strong", "new")] == ["a"]  # broken text graded again
+    assert latest_run("test", "strong", folder=tmp_path) is None
+
+
+def test_resume_refuses_a_missing_run_and_a_test_half_split_over_two_commits():
+    run = {"judge": "strong", "commit": "abc", "results": []}
+    with pytest.raises(SystemExit, match="no earlier run"):
+        carry_over(None, "dev", "strong", "abc")
+    with pytest.raises(SystemExit, match="another commit"):
+        carry_over(run, "test", "strong", "def")
+    assert carry_over(run, "dev", "strong", "def") == []  # the dev half may change between parts
+
+
+def test_a_started_test_half_cannot_be_started_again(monkeypatch, tmp_path):
+    (tmp_path / "test-20261223T080000.json").write_text("{}")
+    monkeypatch.setattr(grader, "RUNS", tmp_path)
+    monkeypatch.setattr(grader, "RULE", "strict")
+    monkeypatch.setattr(grader, "make_stamp", lambda: {"commit": "abc", "uncommitted_changes": False})
+    with pytest.raises(SystemExit, match="already started"):
+        grader.main(["--half", "test"])
