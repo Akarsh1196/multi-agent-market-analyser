@@ -1,0 +1,5 @@
+# Only for the LLM grader (evaluation/grader.py), in its own environment: make eval-env
+# DeepEval needs older versions of rich and click than our app, so the two cannot share one environment.
+deepeval==4.3.7          # the faithfulness check
+google-genai==1.65.0     # the judge LLM, same version as in the app
+python-dotenv==1.2.4     # reads the key from .env

@@ -1,7 +1,8 @@
 # One command for each common job.
 PYTHON = .venv/bin/python
+EVAL_PYTHON = .venv-eval/bin/python
 
-.PHONY: test eval eval-page eval-data
+.PHONY: test eval eval-page eval-data eval-env grader-cases grader-dev
 
 test:
 	$(PYTHON) -m pytest -q
@@ -18,3 +19,16 @@ eval-page:
 eval-data:
 	$(PYTHON) -m scripts.download_finbert
 	$(PYTHON) -m scripts.download_eval_data
+
+# The LLM grader has its own environment, because DeepEval needs older versions of some packages.
+eval-env:
+	python3.12 -m venv .venv-eval
+	$(EVAL_PYTHON) -m pip install -r requirements-eval.txt
+
+# Builds the 24 cases from the saved reports. No LLM.
+grader-cases:
+	$(PYTHON) -m evaluation.grader_cases
+
+# Grades the dev half with the judge LLM, about 25 to 30 requests.
+grader-dev:
+	$(EVAL_PYTHON) -m evaluation.grader --half dev
