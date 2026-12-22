@@ -75,7 +75,7 @@ def build_graph(budget):
     return graph.compile()
 
 
-def build_report(ticker, company, make_llm, on_done=None):
+def build_report(ticker, company, make_llm, on_done=None, on_data=None):
     """Same input and output as manager_agent.build_report()."""
     budget, state = Budget(make_llm), {}
     start = {"ticker": ticker, "company": company, "results": {}}
@@ -84,6 +84,8 @@ def build_report(ticker, company, make_llm, on_done=None):
             state = content  # the last one is the final state
             continue
         for change in content.values():  # what one node has just returned
+            if on_data and "data" in change:
+                on_data(change["data"])
             finished = list(change.get("results", {}).values()) + [change.get("manager")]
             for result in filter(None, finished if on_done else []):
                 on_done(result)
