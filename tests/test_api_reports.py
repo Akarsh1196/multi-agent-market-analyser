@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from api import jobs as jobs_file
 from api import main
 from api.jobs import Jobs
+from api.limits import TooMany
 from api.replay import Replay
 from evaluation.stocks import load_stocks
 
@@ -100,7 +101,7 @@ def test_messages_are_available_while_the_report_is_still_running():
     def build(ticker, company, on_data, on_done):
         on_data({"news": {**SOURCE, "ok": True, "data": "secret numbers"}})
         assert go_on.wait(5)
-        return {"ticker": ticker}
+        return {"manager": {"ok": True}}
 
     client, jobs = make_client(build)
     job = jobs.get(start(client)["id"])
@@ -112,7 +113,7 @@ def test_messages_are_available_while_the_report_is_still_running():
 
 @pytest.mark.parametrize("build, name", [
     (lambda *args: 1 / 0, "ZeroDivisionError"),
-    (lambda *args: {"price": float("nan")}, "ValueError"),  # not valid JSON
+    (lambda *args: {"manager": {"ok": True}, "price": float("nan")}, "ValueError"),  # not valid JSON
 ])
 def test_a_broken_report_still_sends_an_end_without_details(build, name):
     client, _ = make_client(build)
@@ -138,17 +139,17 @@ def test_only_a_few_reports_run_at_once_and_old_ones_are_forgotten(monkeypatch):
     def build(ticker, company, on_data, on_done):
         running.append(ticker)
         assert go_on.wait(5)
-        return {}
+        return {"manager": {"ok": True}}
 
     jobs = Jobs(build, "live")
-    first = [jobs.start(str(number), "Fake") for number in range(4)]
+    first = [jobs.start(str(number), "Fake")[0] for number in range(4)]
     wait_for(lambda: len(running) == jobs_file.RUNNING)
     time.sleep(0.05)
     assert len(running) == jobs_file.RUNNING
     assert all(jobs.get(job.id) for job in first)  # a report that is not finished is never forgotten
     go_on.set()
     wait_for(lambda: all(job.finished for job in first))
-    newest = jobs.start("new", "Fake")
+    newest, _ = jobs.start("new", "Fake")
     assert [bool(jobs.get(job.id)) for job in [*first, newest]] == [False, False, True, True, True]
 
 
@@ -166,15 +167,19 @@ def test_the_real_agents_are_only_used_when_asked_for(monkeypatch):
     def fake_build_report(ticker, company, make_llm, on_done, on_data):
         on_data({"news": {**SOURCE, "ok": True}})
         on_done(make_result("news"))
-        return {"ticker": ticker}
+        return {"ticker": ticker, "manager": {"ok": True}}
 
     monkeypatch.setattr("agents.manager_agent.build_report", fake_build_report)
     monkeypatch.setattr(main, "find_stock", lambda text: {"ticker": "FAKE.NS", "name": "Fake Motors"})
     jobs, find = main.choose_mode("live")
     assert jobs.mode == "live" and find("fake.ns") == ("FAKE.NS", "Fake Motors")
-    job = jobs.start(*find("fake.ns"))
+    job, _ = jobs.start(*find("fake.ns"), "user")
     wait_for(lambda: job.finished)
     assert [kind for kind, _ in job.messages] == ["data", "agent", "report"]
+    for number in range(4):
+        jobs.start(f"F{number}", "Fake", "user")
+    with pytest.raises(TooMany):  # the limits are really switched on in live mode
+        jobs.start("F5", "Fake", "user")
 
 
 def test_live_mode_refuses_a_bad_ticker_before_a_report_starts():

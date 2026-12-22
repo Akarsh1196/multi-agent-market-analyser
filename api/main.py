@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -21,6 +21,7 @@ from pydantic import BaseModel
 
 from analysis.technical import LONG_DAYS, SHORT_DAYS, average_line
 from api.jobs import Job, Jobs
+from api.limits import REQUESTS_PER_MINUTE, ReportLimits, SmallBodies, TooMany, Window, describe_wait, name_user
 from api.replay import Replay
 from tools.prices import get_prices
 from tools.ticker import validate_ticker
@@ -73,6 +74,8 @@ class StartedReport(BaseModel):
     ticker: str
     company: str
     mode: str  # "live" or "replay"
+    started_at: str
+    reused: bool  # True if somebody asked for the same stock in the last half hour
 
 
 def read_origins(text):
@@ -122,7 +125,7 @@ def make_live():
         stock = find_stock(text)
         return stock["ticker"], stock["name"]
 
-    return Jobs(build, "live"), find
+    return Jobs(build, "live", ReportLimits()), find
 
 
 def make_replay(replay):
@@ -154,21 +157,42 @@ def create_app(origins, jobs, find):
 
     app = FastAPI(title="Market Analyst API", lifespan=lifespan,
                   description="For research and learning only, not financial advice.")
+    # The one added last sees a request first. CORS is last, so the website can also read refusals.
+    app.add_middleware(SmallBodies)
+    app.add_middleware(GZipMiddleware, minimum_size=1000)  # it leaves live messages alone
     # This stops other websites in a browser. It does not stop scripts, so the request limits are still needed.
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
-                       allow_headers=["Content-Type"])
-    app.add_middleware(GZipMiddleware, minimum_size=1000)  # it leaves live messages alone
+                       allow_headers=["Content-Type"], expose_headers=["Retry-After"])
+    speed = Window(REQUESTS_PER_MINUTE, 60)
+
+    @app.exception_handler(TooMany)
+    async def refuse(request, error):
+        return JSONResponse({"detail": str(error)}, error.status, {"Retry-After": str(error.seconds)})
+
+    async def find_user(request: Request) -> str:
+        """Counts every request. The address comes from the connection: a header could be made up by the visitor.
+
+        Run uvicorn with --no-proxy-headers. Behind a host's proxy, all visitors then look like one user, so there
+        it must trust exactly that proxy instead (--forwarded-allow-ips), and never "*".
+        """
+        user = name_user(request.client.host if request.client else None)
+        if seconds := speed.seconds_to_wait(user):
+            raise TooMany(f"too many requests, try again in {describe_wait(seconds)}", seconds)
+        speed.add(user)
+        return user
+
+    counted = [Depends(find_user)]
 
     @app.get("/api/health")
     def health():
         return {"status": "ok", "mode": jobs.mode}
 
     # A normal function, not "async": FastAPI then runs it in a thread, so a slow Yahoo does not block other users.
-    @app.get("/api/stocks/{ticker}")
+    @app.get("/api/stocks/{ticker}", dependencies=counted)
     def stock(ticker: str) -> Stock:
         return find_stock(ticker)
 
-    @app.get("/api/stocks/{ticker}/prices")
+    @app.get("/api/stocks/{ticker}/prices", dependencies=counted)
     def prices(ticker: str) -> PriceHistory:
         """Daily prices and two moving averages for the chart."""
         return find_prices(ticker)
@@ -179,10 +203,11 @@ def create_app(origins, jobs, find):
         return JSONResponse({"detail": 'send JSON like {"ticker": "TCS.NS"}'}, 422)
 
     @app.post("/api/reports", status_code=202)
-    def start_report(request: ReportRequest) -> StartedReport:
+    def start_report(request: ReportRequest, user: Annotated[str, Depends(find_user)]) -> StartedReport:
         """Start a report in the background. Listen to its messages with the returned id."""
-        job = jobs.start(*find(request.ticker))
-        return StartedReport(id=job.id, ticker=job.ticker, company=job.company, mode=jobs.mode)
+        job, reused = jobs.start(*find(request.ticker), user)
+        return StartedReport(id=job.id, ticker=job.ticker, company=job.company, mode=jobs.mode,
+                             started_at=job.started_at, reused=reused)
 
     def find_position(report_id: str, last_event_id: Annotated[str | None, Header()] = None) -> tuple[Job, int]:
         """The report and how many messages the browser already has. It tells us so when it reconnects."""
@@ -194,7 +219,7 @@ def create_app(origins, jobs, find):
             raise HTTPException(204)  # everything was sent. This tells a browser to stop reconnecting
         return job, seen
 
-    @app.get("/api/reports/{report_id}/messages", response_class=EventSourceResponse)
+    @app.get("/api/reports/{report_id}/messages", response_class=EventSourceResponse, dependencies=counted)
     async def listen(position: Annotated[tuple[Job, int], Depends(find_position)]) -> AsyncIterable[ServerSentEvent]:
         """Send every message of this report, the old ones first. See api/jobs.py for the kinds."""
         job, sent = position
