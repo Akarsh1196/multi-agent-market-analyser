@@ -20,7 +20,10 @@ def score(monkeypatch):
 
 def make_answer(overview="The mood of the headlines is mixed."):
     part = "These headlines are about new deals."
-    return json.dumps({"overview": overview, "positive": part, "negative": part, "doubts": "All labels fit."})
+    subjects = [{"headline_number": number, "company": "Fake Motors"} for number in (1, 2)]
+    return json.dumps({
+        "subjects": subjects, "overview": overview, "positive": part, "negative": part, "doubts": "All labels fit.",
+    })
 
 
 def test_scores_and_labels_reach_the_llm(score):
@@ -80,3 +83,25 @@ def test_bad_half_of_a_positive_headline_must_be_named(monkeypatch):
     assert 'must name the negative part inside headline 1' in llm.prompts[1]
     failed = run_sentiment_agent("Fake Motors", data, FakeLLM(hidden, hidden))
     assert failed["ok"] is False and "debt" not in failed["error"]  # headline text never gets into the error
+
+
+def about_rival(negative, number=2):
+    subjects = [{"headline_number": 1, "company": "Fake Motors"}, {"headline_number": number, "company": "Rival Cars Ltd"}]
+    return json.dumps({**json.loads(make_answer()), "subjects": subjects, "negative": negative})
+
+
+def test_bad_news_about_another_company_must_name_it(score):
+    news = score("Record orders", "Fake Motors overtakes Rival. Is the champion in trouble?")
+    wrong, right = about_rival("Fake Motors may be in trouble."), about_rival("One headline says Rival may be in trouble.")
+    llm = FakeLLM(wrong, right)
+    answer = run_sentiment_agent("Fake Motors", news, llm)
+    assert answer["ok"] and "subjects" not in answer["output"]  # only for our check, not for the reader
+    assert 'headline 2 is about another company, name that company in "negative"' in llm.prompts[1]
+    failed = run_sentiment_agent("Fake Motors", news, FakeLLM(wrong, wrong))
+    assert failed["ok"] is False and "Rival" not in failed["error"]  # it comes from a headline, so it is untrusted
+
+
+def test_every_labelled_headline_needs_a_subject(score):
+    bad = about_rival("Rival may be in trouble.", number=3)  # 3 is neutral and needs none, 2 is negative
+    answer = run_sentiment_agent("Fake Motors", score("Orders", "Trouble", "Meeting"), FakeLLM(bad, bad))
+    assert '"subjects" must contain headline 2' in answer["error"]

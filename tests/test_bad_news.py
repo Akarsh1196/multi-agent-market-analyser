@@ -34,7 +34,7 @@ def run(monkeypatch, *answers):
 
 def make_answer(text, doubts="There is nothing to report."):
     part = "There is nothing to report."
-    return json.dumps({"overview": text, "positive": part, "negative": part, "doubts": doubts})
+    return json.dumps({"subjects": [], "overview": text, "positive": part, "negative": part, "doubts": doubts})
 
 
 def test_kept_left_out_and_no_answer_are_different(monkeypatch):
