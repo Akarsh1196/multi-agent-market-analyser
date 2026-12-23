@@ -66,13 +66,14 @@ export function Panels({ report, open }: { report: LiveReport; open: AnalystId }
 
 function Details({ id, report }: { id: AnalystId; report: LiveReport }) {
   const output = report.results[id]?.output;
-  const figures = figuresOf(id, report.data[id]);
+  const isFetching = report.sources === null;
+  const figures = figuresOf(id, isFetching ? {} : report.data[id]);
   const headlines = id === "news" || id === "sentiment" ? headlinesOf(report.data[id]) : [];
   const failure = failureOf(id, report);
   const status = statusOf(id, report);
   return (
     <div className="flex flex-col gap-8">
-      {figures.length > 0 && <Figures figures={figures} by={id === "sentiment" ? ["FinBERT", "Maths"] : ["Maths"]} />}
+      {figures.length > 0 && <Figures figures={figures} by={id === "sentiment" ? ["FinBERT", "Maths"] : ["Maths"]} isFetching={isFetching} />}
       {id === "sentiment" && headlines.length > 0 && <Mood headlines={headlines} />}
       {failure && (
         <p className="text-muted-foreground">
@@ -81,14 +82,15 @@ function Details({ id, report }: { id: AnalystId; report: LiveReport }) {
         </p>
       )}
       {output && <Explanation id={id} output={output} />}
-      {(status === "waiting" || status === "working") && <Lines isActive={status === "working"} count={5} />}
+      {(status === "waiting" || status === "working") && <ExplanationSkeleton isActive={status === "working"} />}
       {status === "unfinished" && <p className="text-muted-foreground">The report ended before this agent was done.</p>}
       {headlines.length > 0 && <Headlines headlines={headlines} />}
     </div>
   );
 }
 
-function Figures({ figures, by }: { figures: Figure[]; by: string[] }) {
+/** The names are known before the data is there, so each figure appears in its place and moves nothing. */
+function Figures({ figures, by, isFetching }: { figures: Figure[]; by: string[]; isFetching: boolean }) {
   return (
     <div>
       <Tags names={by} />
@@ -96,8 +98,17 @@ function Figures({ figures, by }: { figures: Figure[]; by: string[] }) {
         {figures.map((figure) => (
           <div key={figure.label} className="rounded-tile border border-(--line) bg-(--inner) px-4 py-3">
             <dt className="text-[0.8125rem] text-muted-foreground">{figure.label}</dt>
-            <dd className={cn("mt-1", figure.value === NO_DATA ? "text-muted-foreground" : "text-lg font-semibold tracking-tight")}>{figure.value}</dd>
-            {figure.note && <dd className="text-[0.8125rem] text-muted-foreground">{figure.note}</dd>}
+            {isFetching ? (
+              <dd className={cn("flex animate-pulse items-center", figure.note ? "mt-1 h-12" : "mt-1 h-7")}>
+                <span className="h-4 w-20 rounded-sm bg-(--track)" />
+                <span className="sr-only">not fetched yet</span>
+              </dd>
+            ) : (
+              <>
+                <dd className={cn("mt-1", figure.value === NO_DATA ? "text-muted-foreground" : "text-lg font-semibold tracking-tight")}>{figure.value}</dd>
+                {figure.note && <dd className="text-[0.8125rem] text-muted-foreground">{figure.note}</dd>}
+              </>
+            )}
           </div>
         ))}
       </dl>
@@ -149,6 +160,20 @@ function Explanation({ id, output }: { id: AnalystId; output: { overview: string
           </div>
         ))}
       </dl>
+    </div>
+  );
+}
+
+/** Grey lines in the shape of an answer, so that the headlines below hardly move when it arrives. */
+function ExplanationSkeleton({ isActive }: { isActive: boolean }) {
+  return (
+    <div>
+      <Lines isActive={isActive} count={4} className="max-w-[68ch] space-y-3.5" />
+      <div className="mt-8 grid gap-x-10 gap-y-7 xl:grid-cols-2">
+        {["first", "second", "third", "fourth"].map((name) => (
+          <Lines key={name} isActive={isActive} count={5} className="max-w-[65ch] space-y-2.5" />
+        ))}
+      </div>
     </div>
   );
 }

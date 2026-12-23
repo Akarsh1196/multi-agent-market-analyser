@@ -10,7 +10,7 @@ import { PriceCard } from "@/components/price-card";
 import { Problem } from "@/components/problem";
 import { Dock, type DockItem, Stage } from "@/components/ui/glassy-dashboard";
 import { AGENT_IDS } from "@/lib/agents";
-import { getPrices, getStock, type PriceHistory, type Stock } from "@/lib/api";
+import { getPrices, getStock, type PriceHistory, type StartedReport, type Stock } from "@/lib/api";
 import { asSentence, describeAge, exchangeName } from "@/lib/format";
 import { DEFAULT_MONTHS } from "@/lib/prices";
 import { countFailed, countFinished, type LiveReport } from "@/lib/report";
@@ -190,6 +190,13 @@ function describeProgress(report: LiveReport) {
   return `${countFinished(report)} of ${AGENT_IDS.length} agents finished${failed ? `, ${failed} without a result` : ""}`;
 }
 
+/** Is this report new? */
+function describeOrigin({ mode, reused }: StartedReport) {
+  if (mode === "replay") return "This is a saved report, played again. Nothing in it was written or fetched just now.";
+  if (reused) return "Somebody asked for this stock less than half an hour ago, so you see that report.";
+  return "Written for this request. Every source says how old its data is.";
+}
+
 /** One piece of the line for each agent. The last one is the Manager, in its own colour. */
 function Progress({ report }: { report: LiveReport }) {
   const finished = countFinished(report);
@@ -205,11 +212,8 @@ function Progress({ report }: { report: LiveReport }) {
           </div>
         ))}
       </div>
-      {report.started?.mode === "replay" && (
-        <p className="mt-2 text-xs text-muted-foreground">
-          This is a saved report, played again. Nothing in it was written or fetched just now.
-        </p>
-      )}
+      {/* Its two lines are kept free from the start, so that nothing below moves when it arrives. */}
+      <p className="mt-2 min-h-8 text-xs text-muted-foreground">{report.started && describeOrigin(report.started)}</p>
     </>
   );
 }
