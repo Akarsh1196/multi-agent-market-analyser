@@ -16,13 +16,14 @@ Short notes on why things are the way they are. Keep this under one page. All re
 - **Gemini free tier:** 15 requests a minute, 500 a day. One report may use 12 requests or 40,000 tokens. Short limits are waited for, long ones stop the report.
 - **Python finds where the areas agree** (`analysis/signals.py`). When the LLM had to find it, 9 of 12 answers failed.
 - **The Manager exists twice:** plain Python (default) and LangGraph, with the same report.
-- **Checked in code, because the prompt alone was not enough:** JSON structure, figures and their direction, advice words, slower growth, and bad news inside mixed headlines. One retry, then "agent failed".
-- **Not caught by code:** numbers written as words, a correct figure used for the wrong thing, false news.
+- **Checked in code, because the prompt alone was not enough:** JSON structure, figures and their direction, advice words, slower growth, bad news inside mixed headlines, and claims about total assets or liabilities, which we never give. One retry, then "agent failed".
+- **Not caught by code:** numbers written as words, a correct figure used for the wrong thing, most false sentences without a number, false news.
 
 ## Sentiment
 - **FinBERT** runs on this computer, in one exact version. Licence CC BY-NC-SA 4.0: non-commercial, with credit.
 - **Its mood score is only a hint.** It agreed with people on 60.0% of 435 FiQA headlines, and always saying "positive" gives 58.9%. It says "neutral" too often, but its positive and negative labels were right 85% of the time.
 - **It gives one label to a whole headline,** so "dividend up despite growing debt" counts as positive. Python splits such headlines and names the bad part. Before this, 2 of 8 such answers left the bad news out and 6 named it only under "doubts".
+- **A headline can be bad news for another company.** The agent blamed the wrong one in 3 of 4 answers, and in 4 of 5 with only an extra instruction. Now it must first write down who each labelled headline is about, and code checks that the text names that company: 0 of 4 wrong (small test, read by hand). The mood score still counts such headlines.
 
 ## Evaluation
 - **Every test has a kept-aside half** that is never used for tuning. Practice stocks: TCS.NS, AAPL, HDFCBANK.NS, TSM. The kept-aside stocks are only in `evaluation/stocks.json`, and a test fails if another file names one.
