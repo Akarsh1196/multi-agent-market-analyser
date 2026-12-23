@@ -1,7 +1,7 @@
 """Reports run in the background. Each one keeps its messages, so a browser can listen, leave and come back.
 
 The messages of one report, in this order:
-    data      the calculated figures of each agent, with source and time. The texts come later
+    data      the calculated figures of each agent, with source and time, and the comparison. The texts come later
     agent     one finished agent, six times (the Manager is the last one)
     report    the full report. It is the end
     failed    instead of "report", if something unexpected broke
@@ -45,7 +45,10 @@ def describe_data(data):
 
 
 class Jobs:
-    """build(ticker, company, on_data, on_done) makes the report. It is the real team or the replay."""
+    """build(ticker, company, on_data, on_done) makes the report. It is the real team or the replay.
+
+    It calls on_data(data, comparison) once and on_done(result) for each agent.
+    """
 
     def __init__(self, build, mode, limits=None, clock=time.monotonic):
         self.mode = mode
@@ -94,7 +97,8 @@ class Jobs:
         try:
             report = self._build(
                 job.ticker, job.company,
-                lambda data: job.add("data", describe_data(data)), lambda result: job.add("agent", result),
+                lambda data, comparison: job.add("data", {"data": describe_data(data), "comparison": comparison}),
+                lambda result: job.add("agent", result),
             )
             job.is_good = report["manager"]["ok"]
             job.add("report", {**report, "mode": self.mode})

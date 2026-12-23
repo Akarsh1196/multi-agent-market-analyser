@@ -27,6 +27,7 @@ REPORT = {
     "agents": {"technical": make_result("technical"), "news": make_result("news", ok=False)},
     "manager": make_result("manager"),
     "data": {"technical": {"price": 5}, "news": None},
+    "comparison": ["Price trend: positive (the trend rule says up)"],
     "sources": {name: SOURCE for name in AGENTS},
 }
 
@@ -80,7 +81,8 @@ def test_a_replay_sends_the_same_messages_as_a_real_report(client):
     assert [number for number, _, _ in messages] == ["1", "2", "3", "4", "5"]
     assert [kind for _, kind, _ in messages] == ["data", "agent", "agent", "agent", "report"]
     contents = [content for _, _, content in messages]
-    assert contents[0] == {"technical": {"ok": True, **SOURCE, "data": {"price": 5}}, "news": {"ok": False, **SOURCE, "data": None}}
+    data = {"technical": {"ok": True, **SOURCE, "data": {"price": 5}}, "news": {"ok": False, **SOURCE, "data": None}}
+    assert contents[0] == {"data": data, "comparison": REPORT["comparison"]}
     assert contents[1:4] == [*REPORT["agents"].values(), REPORT["manager"]]
     assert contents[4] == {**REPORT, "mode": "replay"}
 
@@ -99,14 +101,15 @@ def test_the_figures_are_available_while_the_agents_still_write():
     go_on = Event()
 
     def build(ticker, company, on_data, on_done):
-        on_data({"news": {**SOURCE, "ok": True, "data": {"found": 3}, "error": None}})
+        on_data({"news": {**SOURCE, "ok": True, "data": {"found": 3}, "error": None}}, ["They agree"])
         assert go_on.wait(5)
         return {"manager": {"ok": True}}
 
     client, jobs = make_client(build)
     job = jobs.get(start(client)["id"])
     wait_for(lambda: job.messages)
-    assert not job.finished and json.loads(job.messages[0][1]) == {"news": {"ok": True, **SOURCE, "data": {"found": 3}}}
+    data = {"news": {"ok": True, **SOURCE, "data": {"found": 3}}}
+    assert not job.finished and json.loads(job.messages[0][1]) == {"data": data, "comparison": ["They agree"]}
     go_on.set()
     assert [kind for _, kind, _ in listen(client, job.id)] == ["data", "report"]
 
@@ -165,7 +168,7 @@ def test_the_real_agents_are_only_used_when_asked_for(monkeypatch):
         main.choose_mode("Live!")
 
     def fake_build_report(ticker, company, make_llm, on_done, on_data):
-        on_data({"news": {**SOURCE, "ok": True, "data": {}}})
+        on_data({name: {**SOURCE, "ok": False, "data": None} for name in ("technical", "fundamentals", "sentiment")})
         on_done(make_result("news"))
         return {"ticker": ticker, "manager": {"ok": True}}
 
@@ -176,6 +179,7 @@ def test_the_real_agents_are_only_used_when_asked_for(monkeypatch):
     job, _ = jobs.start(*find("fake.ns"), "user")
     wait_for(lambda: job.finished)
     assert [kind for kind, _ in job.messages] == ["data", "agent", "report"]
+    assert "Price trend: not enough data" in json.loads(job.messages[0][1])["comparison"][0]
     for number in range(4):
         jobs.start(f"F{number}", "Fake", "user")
     with pytest.raises(TooMany):  # the limits are really switched on in live mode

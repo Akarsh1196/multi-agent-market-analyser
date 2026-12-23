@@ -155,9 +155,13 @@ def make_live():
     """The real agents. Imported here, because loading them takes seconds and the replay does not need them."""
     from agents.llm import get_llm
     from agents.manager_agent import build_report
+    from analysis.signals import describe_signals, find_signals
 
     def build(ticker, company, on_data, on_done):
-        return build_report(ticker, company, get_llm, on_done, on_data)
+        def on_collected(data):
+            on_data(data, describe_signals(find_signals(data)))  # simple rules, so nobody has to wait for the LLM
+
+        return build_report(ticker, company, get_llm, on_done, on_collected)
 
     def find(text):
         stock = find_stock(text)
