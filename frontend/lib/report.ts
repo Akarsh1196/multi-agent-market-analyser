@@ -5,7 +5,7 @@ import { messagesUrl, type StartedReport, startReport } from "./api";
 export type AgentResult = {
   agent: AgentId;
   ok: boolean;
-  output: { overview: string } | null;
+  output: ({ overview: string } & Record<string, unknown>) | null;
   error: string | null;
 };
 export type Source = { ok: boolean; source: string; fetched_at: string };
@@ -20,6 +20,9 @@ export type LiveReport = {
   sources: Partial<Record<AgentId, Source>> | null; // null until the data was fetched
   results: Partial<Record<AgentId, AgentResult>>;
   warnings: string[];
+  /** Only in the last message: the calculated numbers of each agent, and where the areas agree. */
+  data: Record<string, unknown>;
+  comparison: string[];
 };
 
 export type Change =
@@ -36,11 +39,16 @@ type MessageKind = (typeof MESSAGE_KINDS)[number];
 
 export const IDLE: LiveReport = {
   step: "idle", problem: null, started: null, startedAt: 0, isConnected: false, sources: null, results: {}, warnings: [],
+  data: {}, comparison: [],
 };
 export const STARTING: LiveReport = { ...IDLE, step: "starting" };
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function texts(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((text) => typeof text === "string") : [];
 }
 
 function isResult(value: unknown): value is AgentResult {
@@ -81,8 +89,14 @@ export function update(report: LiveReport, change: Change): LiveReport {
     return stop(report, null, typeof content.error === "string" ? content.error : "The report failed.");
   }
   const analysts = isObject(content.agents) ? Object.values(content.agents) : [];
-  const warnings = Array.isArray(content.warnings) ? content.warnings.filter((text) => typeof text === "string") : [];
-  return { ...report, step: "done", results: addResults(report, [...analysts, content.manager]), warnings };
+  return {
+    ...report,
+    step: "done",
+    results: addResults(report, [...analysts, content.manager]),
+    warnings: texts(content.warnings),
+    data: isObject(content.data) ? content.data : {},
+    comparison: texts(content.comparison),
+  };
 }
 
 export type AgentStatus = "waiting" | "working" | "done" | "failed" | "unfinished";

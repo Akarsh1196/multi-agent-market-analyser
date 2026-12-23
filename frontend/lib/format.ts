@@ -15,6 +15,13 @@ export function describeAge(time: string, now: number): string {
   return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
 }
 
+const DAY = 86_400_000;
+
+/** A new report never uses data older than a day, because the longest cache (company figures) lasts one day. */
+export function isOld(time: string, now: number) {
+  return now - Date.parse(time) > DAY;
+}
+
 /** The API writes "not enough data: ticker not found". On the page it is a sentence. */
 export function asSentence(text: string) {
   const trimmed = text.trim();

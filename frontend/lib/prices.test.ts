@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { PriceHistory } from "./api";
-import { formatDay, formatMoney, formatNumber } from "./format";
+import { formatDay, formatMoney, formatNumber, isOld } from "./format";
 import { firstIndex, joinDays, monthEnds } from "./prices";
 
 const rows = (...dates: string[]) => dates.map((date, index) => ({ date, close: 100 + index }));
@@ -28,4 +28,9 @@ test("figures are readable, and missing ones say so", () => {
   expect([formatMoney(118079995904, "INR"), formatMoney(-2.5e6, null), formatMoney(null, "INR")])
     .toEqual(["118.08 billion INR", "-2.5 million", "Not enough data"]);
   expect([formatDay("2026-12-18"), formatDay(null), formatDay("soon")]).toEqual(["18 Dec 2026", "no date", "no date"]);
+});
+
+test("data is old after more than a day", () => {
+  const now = Date.parse("2026-12-20T12:00:00Z");
+  expect([isOld("2026-12-19T12:00:00Z", now), isOld("2026-12-19T11:59:00Z", now)]).toEqual([false, true]);
 });
