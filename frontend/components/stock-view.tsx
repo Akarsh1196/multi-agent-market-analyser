@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { LiveReport } from "@/components/live-report";
+import { PriceChart } from "@/components/price-chart";
 import { Problem } from "@/components/problem";
 import { SearchBox } from "@/components/search-box";
-import { type Answer, getStock, type Stock } from "@/lib/api";
+import { getPrices, getStock } from "@/lib/api";
 import { asSentence, describeAge, exchangeName } from "@/lib/format";
+import { useAnswer } from "@/lib/use-answer";
 
 const HEADINGS: Record<number, string> = {
   0: "The analysis server can't be reached",
@@ -41,7 +42,6 @@ function WithSearch({ children }: { children: React.ReactNode }) {
 
 /** ticker is null if the address does not hold a valid one. */
 export function StockView({ ticker }: { ticker: string | null }) {
-  const [attempt, setAttempt] = useState(0);
   if (!ticker) {
     return (
       <WithSearch>
@@ -49,24 +49,18 @@ export function StockView({ ticker }: { ticker: string | null }) {
       </WithSearch>
     );
   }
-  // A new key starts again from the loading state, for a new stock and for a new attempt.
-  return <LoadedStock key={`${ticker} ${attempt}`} ticker={ticker} onRetry={() => setAttempt(attempt + 1)} />;
+  // A new key starts again from the loading state.
+  return <LoadedStock key={ticker} ticker={ticker} />;
 }
 
-function LoadedStock({ ticker, onRetry }: { ticker: string; onRetry: () => void }) {
-  const [result, setResult] = useState<{ answer: Answer<Stock>; receivedAt: number } | null>(null);
+function LoadedStock({ ticker }: { ticker: string }) {
+  // Both at the same time: the chart does not have to wait for the name of the company.
+  const { received, retry } = useAnswer(getStock, ticker);
+  const prices = useAnswer(getPrices, ticker);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getStock(ticker, controller.signal).then(
-      (answer) => setResult({ answer, receivedAt: Date.now() }),
-      () => {}, // it only throws when we stopped it ourselves
-    );
-    return () => controller.abort();
-  }, [ticker]);
-
-  if (!result) return <StockSkeleton />;
-  const { answer, receivedAt } = result;
+  if (!received) return <StockSkeleton />;
+  const { answer, receivedAt } = received;
+  const retryAll = () => [retry, prices.retry].forEach((again) => again());
   if (!answer.ok) {
     return (
       <WithSearch>
@@ -74,7 +68,7 @@ function LoadedStock({ ticker, onRetry }: { ticker: string; onRetry: () => void 
           ticker={ticker}
           title={HEADINGS[answer.status] ?? "Something went wrong"}
           text={asSentence(answer.message)}
-          onRetry={WORTH_RETRYING.includes(answer.status) ? onRetry : undefined}
+          onRetry={WORTH_RETRYING.includes(answer.status) ? retryAll : undefined}
         />
       </WithSearch>
     );
@@ -92,7 +86,8 @@ function LoadedStock({ ticker, onRetry }: { ticker: string; onRetry: () => void 
           Source: {stock.source}, fetched{" "}
           <time dateTime={stock.fetched_at}>{describeAge(stock.fetched_at, receivedAt)}</time>
         </p>
-        <div className="mt-8">
+        <div className="mt-8 flex flex-col gap-10">
+          <PriceChart received={prices.received} onRetry={prices.retry} />
           <LiveReport ticker={stock.ticker} />
         </div>
       </div>

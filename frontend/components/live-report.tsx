@@ -1,16 +1,23 @@
 "use client";
 
 import { CheckIcon, CircleDashedIcon, LoaderCircleIcon, MinusIcon, TriangleAlertIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useReducer, useState } from "react";
 import { Problem } from "@/components/problem";
 import { Tags } from "@/components/tags";
 import { Button } from "@/components/ui/button";
 import { AGENT_IDS, type AgentId, ANALYSTS, MANAGER } from "@/lib/agents";
-import { asSentence, describeAge } from "@/lib/format";
+import { asSentence, describeAge, isOld } from "@/lib/format";
 import {
   type AgentStatus, countFailed, countFinished, describeFailure, followReport, IDLE, isWanted, type LiveReport as Report, STARTING, statusOf, update,
 } from "@/lib/report";
 import { cn } from "@/lib/utils";
+
+// Only a finished report needs these, so their code is loaded while the agents work and not with the page.
+const loadComparison = () => import("@/components/comparison").then((file) => file.Comparison);
+const loadPanels = () => import("@/components/panels").then((file) => file.Panels);
+const Comparison = dynamic(loadComparison);
+const Panels = dynamic(loadPanels);
 
 const PROBLEM_TITLES: Record<number, string> = {
   0: "The analysis server can't be reached",
@@ -28,7 +35,10 @@ export function LiveReport({ ticker }: { ticker: string }) {
   // must not start again then. One that was still running is followed further, because the API reuses it.
   const isOver = report.step === "done" || report.step === "stopped";
   useEffect(() => {
-    if (run > 0 && !isOver) return followReport(ticker, change);
+    if (run === 0 || isOver) return;
+    // If this fails, the page tries again when it shows them.
+    Promise.all([loadComparison(), loadPanels()]).catch(() => {});
+    return followReport(ticker, change);
   }, [ticker, run, isOver]);
 
   function start() {
@@ -84,6 +94,7 @@ export function LiveReport({ ticker }: { ticker: string }) {
           </ul>
         </>
       )}
+      {report.step === "done" && <Comparison report={report} />}
       {report.warnings.length > 0 && (
         <div className="rounded-lg border border-l-4 border-l-mixed bg-card p-5">
           <h3 className="font-semibold">Keep in mind</h3>
@@ -94,6 +105,7 @@ export function LiveReport({ ticker }: { ticker: string }) {
           </ul>
         </div>
       )}
+      {report.step === "done" && <Panels report={report} />}
     </section>
   );
 }
@@ -164,6 +176,9 @@ function AgentCard({ id, name, by, report }: AgentCardProps) {
         {source?.fetched_at && (
           <p className="text-xs text-muted-foreground">
             {source.source}, <time dateTime={source.fetched_at}>{describeAge(source.fetched_at, report.startedAt)}</time>
+            {isOld(source.fetched_at, report.startedAt) && (
+              <span className="ml-1.5 rounded-sm border border-input px-1.5 py-0.5 font-medium text-foreground">Old data</span>
+            )}
           </p>
         )}
       </footer>
