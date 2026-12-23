@@ -2,7 +2,7 @@
 PYTHON = .venv/bin/python
 EVAL_PYTHON = .venv-eval/bin/python
 
-.PHONY: test api web web-setup web-check eval eval-page eval-data eval-env grader-cases grader-dev
+.PHONY: test api web web-setup web-check eval eval-page eval-data eval-env grader-cases grader-dev grader-test
 
 test:
 	$(PYTHON) -m pytest -q
@@ -50,3 +50,7 @@ grader-cases:
 # next day with: make grader-dev ARGS=--resume
 grader-dev:
 	$(EVAL_PYTHON) -m evaluation.grader --half dev $(ARGS)
+
+# Measures the grader on the other half. Only once, after its rule was chosen and committed. It also takes two days.
+grader-test:
+	$(EVAL_PYTHON) -m evaluation.grader --half test $(ARGS)

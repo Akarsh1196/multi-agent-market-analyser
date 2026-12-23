@@ -1,14 +1,15 @@
 import json
+import subprocess
 
-import pytest
-
-from evaluation import grader
 import httpx
+import pytest
 from google.genai import errors
 
+from evaluation import grader
+
 from evaluation.grader import (
-    LimitReached, Pace, ask, carry_over, decide, explain_missing, fingerprint, latest_run, make_context, passes,
-    read_limit, summarize,
+    LimitReached, Pace, ask, carry_over, decide, explain_missing, fingerprint, has_changed_since, latest_run,
+    make_context, passes, read_limit, summarize,
 )
 
 
@@ -185,29 +186,57 @@ def test_resume_keeps_graded_texts_of_the_newest_run_with_the_same_judge(tmp_pat
     write("dev-20261222T120000.json", "weak", [{"id": "c", "error": None}])
     run = latest_run("dev", "strong", folder=tmp_path)
     cases = [{"id": name, "facts": ["TECHNICAL\nTrend: up"]} for name in ("a", "b")]
-    assert [result["id"] for result in carry_over(run, "dev", "strong", "new", cases)] == ["a"]  # broken text graded again
+    assert [result["id"] for result in carry_over(run, "dev", "strong", cases)] == ["a"]  # broken text graded again
     assert latest_run("test", "strong", folder=tmp_path) is None
 
 
-def test_resume_refuses_a_missing_run_and_a_test_half_split_over_two_commits():
+def test_resume_refuses_a_missing_run_and_a_test_half_with_two_graders(monkeypatch):
     run = {"judge": "strong", "commit": "abc", "results": []}
     with pytest.raises(SystemExit, match="no earlier run"):
-        carry_over(None, "dev", "strong", "abc", [])
-    with pytest.raises(SystemExit, match="another commit"):
-        carry_over(run, "test", "strong", "def", [])
-    assert carry_over(run, "dev", "strong", "def", []) == []  # the dev half may change between parts
+        carry_over(None, "dev", "strong", [])
+    monkeypatch.setattr(grader, "has_changed_since", lambda commit: commit == "abc")
+    with pytest.raises(SystemExit, match="another version of the grader"):
+        carry_over(run, "test", "strong", [])
+    assert carry_over({**run, "commit": "def"}, "test", "strong", []) == []
+    assert carry_over(run, "dev", "strong", []) == []  # the dev half may change between parts
 
 
-def test_resume_grades_a_text_again_if_its_facts_changed():
+def test_only_the_files_of_the_grader_count_as_a_change(tmp_path):
+    def git(*args):
+        return subprocess.run(["git", "-c", "user.name=T", "-c", "user.email=t@example.com", *args], cwd=tmp_path,
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    def commit(name, text):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        git("add", ".")
+        git("commit", "-m", name)
+        return git("rev-parse", "HEAD")
+
+    git("init")
+    first = [commit(name, "one") for name in grader.SAME_FILES][-1]
+    commit("api/main.py", "something else")
+    assert not has_changed_since(first, tmp_path)
+    for name in grader.SAME_FILES:
+        before = git("rev-parse", "HEAD")
+        commit(name, "two")
+        assert has_changed_since(before, tmp_path), name
+    assert has_changed_since("0000000", tmp_path)  # an unknown commit
+    assert all((grader.ROOT / name).exists() for name in grader.SAME_FILES)  # a renamed file would never change
+
+
+def test_resume_grades_a_text_again_if_its_facts_changed(monkeypatch):
     failed = ["RISK\nVolatility: 20%", "WEAK POINTS OF THIS REPORT\nThe Risk agent could not run: agent failed"]
     cases = [{"id": "same", "facts": ["RISK\nVolatility: 20%"]}, {"id": "changed", "facts": failed}]
     old = {"commit": "abc", "results": [{"id": case["id"], "error": None} for case in cases]}
-    assert [result["id"] for result in carry_over(old, "dev", "strong", "abc", cases)] == ["same"]
+    assert [result["id"] for result in carry_over(old, "dev", "strong", cases)] == ["same"]
+    monkeypatch.setattr(grader, "has_changed_since", lambda commit: False)
     with pytest.raises(SystemExit, match="facts of the test half"):
-        carry_over(old, "test", "strong", "abc", cases)
+        carry_over(old, "test", "strong", cases)
     new = {"commit": "abc", "results": [
         {"id": case["id"], "error": None, "facts": fingerprint(explain_missing(case["facts"]))} for case in cases]}
-    assert len(carry_over(new, "test", "strong", "abc", cases)) == 2
+    assert len(carry_over(new, "test", "strong", cases)) == 2
 
 
 def test_a_started_test_half_cannot_be_started_again(monkeypatch, tmp_path):
