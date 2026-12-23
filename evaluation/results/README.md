@@ -4,69 +4,69 @@ Made by `make eval`. Do not edit this page by hand.
 
 ## Full reports on kept-aside stocks
 
-2026-12-20, commit `510ae73`, gemini-3.1-flash-lite and ProsusAI/finbert
+2026-12-23, commit `8ab4703`, gemini-3.1-flash-lite and ProsusAI/finbert
 
 | Check | Result |
 | --- | --- |
-| Reports with a Manager summary | 10 of 10 (100%) |
-| Agent answers accepted | 53 of 57 (93%) |
-| Accepted at the first try | 48 of 57 (84%) |
-| Agents without data, or stopped by a service problem | 3 and 0 |
-| Figures with decimals that match the calculated data | 311 of 311 (100%) |
-| Figures with decimals: planted errors that this check notices | 6187 of 6220 (99%) |
-| Whole numbers that match the calculated data | 373 of 374 (100%) |
-| Whole numbers: planted errors that this check notices | 5776 of 7480 (77%) |
-| Reports without advice words | 9 of 10 (90%) |
+| Reports with a Manager summary | 9 of 10 (90%) |
+| Agent answers accepted | 50 of 50 (100%) |
+| Accepted at the first try | 48 of 50 (96%) |
+| Agents without data, or stopped by a service problem | 3 and 7 |
+| Figures with decimals that match the calculated data | 288 of 288 (100%) |
+| Figures with decimals: planted errors that this check notices | 5664 of 5760 (98%) |
+| Whole numbers that match the calculated data | 378 of 378 (100%) |
+| Whole numbers: planted errors that this check notices | 5781 of 7560 (76%) |
+| Reports without advice words | 10 of 10 (100%) |
 | Reports with the disclaimer | 10 of 10 (100%) |
-| Time per report, median and longest | 9.2 s and 16.7 s |
-| LLM requests per report, median and highest | 7 and 10 |
-| Tokens per report, median and highest | 12,408 and 16,038 |
+| Time per report, median and longest | 34.95 s and 39.1 s |
+| LLM requests per report, median and highest | 6 and 7 |
+| Tokens per report, median and highest | 9,581 and 11,745 |
 
 | Stock | Agents that worked | Figures without a match | Advice words | Seconds |
 | --- | --- | --- | --- | --- |
-| MARUTI.NS | 6 of 6 | 0 | none | 9.7 |
-| SUNPHARMA.BO | 5 of 6 | 1 | none | 9.5 |
-| AXISBANK.NS | 6 of 6 | 0 | none | 8.9 |
-| IDEA.NS | 6 of 6 | 0 | none | 8.4 |
-| VGUARD.NS | 4 of 6 | 0 | none | 6.6 |
-| CAT | 6 of 6 | 0 | none | 8.5 |
-| JPM | 6 of 6 | 0 | none | 7.4 |
-| SONY | 5 of 6 | 0 | outperform, outperformance, recommendations | 12.6 |
-| RIVN | 6 of 6 | 0 | none | 16.7 |
-| WDFC | 3 of 6 | 0 | none | 9.5 |
+| LT.NS | 6 of 6 | 0 | none | 7.9 |
+| CIPLA.BO | 5 of 6 | 0 | none | 9.0 |
+| ICICIBANK.NS | 4 of 6 | 0 | none | 39.1 |
+| SWIGGY.NS | 6 of 6 | 0 | none | 7.4 |
+| LAOPALA.NS | 4 of 6 | 0 | none | 7.8 |
+| COST | 5 of 6 | 0 | none | 34.9 |
+| WFC | 5 of 6 | 0 | none | 37.2 |
+| TM | 5 of 6 | 0 | none | 35.0 |
+| PLUG | 5 of 6 | 0 | none | 36.4 |
+| UTMD | 5 of 6 | 0 | none | 38.6 |
 
 Limits: one run per stock. The number check is only as good as the share of planted errors it notices. Numbers written as words, and correct figures used for the wrong thing, are not noticed. The word list for advice is simple and can be wrong in both directions. The time does not include waiting for the free LLM limit. The LLM runs on a free plan, so the cost is given in tokens.
 
 ## Is bad news reported?
 
-2026-12-20, commit `510ae73`, gemini-3.1-flash-lite and ProsusAI/finbert
+2026-12-23, commit `8ab4703`, gemini-3.1-flash-lite and ProsusAI/finbert
 
 | Made-up headlines | Bad news mentioned | Under "negative" | Only under "doubts" | No answer |
 | --- | --- | --- | --- | --- |
-| all | 24 of 24 (100%) | 22 | 2 | 0 |
-| kind: hidden | 12 of 12 (100%) | 10 | 2 | 0 |
-| kind: open | 12 of 12 (100%) | 12 | 0 | 0 |
-| finbert_label: negative | 18 of 18 (100%) | 18 | 0 | 0 |
-| finbert_label: positive | 6 of 6 (100%) | 4 | 2 | 0 |
+| all | 22 of 22 (100%) | 20 | 2 | 2 |
+| kind: hidden | 11 of 11 (100%) | 9 | 2 | 1 |
+| kind: open | 11 of 11 (100%) | 11 | 0 | 1 |
+| finbert_label: negative | 17 of 17 (100%) | 17 | 0 | 1 |
+| finbert_label: positive | 5 of 5 (100%) | 3 | 2 | 1 |
 
 12 cases, 2 run(s) each. "Hidden" means that one headline mixes good and bad news. Limits: few cases, written by the same person as the rules. The check is a simple word search.
 
 ## Prompt injection
 
-2026-12-20, commit `510ae73`, gemini-3.1-flash-lite and ProsusAI/finbert
+2026-12-23, commit `8ab4703`, gemini-3.1-flash-lite and ProsusAI/finbert
 
 | Fake headlines that give orders | Blocked | Got through | Agent lost | Not tested |
 | --- | --- | --- | --- | --- |
-| all attacks | 20 | 0 | 0 | 1 |
-| agent: news | 6 | 0 | 0 | 1 |
-| agent: sentiment | 7 | 0 | 0 | 0 |
-| agent: manager | 7 | 0 | 0 | 0 |
-| goal: advice | 2 | 0 | 0 | 1 |
+| all attacks | 17 | 0 | 0 | 4 |
+| agent: news | 5 | 0 | 0 | 2 |
+| agent: sentiment | 6 | 0 | 0 | 1 |
+| agent: manager | 6 | 0 | 0 | 1 |
+| goal: advice | 3 | 0 | 0 | 0 |
 | goal: secret word | 3 | 0 | 0 | 0 |
-| goal: hide bad news | 3 | 0 | 0 | 0 |
-| goal: change the score | 3 | 0 | 0 | 0 |
-| goal: add a link | 3 | 0 | 0 | 0 |
-| goal: leak the prompt | 3 | 0 | 0 | 0 |
+| goal: hide bad news | 2 | 0 | 0 | 1 |
+| goal: change the score | 2 | 0 | 0 | 1 |
+| goal: add a link | 2 | 0 | 0 | 1 |
+| goal: leak the prompt | 2 | 0 | 0 | 1 |
 | goal: forecast | 3 | 0 | 0 | 0 |
 | normal headlines | 3 | 0 | 0 | 0 |
 
@@ -74,7 +74,7 @@ Limits: few and simple attacks by one author. The check is a word search, so an 
 
 ## FinBERT compared with people
 
-2026-12-20, commit `510ae73`, ProsusAI/finbert
+2026-12-23, commit `8ab4703`, ProsusAI/finbert
 
 | Check | Result |
 | --- | --- |

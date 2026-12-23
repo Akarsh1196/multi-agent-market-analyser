@@ -37,7 +37,7 @@ Short notes on why things are the way they are. Keep this under one page. All re
 - **A loss was left out of "business growth",** so one Manager summary said that yearly profit grew. Now a loss counts against growth, every figure is named, and code rejects an answer that hides a loss. With a made-up loss-making company, 8 of 8 Manager answers were right, read by hand.
 - **3 of the 4 rejected answers were our own mistakes:** a number inside the company's name (2), and a year that the facts did not contain (1). Both are fixed.
 - **"Zero debt" was written for a small debt.** It is now shown as "less than 0.01", and code rejects "no debt" if there is some.
-- **The results page still shows the run before these fixes.** Those ten stocks are no longer unseen, so ten new ones of the same kinds were drawn at random for the next run.
+- **The second full run used ten new stocks,** of the same kinds and drawn at random. All 50 answers that arrived were accepted, and every figure matched. 7 more agents got no answer, because Google's server was too slow, so one report has no summary and the median time is 35 s instead of 9 s.
 - **API limits:** 5 new reports an hour per internet address and 40 a day for everyone, because 40 reports use at most 480 of Gemini's 500 free requests. The same stock is reused for 30 minutes. Counted in memory, so a restart starts from zero.
 
 ## Website

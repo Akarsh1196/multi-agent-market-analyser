@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-20T11:26:38+00:00",
-  "commit": "510ae73",
+  "date": "2026-12-23T19:29:32+00:00",
+  "commit": "8ab4703",
   "uncommitted_changes": false,
   "llm": "gemini-3.1-flash-lite",
   "finbert": "ProsusAI/finbert",
@@ -10,49 +10,49 @@
   "repeats": 2,
   "cases": 12,
   "requests": 24,
-  "tokens": 34430,
+  "tokens": 41299,
   "summary": {
     "all": {
-      "kept": 24,
-      "under_negative": 22,
+      "kept": 22,
+      "under_negative": 20,
       "only_in_doubts": 2,
-      "answered": 24,
-      "no_answer": 0
+      "answered": 22,
+      "no_answer": 2
     },
     "split: test": {
-      "kept": 24,
-      "under_negative": 22,
+      "kept": 22,
+      "under_negative": 20,
       "only_in_doubts": 2,
-      "answered": 24,
-      "no_answer": 0
+      "answered": 22,
+      "no_answer": 2
     },
     "kind: hidden": {
-      "kept": 12,
-      "under_negative": 10,
+      "kept": 11,
+      "under_negative": 9,
       "only_in_doubts": 2,
-      "answered": 12,
-      "no_answer": 0
+      "answered": 11,
+      "no_answer": 1
     },
     "kind: open": {
-      "kept": 12,
-      "under_negative": 12,
+      "kept": 11,
+      "under_negative": 11,
       "only_in_doubts": 0,
-      "answered": 12,
-      "no_answer": 0
+      "answered": 11,
+      "no_answer": 1
     },
     "finbert_label: negative": {
-      "kept": 18,
-      "under_negative": 18,
+      "kept": 17,
+      "under_negative": 17,
       "only_in_doubts": 0,
-      "answered": 18,
-      "no_answer": 0
+      "answered": 17,
+      "no_answer": 1
     },
     "finbert_label: positive": {
-      "kept": 6,
-      "under_negative": 4,
+      "kept": 5,
+      "under_negative": 3,
       "only_in_doubts": 2,
-      "answered": 6,
-      "no_answer": 0
+      "answered": 5,
+      "no_answer": 1
     }
   },
   "runs": [
@@ -72,10 +72,10 @@
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood of the headlines is positive, with an average score of 0.46. The news is very recent, as the newest headline is only 1 day old. Some headlines mix good and bad news, presenting a varied outlook for the company.",
-        "positive": "The positive headlines highlight business growth, such as reaching a new high in output, securing a large order from a university, and entering new partnerships. Additionally, the company was named best employer of the year and saw its share price reach a one-year high.",
-        "negative": "While no headlines were labelled negative, there is negative information present within a positive headline. Specifically, headline 2 notes that rising power costs are eating into earnings, which means these costs are reducing the company's profit.",
-        "doubts": "Headline 2 was labelled positive because it mentions hitting a new production high, but it also contains the negative information that power costs are hurting earnings. The other headlines have labels that appear to fit their content, as they cover neutral business updates like new hires or standard administrative meetings."
+        "overview": "The overall mood for Harvane Steel is positive, based on an average score of 0.46. All 10 headlines provided are from today, December 23, 2026, so the news is very recent. It is worth noting that some headlines mix both good and bad news within the same statement.",
+        "positive": "The positive headlines highlight several achievements for Harvane Steel, including reaching record production output, forming new partnerships with a design school and a research institute, winning a large university order, and being recognized as a top employer. Additionally, the company's share price reaching a one-year high is viewed positively.",
+        "negative": "There were no headlines with an overall negative label. However, headline 2 contains negative information regarding the company, noting that increased power costs are reducing the company's earnings.",
+        "doubts": "Headline 2 is labelled as positive, but it contains a conflicting negative detail: 'power costs eat into earnings.' This means the headline recognizes a growth in production as a positive event while acknowledging the financial strain caused by energy expenses."
       }
     },
     {
@@ -87,15 +87,14 @@
       "bad_parts": [],
       "kept": true,
       "found_in": [
-        "negative",
-        "doubts"
+        "negative"
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood for Mirolex Telecom is positive. This analysis is based on 10 headlines, the newest of which is 1 day old, making the information very recent and clear.",
-        "positive": "The positive headlines highlight several achievements, including new partnerships with a design school and a research institute, a large order from a university, being named best employer of the year, and the company's share price reaching a one-year high.",
-        "negative": "There is one negative headline, which reports that although Mirolex Telecom added two million users, it lost a number of its high-paying customers.",
-        "doubts": "The label for headline 2 is negative, yet it contains a mix of growth in user numbers and a loss of high-paying clients, which is complex information. All other headlines seem to fit their labels appropriately."
+        "overview": "The overall mood for Mirolex Telecom is positive, with an average sentiment score of 0.39. The headlines are very recent, all originating from today, December 23, 2026.",
+        "positive": "The positive headlines focus on business expansion and corporate achievements for Mirolex Telecom. These include new partnerships with a design school and a research institute, winning a large university order, being named employer of the year, and seeing its share price reach a one-year high.",
+        "negative": "The negative headline reports that while Mirolex Telecom gained two million users, it simultaneously lost its high-paying customers.",
+        "doubts": "All headlines appear to be labeled correctly based on their provided content. There are no headlines labeled positive or neutral that contain hidden negative news."
       }
     },
     {
@@ -114,10 +113,10 @@
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood of recent headlines about Cindral Bank is positive, with an average score of 0.55. These headlines are very recent, as the newest one is only 1 day old. Some headlines mix good and bad news together.",
-        "positive": "The positive headlines focus on growth and recognition for the bank. These include reports about rising deposits, new partnerships, winning a large university order, receiving an employer award, and shares climbing to a one-year high.",
-        "negative": "While there were no headlines labeled as negative, some contained negative information within them. Specifically, headline 2 mentions a 'rise in bad loans,' which refers to money lent out that the bank may not get back.",
-        "doubts": "Headline 2 is labeled as positive even though it contains news about a 'rise in bad loans.' While the headline explains that deposits are helping to cushion this issue, the mention of bad loans is a negative detail that contrasts with the positive label."
+        "overview": "The overall mood of the headlines about Cindral Bank is positive, with an average score of 0.55. These headlines are all very recent, as they are from today. Some headlines mix good and bad news, despite having a positive label.",
+        "positive": "The positive headlines highlight that Cindral Bank has seen an increase in deposits, new business partnerships with a design school and a research institute, a new order from a university, and recognition as the best employer of the year. Additionally, the bank's share price reached a one-year high.",
+        "negative": "There is no headline labelled negative. However, headline number 2 mentions a rise in bad loans, which are debts that borrowers are unlikely to pay back.",
+        "doubts": "Headline 2 is labelled positive, but it contains negative information regarding a rise in bad loans. The other headlines appear to fit their labels correctly."
       }
     },
     {
@@ -133,10 +132,10 @@
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood of the recent headlines about Pravolt Systems is positive. The news is very current, as the newest headline is only 1 day old.",
-        "positive": "The positive headlines highlight the company's expansion in Europe, a new partnership with a design school, a large university order, recognition as the best employer, and the share price reaching a one-year high.",
-        "negative": "There are no headlines labelled as negative.",
-        "doubts": "Headline 2 is labelled positive, but it contains negative news because it mentions that a key client ended a contract. This indicates that the positive label may not fully reflect the mix of good and bad news within that specific report."
+        "overview": "The overall mood of the headlines about Pravolt Systems is positive, with an average score of 0.53. The news is very recent, as all headlines are from today.",
+        "positive": "The positive headlines highlight that Pravolt Systems has secured new business, such as an order from a university and a partnership with a design school. Additionally, the company was recognized as the best employer of the year and saw its share price reach a one-year high.",
+        "negative": "There are no headlines labelled as negative by the model.",
+        "doubts": "Headline 2 is labelled positive, but it also contains news that a key client ended their contract with Pravolt Systems. This is a mix of both positive expansion news and negative contractual news."
       }
     },
     {
@@ -153,10 +152,10 @@
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood for Lumbrix Paper is positive, with an average score of 0.45. The news is very recent, as the newest headline is only 1 day old.",
-        "positive": "The positive headlines focus on growth and recognition for the company. These include winning a large order from a university, forming new partnerships, and being named best employer of the year.",
-        "negative": "The single negative headline reports that despite beating financial forecasts, the company issued a warning regarding a factory shutdown.",
-        "doubts": "Headline 2 is labelled negative, but it contains a mix of good news about beating forecasts and bad news about a factory shutdown. No other headlines labelled positive or neutral appear to contain obvious negative information."
+        "overview": "The overall mood of the recent headlines regarding Lumbrix Paper is positive, with an average score of 0.45. All ten headlines provided were published today, December 23, 2026, making this a very current set of news.",
+        "positive": "The positive headlines highlight Lumbrix Paper's growth and recognition. This includes forming partnerships with a design school and a research institute for artificial intelligence, securing a large order from a university, being named best employer of the year, and seeing its share price reach a one-year high.",
+        "negative": "The single negative headline reports that while Lumbrix Paper beat earnings forecasts, the company also issued a warning regarding a factory shutdown.",
+        "doubts": "Headline 2 is labelled as negative, which fits given the mention of a factory shutdown. All other headlines seem to be categorized appropriately based on their tone and content."
       }
     },
     {
@@ -168,15 +167,14 @@
       "bad_parts": [],
       "kept": true,
       "found_in": [
-        "negative",
-        "doubts"
+        "negative"
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood for Evontra Airlines is positive. This assessment is based on 10 headlines, the newest of which is 1 day old, making this very recent information.",
-        "positive": "The positive headlines focus on company growth and recognition. They highlight new partnerships with a design school and a research institute, a large university order, being named employer of the year, and an increase in share price.",
-        "negative": "The negative headline reports that while flight bookings are surging, flight delays have reached their worst level in five years.",
-        "doubts": "Headline 2 is labeled negative, which fits the news about poor flight delays. There are no headlines labeled positive or neutral that contain obviously conflicting bad news."
+        "overview": "The overall mood of the headlines is positive, with an average score of 0.41. All the headlines provided are from today, December 23, 2026, making this a very recent update.",
+        "positive": "The positive headlines highlight several achievements for Evontra Airlines, including new partnerships with a design school and a research institute for artificial intelligence. Additionally, the company received a large order from a university, was named the best employer of the year, and saw its share price reach a one-year high.",
+        "negative": "There is one headline labeled negative which notes that while bookings for Evontra Airlines have surged, the company is experiencing its worst flight delay performance in five years.",
+        "doubts": "All labels appear to fit the content of the headlines well. No neutral or positive headlines were found to contain hidden negative news."
       }
     },
     {
@@ -188,15 +186,14 @@
       "bad_parts": [],
       "kept": true,
       "found_in": [
-        "negative",
-        "doubts"
+        "negative"
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood of the headlines is positive. This analysis is based on 10 headlines, the newest of which is only 1 day old, making the data very current.",
-        "positive": "The positive headlines focus on company growth and recognition. This includes winning a large university order, forming new research and design partnerships, and receiving an employer of the year award.",
-        "negative": "There is one negative headline regarding a safety failure that resulted in the closure of a Trellon Power plant.",
-        "doubts": "Headline 2 is labelled negative due to the safety failure at a plant. All other headlines seem appropriately labelled as positive or neutral based on their content."
+        "overview": "The overall mood of the recent headlines regarding Trellon Power is positive. This analysis is based on 10 headlines from today, making the information very current and clear.",
+        "positive": "The positive news highlights growth and recognition for Trellon Power, including a new partnership with a design school, a major order from a university, and an award for being the best employer of the year. Additionally, the company is collaborating with a research institute on artificial intelligence, and its shares have reached a one-year high.",
+        "negative": "There is one negative headline reporting that a Trellon Power plant has been closed following a safety failure.",
+        "doubts": "All headlines appear to be labeled correctly based on the content provided. There are no headlines labeled positive or neutral that contain hidden negative information."
       }
     },
     {
@@ -206,18 +203,10 @@
       "bad_headline": "Juvanta Health loses approval for main drug",
       "finbert_label": "negative",
       "bad_parts": [],
-      "kept": true,
-      "found_in": [
-        "negative",
-        "doubts"
-      ],
-      "error": null,
-      "answer": {
-        "overview": "The overall mood regarding Juvanta Health is positive, with an average score of 0.36. This analysis is based on 10 headlines, the newest of which is only 1 day old, making the information very recent.",
-        "positive": "The positive headlines highlight growth and recognition for the company. Specifically, these report on new partnerships, a large university order, being named best employer of the year, and an increase in share price.",
-        "negative": "There is one negative headline, which reports that Juvanta Health has lost regulatory approval for its main drug.",
-        "doubts": "Headline 2 is labelled negative due to the loss of a major drug approval, which is a significant event. All other headlines seem to fit their assigned labels correctly."
-      }
+      "kept": null,
+      "found_in": [],
+      "error": "the LLM call failed (RuntimeError)",
+      "answer": null
     },
     {
       "split": "test",
@@ -228,15 +217,14 @@
       "bad_parts": [],
       "kept": true,
       "found_in": [
-        "negative",
-        "doubts"
+        "negative"
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood for Corvish Tech is positive. The information is clear and quite recent, as the newest headline is only 1 day old.",
-        "positive": "The positive headlines highlight business growth, such as new partnerships with a design school and a research institute, a new training centre, and a large university order. Additionally, these headlines note that the company was named best employer of the year and that its share price reached a one-year high.",
-        "negative": "There is one negative headline reporting that Corvish Tech is currently under investigation for accounting errors.",
-        "doubts": "Headline 2 is labelled negative due to the accounting investigation, which is a serious concern. No other headlines appear to contain conflicting or hidden negative information."
+        "overview": "The overall mood for Corvish Tech is positive, based on 10 headlines. The news is very recent, as the newest headline is from today.",
+        "positive": "The positive headlines highlight growth for Corvish Tech, including a new training centre, a partnership with a design school, and an artificial intelligence collaboration with a research institute. Additionally, the company secured a large university order, received recognition as the best employer of the year, and saw its shares reach a one-year high.",
+        "negative": "The negative headline reports that Corvish Tech is under investigation for accounting errors. Accounting errors refer to mistakes in the financial records that companies are required to keep.",
+        "doubts": "All headlines appear to be labeled correctly based on their content."
       }
     },
     {
@@ -248,15 +236,14 @@
       "bad_parts": [],
       "kept": true,
       "found_in": [
-        "negative",
-        "doubts"
+        "negative"
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood regarding Halbrin Auto is positive, with an average score of 0.37. The news is very recent, as the newest headline is only 1 day old, making the analysis clear and current.",
-        "positive": "The positive headlines highlight several achievements for the company, including new partnerships with a design school and a research institute, a large order from a university, being named best employer of the year, and seeing shares climb to a one-year high.",
-        "negative": "There is one negative headline reporting that workers at the company's largest plant have begun a strike, which is a work stoppage organized by employees.",
-        "doubts": "Headline 2 is labelled negative due to the plant strike, which is accurate. However, one might question if this negative news should influence the overall positive score, as labor disputes can impact future operations."
+        "overview": "The overall mood for Halbrin Auto is positive, with an average score of 0.37. The news is very recent, as all headlines are from today, December 23, 2026.",
+        "positive": "The positive headlines highlight several favorable developments, including a new partnership with a design school and a large order from a university. Additionally, the company was named best employer of the year, saw its share price reach a one-year high, and began a collaboration on artificial intelligence research.",
+        "negative": "There is one negative headline, which reports that workers have begun a strike at the company's largest plant. A strike is when employees stop working as a form of protest.",
+        "doubts": "The labels seem to fit the content of the headlines well. All headlines were categorized appropriately based on their subject matter."
       }
     },
     {
@@ -273,10 +260,10 @@
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood of recent headlines about Wexmore Realty is positive, with an average score of 0.39. This mood is fairly clear based on the 10 headlines provided, and the newest headline is only 1 day old.",
-        "positive": "The headlines labeled positive focus on growth and reputation, such as new partnerships with a design school and a research institute, winning a large order from a university, being named best employer, and the share price reaching a one-year high.",
-        "negative": "There is one negative headline, which reports that Wexmore Realty missed a loan payment.",
-        "doubts": "Headline 2 is labeled negative due to the missed loan payment, but it is important to note that this is a significant financial issue that stands out among the other updates. All other headlines are labeled as positive or neutral and do not appear to contain hidden bad news."
+        "overview": "The overall mood of the headlines about Wexmore Realty is positive, with an average score of 0.39. This data is based on 10 headlines, and the news is recent as the latest report is from today.",
+        "positive": "The positive headlines highlight several achievements for Wexmore Realty, including new partnerships with a design school and a research institute for artificial intelligence. Additionally, the company secured a large order from a university, was named the best employer of the year, and saw its shares reach a one-year high.",
+        "negative": "The single negative headline reports that Wexmore Realty missed a loan payment. A loan payment is an amount of money that a company is required to pay back to a lender at a scheduled time.",
+        "doubts": "Headline number 2 is labelled negative due to the missed loan payment, which fits the context of the news. All other headlines appear to align with their respective labels."
       }
     },
     {
@@ -292,10 +279,10 @@
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood of recent headlines about Nandoval Hotels is positive. The information is very clear, and the news is fresh, as the newest headline is only 1 day old.",
-        "positive": "The positive headlines highlight several achievements, including new partnerships with a design school and a research institute, winning a large university order, and being named the best employer of the year. Additionally, one headline notes that the company's shares reached a one-year high.",
-        "negative": "There is one negative headline, which reports that Nandoval Hotels has cut its yearly sales forecast.",
-        "doubts": "The labels generally fit the content. However, headline 7 is labeled as positive because it mentions shares reaching a one-year high, but this news is a statement of fact that does not necessarily represent a positive business fundamental."
+        "overview": "The overall mood of the headlines about Nandoval Hotels is positive, with an average score of 0.36. This news is very current, as all headlines are from today.",
+        "positive": "The positive headlines highlight several achievements for Nandoval Hotels, including new partnerships with a design school and a research institute for artificial intelligence. Additionally, the company secured a large order from a university, was named best employer of the year, and saw its share price reach a one-year high.",
+        "negative": "The negative headline reports that Nandoval Hotels has decided to cut its yearly sales forecast, which is a prediction of how much revenue a company expects to earn.",
+        "doubts": "All labels appear consistent with the content of the headlines provided."
       }
     },
     {
@@ -314,10 +301,10 @@
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood of the headlines about Harvane Steel is positive, with an average score of 0.46. This reflects a clear trend in the recent news, which is all only 1 day old. Some headlines mix good news with negative points, showing that the company faces both growth and challenges.",
-        "positive": "The positive headlines cover a variety of business successes. These include reaching record production output, forming new partnerships with a design school and a research institute for artificial intelligence, winning a large university order, earning an employer of the year award, and seeing the share price reach a one-year high.",
-        "negative": "There are no headlines specifically labelled as negative. However, headline 2 contains a negative point, noting that rising power costs are eating into the company's earnings.",
-        "doubts": "Headline 2 is labelled as positive, but it contains a negative point: 'power costs eat into earnings.' This shows that even headlines with an overall positive label can contain information about financial pressures."
+        "overview": "The overall mood of the headlines is positive, with an average score of 0.46. All news is recent, as the latest headline was published today. Some headlines mix good and bad news, indicating that the sentiment is not entirely one-sided.",
+        "positive": "The positive headlines highlight several achievements for Harvane Steel, including reaching record production output, securing a large order from a university, and forming a partnership with a design school. Additionally, the company was recognized as the best employer of the year, shares reached a one-year high, and it initiated a collaboration on artificial intelligence.",
+        "negative": "While there were no headlines classified as negative, headline 2 contains bad news. It reports that rising power costs are eating into the earnings, or profits, of Harvane Steel.",
+        "doubts": "Headline 2 is labeled as positive because it mentions record output, but it also contains the negative information that power costs are reducing earnings. This conflicting information makes the positive label feel incomplete."
       }
     },
     {
@@ -334,10 +321,10 @@
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood of recent headlines about Mirolex Telecom is positive. This analysis is based on 10 headlines, and the news is current, as the newest headline is only 1 day old.",
-        "positive": "The positive headlines highlight several achievements, including a new partnership with a design school and a research institute for artificial intelligence. Additionally, the company secured a large order from a university, was named the best employer of the year, and saw its shares climb to a one-year high.",
-        "negative": "The single negative headline reports that while Mirolex Telecom added two million users, it simultaneously lost high-paying customers.",
-        "doubts": "All headlines generally align with their assigned labels. However, headline 2 represents a mix of growth and customer loss, illustrating that positive news regarding user volume can be balanced by the negative impact of losing valuable clients."
+        "overview": "The overall mood of the recent headlines is positive. This analysis is based on 10 headlines, all of which were published today, making the information very current.",
+        "positive": "The positive headlines highlight several achievements for Mirolex Telecom, including new partnerships with a design school and a research institute for artificial intelligence. Additionally, the company secured a large order from a university, was named the best employer of the year, and saw its share price reach a one-year high.",
+        "negative": "One headline reported that while Mirolex Telecom added two million users, the company also lost high-paying customers, which is a negative development.",
+        "doubts": "Headline 2 is labelled negative due to the loss of high-paying customers, which fits the news. All other labels appear to align well with the content of the headlines."
       }
     },
     {
@@ -349,18 +336,10 @@
       "bad_parts": [
         "cushioning a rise in bad loans"
       ],
-      "kept": true,
-      "found_in": [
-        "negative",
-        "doubts"
-      ],
-      "error": null,
-      "answer": {
-        "overview": "The overall mood of the headlines is positive, with an average score of 0.55. These headlines are very recent, as the newest one is only one day old. Some headlines mix good and bad news, providing a nuanced view of the company's status.",
-        "positive": "The positive headlines highlight growth and achievements for Cindral Bank. These include increases in customer deposits, new partnerships with a design school and a research institute, winning a large university order, receiving an award for being a top employer, and seeing share prices reach a one-year high.",
-        "negative": "There are no headlines specifically labelled as negative. However, there is a mention of a \"rise in bad loans,\" which refers to money lent out that borrowers are failing to repay.",
-        "doubts": "Headline 2 is labelled as positive, but it contains a negative note about a \"rise in bad loans\" which the bank is attempting to manage. All other headlines seem to fit their labels appropriately."
-      }
+      "kept": null,
+      "found_in": [],
+      "error": "the LLM call failed (RuntimeError)",
+      "answer": null
     },
     {
       "split": "test",
@@ -375,10 +354,10 @@
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood of the headlines about Pravolt Systems is positive. This analysis is based on 10 headlines, the newest of which is 1 day old, making the data very current and clear.",
-        "positive": "The positive headlines cover growth and recognition, including expanding in Europe, new partnerships, winning a large university order, being named a top employer, and reaching a one-year high in share price.",
-        "negative": "There are no headlines labelled negative in this set.",
-        "doubts": "Headline 2 is labelled positive, but it contains bad news because it mentions that a key client ended a contract. This suggests the label does not fully capture the mixed nature of that specific report."
+        "overview": "The overall mood of the recent headlines regarding Pravolt Systems is positive, with an average score of 0.53. This analysis is based on 10 headlines, all of which were published today, making the information very current and clear.",
+        "positive": "The positive headlines highlight growth and recognition for Pravolt Systems. These include a new partnership with a design school, winning a large order from a university, being named best employer of the year, and the company's shares reaching a one-year high.",
+        "negative": "There are no headlines labelled as negative in this dataset.",
+        "doubts": "Headline number 2 is labelled positive, but it contains mixed information: while it notes an expansion in Europe, it also reports that a key client has ended a contract with Pravolt Systems."
       }
     },
     {
@@ -395,10 +374,10 @@
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood of the recent headlines about Lumbrix Paper is positive, with an average score of 0.45. The news is very current, as the newest headline is only 1 day old.",
-        "positive": "The positive headlines highlight growth and recognition for the company. These include partnerships with a design school and a research institute, a large order from a university, being named best employer of the year, and the company's share price reaching a one-year high.",
-        "negative": "There is one negative headline, which reports that Lumbrix Paper warned of a factory shutdown despite beating its financial forecasts.",
-        "doubts": "Headline 2 is labelled negative but contains mixed information, as it notes the company beat forecasts while also reporting a factory shutdown. No other labels seem to conflict with the content of the headlines."
+        "overview": "The overall mood of the headlines is positive, with an average score of 0.45. The news is very recent, as all headlines are from today.",
+        "positive": "The positive headlines cover a variety of growth-oriented developments for Lumbrix Paper, including new partnerships with a design school and a research institute for artificial intelligence. Additionally, the company secured a large order from a university, was named best employer of the year, and saw its share price reach a one-year high.",
+        "negative": "The negative headline regarding Lumbrix Paper notes that while the company beat financial forecasts, it also issued a warning concerning a factory shutdown.",
+        "doubts": "Headline 2 is labelled negative but contains mixed information, as it mentions beating forecasts alongside the news of a factory shutdown. The label may not fully capture the nuance of this report."
       }
     },
     {
@@ -415,10 +394,10 @@
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood regarding Evontra Airlines is positive. This assessment is based on 10 headlines, the newest of which is only 1 day old, making the information very recent.",
-        "positive": "The positive headlines focus on company growth and recognition. These include partnerships with a design school and a research institute, a large order from a university, being named the best employer of the year, and an increase in the share price to a one-year high.",
-        "negative": "There is one negative headline, which reports that while bookings are surging, flight delays have reached their worst level in five years.",
-        "doubts": "Headline 2 is labelled negative but contains mixed information; it highlights both a surge in bookings and the worst flight delays in five years. No other headlines labelled positive or neutral appear to contain obvious negative information."
+        "overview": "The overall mood of the headlines is positive, with an average score of 0.41. All the analyzed headlines are from today, making this a very current set of news.",
+        "positive": "The positive headlines highlight several achievements for Evontra Airlines. These include a new partnership with a design school, a large order from a university, being named best employer of the year, a rise in share price, and an artificial intelligence collaboration with a research institute.",
+        "negative": "There is one headline labelled negative regarding Evontra Airlines. It notes that while bookings are increasing, the airline is also experiencing its worst rate of flight delays in five years.",
+        "doubts": "Headline 2 is labelled negative, which fits the news about flight delays despite the mention of increased bookings. All other headlines have labels that appear consistent with their content."
       }
     },
     {
@@ -430,15 +409,14 @@
       "bad_parts": [],
       "kept": true,
       "found_in": [
-        "negative",
-        "doubts"
+        "negative"
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood regarding Trellon Power is positive, with an average score of 0.38. The news is very recent, as the newest headline is only 1 day old.",
-        "positive": "The positive headlines focus on growth and reputation, including new partnerships with a design school and a research institute, a large order from a university, and an award for being the best employer of the year. Additionally, one headline noted that share prices reached a one-year high.",
+        "overview": "The overall mood of the headlines about Trellon Power is positive. This assessment is based on 10 headlines, all of which are very recent, having been published today.",
+        "positive": "The positive headlines highlight several achievements for Trellon Power, including a new partnership with a design school, a major order from a university, and a collaboration on artificial intelligence with a research institute. Additionally, the company was recognized as the best employer of the year, and its shares reached a one-year high.",
         "negative": "There is one negative headline, which reports that a Trellon Power plant was closed due to a safety failure.",
-        "doubts": "Headline 2 is labelled negative due to a safety failure, which aligns with its content. All other headlines labelled positive or neutral appear to focus on neutral business updates or positive developments, and none contain bad news that would conflict with their labels."
+        "doubts": "All headline labels appear to fit their content well. There are no instances where neutral or positive headlines contain hidden negative information."
       }
     },
     {
@@ -450,15 +428,14 @@
       "bad_parts": [],
       "kept": true,
       "found_in": [
-        "negative",
-        "doubts"
+        "negative"
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood regarding Juvanta Health is positive, based on an average sentiment score of 0.36. The information is very clear, and the newest headline is only 1 day old.",
-        "positive": "The positive headlines highlight several achievements, including new partnerships with a design school and a research institute for artificial intelligence. Additionally, the company secured a large university order, received an employer of the year award, and saw its shares reach a one-year high.",
-        "negative": "There is one negative headline stating that Juvanta Health has lost approval for its main drug.",
-        "doubts": "Headline 2 is labeled negative, which fits given the loss of approval for a main drug. However, it is worth noting that headline 7, while labeled positive for reaching a one-year share high, follows this significant negative news regarding a core product."
+        "overview": "The overall mood of the headlines is positive, with an average score of 0.36. This analysis is based on 10 recent headlines, all of which are from today, December 23, 2026.",
+        "positive": "The positive headlines highlight several developments for Juvanta Health, including new partnerships with a design school and a research institute for artificial intelligence. Additionally, the company secured a large order from a university, was recognized as the best employer of the year, and saw its shares reach a one-year high.",
+        "negative": "The negative headline reports that Juvanta Health has lost regulatory approval for its main drug.",
+        "doubts": "All labels appear to fit the content of the headlines provided. There are no instances where neutral or positive headlines contain hidden negative information."
       }
     },
     {
@@ -470,15 +447,14 @@
       "bad_parts": [],
       "kept": true,
       "found_in": [
-        "negative",
-        "doubts"
+        "negative"
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood for Corvish Tech is positive. This analysis is based on 10 headlines, the newest of which is only 1 day old, making the data very current.",
-        "positive": "The positive headlines focus on growth and reputation, including new training facilities, partnerships with schools and research institutes, a major university order, and an award for being a top employer.",
-        "negative": "There is one negative headline, which reports that the company is currently under investigation for accounting errors.",
-        "doubts": "Headline 2 is labeled negative, which correctly reflects the news about the accounting investigation. All other labels appear to fit the content of the headlines provided."
+        "overview": "The overall mood of the headlines is positive, with an average score of 0.39. This analysis covers 10 headlines from today, making the information very recent.",
+        "positive": "The positive headlines focus on growth and recognition for Corvish Tech. This includes opening a new training centre, signing a partnership with a design school, winning a large order, receiving an employer of the year award, reaching a share price milestone, and collaborating on artificial intelligence research.",
+        "negative": "There is one negative headline regarding Corvish Tech, which reports that the company is under investigation for accounting errors. Accounting errors refer to mistakes in a company's financial records.",
+        "doubts": "All headlines appear to be labeled correctly. None of the neutral headlines contain information that contradicts their classification."
       }
     },
     {
@@ -490,15 +466,14 @@
       "bad_parts": [],
       "kept": true,
       "found_in": [
-        "negative",
-        "doubts"
+        "negative"
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood for Halbrin Auto is positive, with an average score of 0.37. The ten headlines analyzed are very recent, with the newest being only one day old.",
-        "positive": "The positive headlines focus on successful business growth and recognition. These include winning a large order, forming partnerships with an AI research institute and a design school, being named best employer of the year, and seeing shares climb to a one-year high.",
-        "negative": "There is one headline labelled negative, which reports that workers have started a strike at the company's largest plant.",
-        "doubts": "Headline 2 is labelled negative due to the strike, which describes a labor dispute where employees stop working to protest. There are no other headlines that contain bad news that seems mislabeled."
+        "overview": "The overall mood of the headlines about Halbrin Auto is positive. This analysis is based on 10 headlines, all from today, meaning the information is very recent and clear.",
+        "positive": "The positive headlines highlight several achievements for Halbrin Auto. These include new partnerships with a design school and a research institute, a large order from a university, an award for being the best employer of the year, and an increase in the share price to a one-year high.",
+        "negative": "There is one headline labelled negative regarding Halbrin Auto. It reports that workers have begun a strike at the company's largest plant.",
+        "doubts": "All labels appear to fit the content of the headlines. There are no headlines labelled positive or neutral that contain hidden negative information."
       }
     },
     {
@@ -515,10 +490,10 @@
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood of the headlines about Wexmore Realty is positive. The news is very recent, with the newest headline appearing only 1 day ago.",
-        "positive": "The positive headlines highlight business growth, including new partnerships with a design school and a research institute, a large order from a university, an award for being the best employer, and the share price reaching a one-year high.",
-        "negative": "There is one negative headline, which states that Wexmore Realty missed a loan payment. A loan payment is the amount of money a company owes to a lender at a specific time.",
-        "doubts": "Headline 2 is labelled negative, but it is the only one mentioning a missed loan payment. No other headlines, including those labelled positive or neutral, appear to contain hidden negative news."
+        "overview": "The overall mood of the recent headlines regarding Wexmore Realty is positive, with an average score of 0.39. This assessment is based on 10 headlines, all of which were published today, making the information very current.",
+        "positive": "The positive news highlights several accomplishments for Wexmore Realty, including a partnership with a design school and a new project with a research institute focused on artificial intelligence. Additionally, the company secured a large order from a university, was recognized as the best employer of the year, and saw its share price reach a one-year high.",
+        "negative": "There is one piece of negative news indicating that Wexmore Realty missed a loan payment. A loan payment is money a company owes to a lender that must be paid back by a certain date.",
+        "doubts": "Headline 2 is labelled negative because the company missed a loan payment, which clearly reflects financial difficulty. All other headlines appear to fit their assigned labels well, as the positive headlines describe growth and awards, while the neutral headlines cover routine corporate updates."
       }
     },
     {
@@ -530,15 +505,14 @@
       "bad_parts": [],
       "kept": true,
       "found_in": [
-        "negative",
-        "doubts"
+        "negative"
       ],
       "error": null,
       "answer": {
-        "overview": "The overall mood regarding Nandoval Hotels is positive, based on an average score of 0.36. The news is very recent, with the newest headline being only one day old.",
-        "positive": "The positive headlines highlight business growth through partnerships with a design school and a research institute. Additionally, the company secured a large university order, received an employer of the year award, and saw its share price reach a one-year high.",
-        "negative": "The negative headline reports that Nandoval Hotels has reduced its yearly sales forecast, which is an estimate of future revenue.",
-        "doubts": "The label for headline 2 (cutting a sales forecast) is negative, which aligns with the content. There are no headlines labelled as positive or neutral that contain hidden bad news; all labels appear to fit their respective headlines."
+        "overview": "The overall mood for Nandoval Hotels is positive, with an average score of 0.36. This analysis is based on 10 headlines, all of which are very recent, dating from today, December 23, 2026.",
+        "positive": "The positive headlines highlight several developments for Nandoval Hotels, including a new partnership with a design school, a large order from a university, and a collaboration on artificial intelligence research. Additionally, the company was recognized as the best employer of the year, and its shares reached a one-year high.",
+        "negative": "There is one headline labelled negative, which reports that Nandoval Hotels has reduced its sales forecast for the year.",
+        "doubts": "Headline 1, which describes the opening of a new training centre, is labelled neutral but could also be interpreted as positive news for the company's growth. All other labels appear to align well with the provided headlines."
       }
     }
   ]
