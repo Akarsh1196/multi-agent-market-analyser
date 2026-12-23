@@ -1,5 +1,6 @@
 "use client";
 
+import { DidYouMean } from "@/components/did-you-mean";
 import { LiveReport } from "@/components/live-report";
 import { PriceChart } from "@/components/price-chart";
 import { Problem } from "@/components/problem";
@@ -11,7 +12,7 @@ import { useAnswer } from "@/lib/use-answer";
 const HEADINGS: Record<number, string> = {
   0: "The analysis server can't be reached",
   400: "That is not a ticker",
-  404: "No report for this stock",
+  404: "We can't find this stock",
   429: "Too many requests",
   503: "Yahoo Finance can't be reached",
 };
@@ -34,7 +35,7 @@ function WithSearch({ children }: { children: React.ReactNode }) {
     <div className="flex flex-col gap-12">
       {children}
       <div className="max-w-2xl">
-        <SearchBox label="Look up another stock" />
+        <SearchBox label="Look up another stock" opensUp />
       </div>
     </div>
   );
@@ -45,7 +46,7 @@ export function StockView({ ticker }: { ticker: string | null }) {
   if (!ticker) {
     return (
       <WithSearch>
-        <Problem title={HEADINGS[400]} text="Try something like TCS.NS or AAPL." />
+        <Problem title={HEADINGS[400]} text="Search for the name of the company instead." />
       </WithSearch>
     );
   }
@@ -69,7 +70,9 @@ function LoadedStock({ ticker }: { ticker: string }) {
           title={HEADINGS[answer.status] ?? "Something went wrong"}
           text={asSentence(answer.message)}
           onRetry={WORTH_RETRYING.includes(answer.status) ? retryAll : undefined}
-        />
+        >
+          {answer.status === 404 && <DidYouMean ticker={ticker} />}
+        </Problem>
       </WithSearch>
     );
   }

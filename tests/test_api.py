@@ -51,6 +51,34 @@ def test_an_unknown_ticker_and_a_broken_source_are_different_errors(client, monk
     assert (answer.status_code, answer.json()) == (status, {"detail": error})
 
 
+def test_search_returns_matches_and_an_empty_list_if_nothing_fits(client, monkeypatch):
+    match = {"ticker": "F&F.NS", "name": "Fake Ltd", "exchange": "NSI"}
+    good = make_ok({"matches": [match], "is_guess": True}, "Yahoo")
+    monkeypatch.setattr(main, "search_stocks", lambda text: good if text == "f&f ltd" else make_error("not enough data: no company found", "Yahoo"))
+    answer = client.get("/api/search", params={"q": "f&f ltd"})
+    assert (answer.status_code, answer.json()["matches"], answer.json()["is_guess"]) == (200, [match], True)
+    answer = client.get("/api/search", params={"q": "nothing"})
+    assert (answer.status_code, answer.json()["matches"]) == (200, [])
+
+
+@pytest.mark.parametrize("text", ["", "<", "A" * 5000])
+def test_a_useless_search_is_refused_and_a_broken_source_is_said(client, monkeypatch, text):
+    monkeypatch.setattr("tools.search.cached_fetch", lambda *args: make_error("could not fetch", "Yahoo"))
+    answer = client.get("/api/search", params={"q": text})
+    assert answer.status_code == 400 and "A" * 50 not in answer.text
+    assert client.get("/api/search", params={"q": "fake"}).status_code == 503
+    assert client.get("/api/search").status_code == 422
+
+
+def test_typing_has_its_own_limit(client, monkeypatch):
+    monkeypatch.setattr(main, "REQUESTS_PER_MINUTE", 2)
+    client = TestClient(main.create_app([SITE], Jobs(None, "replay"), None))
+    monkeypatch.setattr(main, "search_stocks", lambda text: make_error("not enough data", "Yahoo"))
+    fake_check(monkeypatch, make_error("not enough data", "Yahoo"))
+    assert [client.get("/api/search?q=fake").status_code for _ in range(3)] == [200, 200, 429]
+    assert client.get("/api/stocks/FAKE").status_code == 404  # not 429
+
+
 def test_only_our_website_may_read_answers_in_a_browser(client):
     def allowed(origin):
         return client.get("/api/health", headers={"Origin": origin}).headers.get("access-control-allow-origin")

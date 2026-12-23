@@ -44,5 +44,6 @@ Short notes on why things are the way they are. Keep this under one page. All re
 - **The browser calls our API directly,** not through the website's server, because the request limits count per visitor.
 - **Colours for good and bad always come with a word,** so colour-blind readers miss nothing. The disclaimer stays on the screen.
 - **A report starts by itself only after a search on the site.** A shared link or a reload shows a button, because reports per day are limited.
+- **Company search:** Yahoo finds the names, Python sorts them (NSE, BSE, US) and compares the spelling after a typing mistake. No AI. A guess is only offered and never opened by itself, because a report on the wrong company would cost LLM requests.
 - **Figures stay visible if an agent's text was rejected,** because Python calculated them. The credit under the chart is asked for by its licence.
 - **CSS does the simple animations.** The Motion library only moves the tabs and is loaded while the agents work, so it never slows the page down.
