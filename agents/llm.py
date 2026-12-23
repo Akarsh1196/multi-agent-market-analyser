@@ -3,13 +3,18 @@
 import os
 from pathlib import Path
 
+import httpx
 from crewai import LLM
 from dotenv import load_dotenv
+from google.genai.errors import ServerError
 
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 DEFAULT_MODEL = "gemini/gemini-3.1-flash-lite"
 MAX_OUTPUT_TOKENS = 4000
-TIMEOUT_SECONDS = 30
+# In 7 practice reports, all 44 answers came within 4.5 seconds and 5 calls got none. So do not wait long, ask again.
+TIMEOUT_SECONDS = 15  # Google's minimum is 10
+# Too slow, a broken connection, or a problem of the service (error 5xx). The same question can work a moment later.
+TEMPORARY = (httpx.TransportError, ServerError)
 
 
 class MissingKey(Exception):

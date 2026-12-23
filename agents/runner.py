@@ -1,10 +1,12 @@
 """Run one CrewAI agent and make sure its answer has the right structure.
 
 Every agent returns:
-{"agent", "ok", "output", "error", "model", "llm_calls"}
+{"agent", "ok", "output", "error", "model", "llm_calls", "lost_calls"}
+A lost call is one that got no answer at all.
 """
 
 import re
+import time
 from collections.abc import Callable
 from typing import NamedTuple
 
@@ -12,8 +14,10 @@ from crewai import Agent, Crew, Task
 from pydantic import ValidationError
 
 from agents.budget import LimitReached
+from agents.llm import TEMPORARY
 
-MAX_TRIES = 2  # the first try, plus one retry if the structure is wrong
+MAX_TRIES = 2  # the first try, plus one more if the answer is wrong or never came
+PAUSE_SECONDS = 2  # before asking again when no answer came
 # An extra comma before a closing bracket. JSON text cannot contain a real line break, so a comma
 # followed by one is never inside the LLM's sentences. The last } is never inside them either.
 EXTRA_COMMA = re.compile(r",(?=\s*\n\s*[}\]]|\s*}$)")
@@ -35,8 +39,11 @@ class RuleBroken(ValueError):
     """An answer broke one of our rules. The message goes back to the LLM, so never put its own text in it."""
 
 
-def make_failure(name, error, model=None, llm_calls=0):
-    return {"agent": name, "ok": False, "output": None, "error": error, "model": model, "llm_calls": llm_calls}
+def make_failure(name, error, model=None, llm_calls=0, lost_calls=0):
+    return {
+        "agent": name, "ok": False, "output": None, "error": error,
+        "model": model, "llm_calls": llm_calls, "lost_calls": lost_calls,
+    }
 
 
 def _ask(role, goal, task, expected, llm):
@@ -61,13 +68,19 @@ def _find_json(text):
     return EXTRA_COMMA.sub("", text[text.find("{") : text.rfind("}") + 1])
 
 
+def _find_cause(error, kinds):
+    """CrewAI puts its own errors around the real one, so look inside. None if there is no error of these kinds."""
+    while error and not isinstance(error, kinds):
+        error = error.__cause__ or error.__context__
+    return error
+
+
 def _explain(error):
     """A short reason for the user. Full messages can contain internal details, so we hide them."""
-    cause = error
-    while cause:  # CrewAI puts its own errors around ours
-        if isinstance(cause, LimitReached):
-            return str(cause)
-        cause = cause.__cause__ or cause.__context__
+    if limit := _find_cause(error, LimitReached):
+        return str(limit)
+    if _find_cause(error, TEMPORARY):
+        return "the LLM was too slow or could not be reached, try again later"
     message = str(error).lower()
     if "429" in message or "resource_exhausted" in message or "rate limit" in message:
         return "the LLM usage limit was reached, try again later"
@@ -99,8 +112,9 @@ def try_once(job, llm, attempt=1, problem=None):
     """One LLM call. Returns (result, None) when finished, or (None, problem) when it should try again.
 
     problem is the reason why the last answer was rejected. The bad answer itself is not repeated,
-    because it may contain injected text.
+    because it may contain injected text. It is None if no answer came, because then there is nothing to fix.
     """
+    lost_calls = attempt - 1 if problem is None else 0
     expected = f"Only one JSON object, no other text, matching this JSON schema: {job.schema.model_json_schema()}"
     prompt = job.task + RULES
     if problem:
@@ -108,7 +122,12 @@ def try_once(job, llm, attempt=1, problem=None):
     try:
         answer = _ask(job.role, job.goal, prompt, expected, llm)
     except Exception as error:
-        return make_failure(job.name, _explain(error), llm.model, attempt), None
+        if _find_cause(error, TEMPORARY):
+            lost_calls += 1
+            if attempt < MAX_TRIES:
+                time.sleep(PAUSE_SECONDS)
+                return None, None
+        return make_failure(job.name, _explain(error), llm.model, attempt, lost_calls), None
     try:
         output = job.schema.model_validate_json(_find_json(answer))
         if job.check:
@@ -117,10 +136,10 @@ def try_once(job, llm, attempt=1, problem=None):
         problem = _describe_problem(error)
         if attempt < MAX_TRIES:
             return None, problem
-        return make_failure(job.name, f"agent failed: {problem}", llm.model, attempt), None
+        return make_failure(job.name, f"agent failed: {problem}", llm.model, attempt, lost_calls), None
     return {
         "agent": job.name, "ok": True, "output": output.model_dump(), "error": None,
-        "model": llm.model, "llm_calls": attempt,
+        "model": llm.model, "llm_calls": attempt, "lost_calls": lost_calls,
     }, None
 
 

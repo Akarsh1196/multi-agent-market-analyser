@@ -25,6 +25,7 @@ from agents.llm import get_llm
 from agents.manager_agent import DISCLAIMER, build_report
 from agents.numbers import without_name
 from analysis.sentiment import MODEL, ModelMissing, score_texts
+from evaluation.page import WORKED
 from evaluation.stamp import REPORTS_FOLDER, make_stamp, save
 from evaluation.stocks import load_stocks
 from tools.news import newest_age_days
@@ -41,6 +42,7 @@ METHOD = {
     "sentiment": {0, 1},
 }
 KINDS = ("decimals", "whole")
+ENDS = (*WORKED, "rejected", "no data", "service problem")
 PLANTED_PER_FIGURE = 20
 MORE_ADVICE = re.compile(
     r"\b(recommend\w*|target price|outperform\w*|good (?:time|investment)|(?:consider|start|avoid) (?:buying|selling)"
@@ -115,6 +117,8 @@ def check_figures(text, known):
 def describe_end(result):
     """How one agent's work ended."""
     if result["ok"]:
+        if result["lost_calls"]:
+            return "after a lost call"
         return "first try" if result["llm_calls"] == 1 else "second try"
     if result["llm_calls"] == 0:
         return "no data"
@@ -128,7 +132,8 @@ def check_report(report, seconds):
         text = all_text(result["output"])
         figures, unmatched = check_figures(without_name(text, report["company"]), known_numbers(name, report["data"]) if result["ok"] else [])
         agents[name] = {
-            "end": describe_end(result), "error": result["error"], "figures": figures, "unmatched": unmatched,
+            "end": describe_end(result), "error": result["error"], "lost_calls": result["lost_calls"],
+            "figures": figures, "unmatched": unmatched,
             "advice": [match[0].lower() for rule in (OPINION, MORE_ADVICE) for match in rule.finditer(text)],
         }
     return {
@@ -145,8 +150,9 @@ def summarize(reports):
     middle = {name: statistics.median(report[name] for report in reports) for name in ("requests", "tokens", "seconds")}
     return {
         "reports": len(reports),
-        "with_summary": sum(report["agents"]["manager"]["end"] in ("first try", "second try") for report in reports),
-        "ends": {end: ends.count(end) for end in ("first try", "second try", "rejected", "no data", "service problem")},
+        "with_summary": sum(report["agents"]["manager"]["end"] in WORKED for report in reports),
+        "ends": {end: ends.count(end) for end in ENDS},
+        "agents_with_lost_calls": sum(agent["lost_calls"] > 0 for agent in agents),
         "figures": figures,
         "without_advice_words": sum(not any(agent["advice"] for agent in report["agents"].values()) for report in reports),
         "with_disclaimer": sum(report["disclaimer"] for report in reports),
@@ -168,7 +174,7 @@ def run_stock(ticker):
     REPORTS_FOLDER.mkdir(parents=True, exist_ok=True)
     (REPORTS_FOLDER / f"{ticker}.json").write_text(json.dumps(report, indent=2, ensure_ascii=False, default=str))
     bad = {name: agent for name, agent in row["agents"].items()
-           if agent["unmatched"] or agent["advice"] or agent["end"] not in ("first try", "second try")}
+           if agent["unmatched"] or agent["advice"] or agent["end"] not in WORKED}
     print(f"  {ticker:13} {row['requests']} requests, {row['tokens']:,} tokens, {row['seconds']} s")
     for name, agent in bad.items():
         print(f"    look at {name}: {agent['error'] or ''} unmatched {agent['unmatched']} words {agent['advice']}")

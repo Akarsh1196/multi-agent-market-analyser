@@ -32,8 +32,8 @@ def test_planted_errors_show_where_the_check_is_weak():
     assert reports.plant_errors(["12.34 billion"], [12.34e9])[0] == 20
 
 
-def make_result(ok=True, calls=1, error=None, text="All calm."):
-    return {"ok": ok, "llm_calls": calls, "error": error, "output": {"overview": text} if ok else None}
+def make_result(ok=True, calls=1, error=None, text="All calm.", lost=0):
+    return {"ok": ok, "llm_calls": calls, "lost_calls": lost, "error": error, "output": {"overview": text} if ok else None}
 
 
 def make_report(**agents):
@@ -49,10 +49,11 @@ def test_summary_counts_every_kind_of_end():
     good = reports.check_report(make_report(technical=make_result(calls=2, text="It closed at 999.")), 10)
     bad = reports.check_report(make_report(
         risk=make_result(False, 0, "not enough data"), news=make_result(False, 2, "agent failed: wrong answer"),
-        manager=make_result(False, 1, "the LLM call failed (X)"), sentiment=make_result(text="We recommend it."),
+        manager=make_result(False, 2, "the LLM was too slow", lost=2), sentiment=make_result(text="We recommend it."),
+        technical=make_result(calls=2, lost=1),
     ), 20)
     summary = reports.summarize([good, bad])
-    assert summary["ends"] == {"first try": 8, "second try": 1, "rejected": 1, "no data": 1, "service problem": 1}
+    assert summary["ends"] == {"first try": 7, "second try": 1, "after a lost call": 1, "rejected": 1, "no data": 1, "service problem": 1}
     assert summary["figures"]["whole"] == {"figures": 1, "matched": 0, "planted": 20, "noticed": 20}
     assert summary["with_summary"] == 1 and summary["without_advice_words"] == 1 and summary["with_disclaimer"] == 2
     assert summary["median"] == {"requests": 3, "tokens": 900, "seconds": 15}
@@ -60,6 +61,7 @@ def test_summary_counts_every_kind_of_end():
               "reports": [good, bad]}
     text = page.make_page(dict.fromkeys(page.SECTIONS) | {"reports": result})
     assert "| Agent answers accepted | 9 of 10 (90%) |" in text and text.count("Not run yet.") == 3
+    assert "| First answers accepted | 8 of 10 (80%) |" in text and "| Agents with an unanswered LLM call that still finished | 1 of 2 (50%) |" in text
     assert "| FAKE | 3 of 6 | 0 | recommend | 20 |" in text
 
 

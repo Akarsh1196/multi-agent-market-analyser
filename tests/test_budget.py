@@ -9,6 +9,7 @@ from agents.budget import PER_MINUTE, Budget, LimitReached, Pace
 from agents.runner import Job, run_job
 from agents.schemas import RiskOutput
 
+STATUS = {403: "PERMISSION_DENIED", 429: "RESOURCE_EXHAUSTED", 503: "UNAVAILABLE", 504: "DEADLINE_EXCEEDED"}
 GOOD = json.dumps(dict.fromkeys(["overview", "volatility", "drawdown", "beta"], "No figures here."))
 
 
@@ -68,13 +69,16 @@ def test_pace_stops_when_the_break_is_long(clock):
 
 @pytest.fixture
 def internet(monkeypatch, clock):
-    """Real CrewAI and Google code with a fake network. Returns the list of answers to give."""
+    """Real CrewAI and Google code with a fake network. Returns the list of answers to give: (status, text) or an error."""
     answers = []
 
     def send(self, request):
-        status, text = answers.pop(0)
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        status, text = answer
         details = [{"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": text}] if text else []
-        body = {"error": {"code": status, "message": "quota", "status": "RESOURCE_EXHAUSTED", "details": details}}
+        body = {"error": {"code": status, "message": "secret detail", "status": STATUS.get(status), "details": details}}
         if status == 200:
             body = {
                 "candidates": [{"content": {"role": "model", "parts": [{"text": text}]}, "finishReason": "STOP"}],
@@ -119,6 +123,28 @@ def test_long_break_stops_at_once(internet, clock):
     budget = Budget(llm.get_llm)
     assert run(budget)["error"] == "the LLM usage limit was reached, try again in about 46 minutes"
     assert budget.calls == {"risk": 1} and clock.slept == []
+
+
+@pytest.mark.parametrize("lost", [httpx.ReadTimeout("slow"), httpx.ConnectError("no line"), (503, ""), (504, "")], ids=str)
+def test_a_call_without_an_answer_is_sent_once_more(internet, lost):
+    internet += [lost, (200, GOOD)]
+    budget = Budget(llm.get_llm)
+    answer = run(budget)
+    assert answer["ok"] and answer["lost_calls"] == 1 and budget.calls == {"risk": 2}
+
+
+def test_two_calls_without_an_answer_end_the_agent(internet):
+    internet += [httpx.ReadTimeout("secret detail"), (503, ""), (200, GOOD)]
+    budget = Budget(llm.get_llm)
+    answer = run(budget)
+    assert answer["error"] == "the LLM was too slow or could not be reached, try again later"
+    assert answer["lost_calls"] == 2 and budget.calls == {"risk": 2}  # never a third request
+
+
+def test_a_refused_key_is_not_tried_again(internet):
+    internet += [(403, ""), (200, GOOD)]
+    budget = Budget(llm.get_llm)
+    assert run(budget)["error"] == "the LLM call failed (RuntimeError)" and budget.calls == {"risk": 1}
 
 
 @pytest.mark.parametrize("limits", [{"max_calls": 3}, {"max_tokens": 100}])
