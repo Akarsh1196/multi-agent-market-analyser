@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { LiveReport } from "@/components/live-report";
+import { Problem } from "@/components/problem";
+import { SearchBox } from "@/components/search-box";
 import { type Answer, getStock, type Stock } from "@/lib/api";
 import { asSentence, describeAge, exchangeName } from "@/lib/format";
 
@@ -25,19 +27,14 @@ export function StockSkeleton() {
   );
 }
 
-type ProblemProps = { ticker?: string; title: string; text: string; onRetry?: () => void };
-
-function Problem({ ticker, title, text, onRetry }: ProblemProps) {
+/** The search box comes with the answer and not before it, so that a report never pushes it down. */
+function WithSearch({ children }: { children: React.ReactNode }) {
   return (
-    <div role="alert" className="max-w-2xl rounded-lg border border-l-4 border-l-destructive bg-card p-5">
-      {ticker && <p className="mb-1 font-mono">{ticker}</p>}
-      <h1 className="text-xl font-semibold">{title}</h1>
-      <p className="mt-1 text-muted-foreground">{text}</p>
-      {onRetry && (
-        <Button variant="outline" className="mt-4 h-11 px-4 text-base" onClick={onRetry}>
-          Try again
-        </Button>
-      )}
+    <div className="flex flex-col gap-12">
+      {children}
+      <div className="max-w-2xl">
+        <SearchBox label="Look up another stock" />
+      </div>
     </div>
   );
 }
@@ -45,7 +42,13 @@ function Problem({ ticker, title, text, onRetry }: ProblemProps) {
 /** ticker is null if the address does not hold a valid one. */
 export function StockView({ ticker }: { ticker: string | null }) {
   const [attempt, setAttempt] = useState(0);
-  if (!ticker) return <Problem title={HEADINGS[400]} text="Try something like TCS.NS or AAPL." />;
+  if (!ticker) {
+    return (
+      <WithSearch>
+        <Problem title={HEADINGS[400]} text="Try something like TCS.NS or AAPL." />
+      </WithSearch>
+    );
+  }
   // A new key starts again from the loading state, for a new stock and for a new attempt.
   return <LoadedStock key={`${ticker} ${attempt}`} ticker={ticker} onRetry={() => setAttempt(attempt + 1)} />;
 }
@@ -66,29 +69,33 @@ function LoadedStock({ ticker, onRetry }: { ticker: string; onRetry: () => void 
   const { answer, receivedAt } = result;
   if (!answer.ok) {
     return (
-      <Problem
-        ticker={ticker}
-        title={HEADINGS[answer.status] ?? "Something went wrong"}
-        text={asSentence(answer.message)}
-        onRetry={WORTH_RETRYING.includes(answer.status) ? onRetry : undefined}
-      />
+      <WithSearch>
+        <Problem
+          ticker={ticker}
+          title={HEADINGS[answer.status] ?? "Something went wrong"}
+          text={asSentence(answer.message)}
+          onRetry={WORTH_RETRYING.includes(answer.status) ? onRetry : undefined}
+        />
+      </WithSearch>
     );
   }
   const stock = answer.data;
   return (
-    <div className="animate-rise">
-      <p className="font-mono text-lg">{stock.ticker}</p>
-      <h1 className="mt-1 text-title font-semibold">{stock.name}</h1>
-      <p className="mt-3 text-muted-foreground">
-        {[stock.exchange && exchangeName(stock.exchange), stock.currency].filter(Boolean).join(", ")}
-      </p>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Source: {stock.source}, fetched{" "}
-        <time dateTime={stock.fetched_at}>{describeAge(stock.fetched_at, receivedAt)}</time>
-      </p>
-      <p className="mt-10 max-w-2xl rounded-lg border border-dashed border-input p-5">
-        Planned: the live report of the six agents will appear here.
-      </p>
-    </div>
+    <WithSearch>
+      <div className="animate-rise">
+        <p className="font-mono text-lg">{stock.ticker}</p>
+        <h1 className="mt-1 text-title font-semibold">{stock.name}</h1>
+        <p className="mt-3 text-muted-foreground">
+          {[stock.exchange && exchangeName(stock.exchange), stock.currency].filter(Boolean).join(", ")}
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Source: {stock.source}, fetched{" "}
+          <time dateTime={stock.fetched_at}>{describeAge(stock.fetched_at, receivedAt)}</time>
+        </p>
+        <div className="mt-8">
+          <LiveReport ticker={stock.ticker} />
+        </div>
+      </div>
+    </WithSearch>
   );
 }

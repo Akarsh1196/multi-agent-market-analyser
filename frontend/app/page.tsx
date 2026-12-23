@@ -1,9 +1,9 @@
-import Link from "next/link";
+import { ExampleLink } from "@/components/example-link";
 import { SearchBox } from "@/components/search-box";
 import { Team } from "@/components/team";
-import { stockPath } from "@/lib/ticker";
 
-const EXAMPLES = ["TCS.NS", "HDFCBANK.NS", "AAPL"];
+// All three have a saved report, so they also work in replay mode.
+const EXAMPLES = ["TCS.NS", "HDFCBANK.NS", "JPM"];
 
 export default function Home() {
   return (
@@ -21,13 +21,7 @@ export default function Home() {
           <p className="mt-4 flex flex-wrap items-center gap-2 text-sm">
             Try one:
             {EXAMPLES.map((ticker) => (
-              <Link
-                key={ticker}
-                href={stockPath(ticker)}
-                className="flex h-9 items-center rounded-lg border border-input px-3 font-mono transition-colors hover:bg-accent"
-              >
-                {ticker}
-              </Link>
+              <ExampleLink key={ticker} ticker={ticker} />
             ))}
           </p>
         </div>

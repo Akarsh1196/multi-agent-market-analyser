@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { wantReport } from "@/lib/report";
 import { parseTicker, stockPath } from "@/lib/ticker";
 
 export function SearchBox({ label = "Stock ticker" }: { label?: string }) {
@@ -19,6 +20,7 @@ export function SearchBox({ label = "Stock ticker" }: { label?: string }) {
     const ticker = parseTicker(text);
     if (ticker) {
       setError(null);
+      wantReport(ticker);
       router.push(stockPath(ticker));
       return;
     }
