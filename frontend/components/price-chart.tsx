@@ -3,9 +3,10 @@
 import type { IChartApi, ISeriesApi } from "lightweight-charts";
 import { useEffect, useRef, useState } from "react";
 import { Problem } from "@/components/problem";
-import { type Answer, getPrices, type PriceHistory } from "@/lib/api";
+import type { PriceHistory } from "@/lib/api";
 import { asSentence, describeAge, formatDay, formatNumber } from "@/lib/format";
 import { type DayValues, firstIndex, joinDays, monthEnds, type Range, RANGES } from "@/lib/prices";
+import type { Received } from "@/lib/use-answer";
 import { cn } from "@/lib/utils";
 
 const LINES = [
@@ -15,24 +16,10 @@ const LINES = [
 ] as const;
 const FRAME = "min-h-124 rounded-lg border bg-card p-5 sm:min-h-128";
 
-export function PriceChart({ ticker }: { ticker: string }) {
-  const [attempt, setAttempt] = useState(0);
-  return <LoadedPrices key={`${ticker} ${attempt}`} ticker={ticker} onRetry={() => setAttempt(attempt + 1)} />;
-}
+type PriceChartProps = { received: Received<PriceHistory> | null; onRetry: () => void };
 
-function LoadedPrices({ ticker, onRetry }: { ticker: string; onRetry: () => void }) {
-  const [result, setResult] = useState<{ answer: Answer<PriceHistory>; receivedAt: number } | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getPrices(ticker, controller.signal).then(
-      (answer) => setResult({ answer, receivedAt: Date.now() }),
-      () => {}, // it only throws when we stopped it ourselves
-    );
-    return () => controller.abort();
-  }, [ticker]);
-
-  if (!result) {
+export function PriceChart({ received, onRetry }: PriceChartProps) {
+  if (!received) {
     return (
       <div role="status" className={cn(FRAME, "animate-pulse")}>
         <span className="sr-only">Loading the prices</span>
@@ -41,7 +28,7 @@ function LoadedPrices({ ticker, onRetry }: { ticker: string; onRetry: () => void
       </div>
     );
   }
-  const { answer, receivedAt } = result;
+  const { answer, receivedAt } = received;
   if (!answer.ok) {
     return <Problem heading="h2" title="No price chart" text={asSentence(answer.message)} onRetry={answer.status === 404 ? undefined : onRetry} />;
   }
@@ -65,7 +52,7 @@ function Prices({ prices, receivedAt }: { prices: PriceHistory; receivedAt: numb
             <button
               key={item.label}
               type="button"
-              aria-label={item.name}
+              aria-label={`${item.label}: ${item.name}`}
               aria-pressed={item === range}
               onClick={() => setRange(item)}
               className="h-11 min-w-11 cursor-pointer rounded-md px-3 text-sm font-medium transition-colors hover:bg-accent aria-pressed:bg-foreground aria-pressed:text-background"
@@ -174,7 +161,7 @@ function Canvas({ days, range, onPoint }: CanvasProps) {
   }, [chart, days, range]);
 
   if (isBroken) return <p className="mt-4 h-64 text-muted-foreground sm:h-80">The chart could not be loaded. The table below has the prices.</p>;
-  return <div ref={box} aria-hidden="true" className="mt-4 h-64 sm:h-80" />;
+  return <div ref={box} role="group" aria-label="Price chart. The table below has the same lines in numbers." className="mt-4 h-64 sm:h-80" />;
 }
 
 /** The same lines as numbers, for screen readers and for everybody who prefers a table. */
