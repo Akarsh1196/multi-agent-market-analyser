@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { LiveReport } from "@/components/live-report";
+import { PriceChart } from "@/components/price-chart";
 import { Problem } from "@/components/problem";
 import { SearchBox } from "@/components/search-box";
 import { type Answer, getStock, type Stock } from "@/lib/api";
@@ -92,7 +93,8 @@ function LoadedStock({ ticker, onRetry }: { ticker: string; onRetry: () => void 
           Source: {stock.source}, fetched{" "}
           <time dateTime={stock.fetched_at}>{describeAge(stock.fetched_at, receivedAt)}</time>
         </p>
-        <div className="mt-8">
+        <div className="mt-8 flex flex-col gap-10">
+          <PriceChart ticker={stock.ticker} />
           <LiveReport ticker={stock.ticker} />
         </div>
       </div>

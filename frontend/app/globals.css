@@ -72,6 +72,12 @@
   --positive: oklch(0.49 0.105 165);
   --negative: oklch(0.52 0.18 29);
   --mixed: oklch(0.49 0.09 265);
+  /* The chart is drawn on a canvas, which needs hex colours. Checked for colour-blind readers. */
+  --chart-price: #257de0;
+  --chart-average-50: #f47230;
+  --chart-average-200: #00b894;
+  --chart-text: #4f5e62;
+  --chart-grid: #e0e8e9;
   --radius: 0.5rem;
 }
 
@@ -94,6 +100,12 @@
   --positive: oklch(0.79 0.13 165);
   --negative: oklch(0.75 0.14 30);
   --mixed: oklch(0.77 0.09 265);
+  /* The chart is drawn on a canvas, which needs hex colours. Checked for colour-blind readers. */
+  --chart-price: #338ced;
+  --chart-average-50: #e76624;
+  --chart-average-200: #00a888;
+  --chart-text: #9eacae;
+  --chart-grid: #212e31;
 }
 
 @layer base {

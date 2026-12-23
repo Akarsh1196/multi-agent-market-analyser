@@ -11,6 +11,18 @@ export type Stock = {
   fetched_at: string;
 };
 
+export type Point = { date: string; value: number };
+
+/** About two years of daily prices, the oldest first. */
+export type PriceHistory = {
+  currency: string | null;
+  rows: { date: string; close: number }[]; // the API also sends open, high, low and volume
+  average_50: Point[]; // empty if the stock is too young
+  average_200: Point[];
+  source: string;
+  fetched_at: string;
+};
+
 /** A report that runs in the background. Its messages come from messagesUrl(id). */
 export type StartedReport = {
   id: string;
@@ -44,6 +56,10 @@ async function ask<T>(path: string, signal: AbortSignal, options: RequestInit = 
 
 export function getStock(ticker: string, signal: AbortSignal) {
   return ask<Stock>(`/api/stocks/${encodeURIComponent(ticker)}`, signal);
+}
+
+export function getPrices(ticker: string, signal: AbortSignal) {
+  return ask<PriceHistory>(`/api/stocks/${encodeURIComponent(ticker)}/prices`, signal);
 }
 
 export function startReport(ticker: string, signal: AbortSignal) {
