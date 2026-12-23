@@ -1,7 +1,10 @@
 "use client";
 
 import { ExternalLinkIcon } from "lucide-react";
+import { domMax, LazyMotion, MotionConfig } from "motion/react";
+import * as m from "motion/react-m";
 import { Tabs } from "radix-ui";
+import { useState } from "react";
 import { Direction } from "@/components/direction";
 import { Tags } from "@/components/tags";
 import { ANALYSTS, type AnalystId } from "@/lib/agents";
@@ -12,29 +15,48 @@ import { cn } from "@/lib/utils";
 
 /** One panel per agent: the calculated figures, the explanation, and the headlines behind it. */
 export function Panels({ report }: { report: LiveReport }) {
+  const [{ id: open, from }, setOpen] = useState<{ id: AnalystId; from: number }>({ id: ANALYSTS[0].id, from: 0 });
+
+  function change(id: string) {
+    const place = (name: string) => ANALYSTS.findIndex((agent) => agent.id === name);
+    // The new panel comes from the side where its tab is.
+    setOpen({ id: id as AnalystId, from: place(id) > place(open) ? 24 : -24 });
+  }
+
   return (
     <section aria-labelledby="details">
       <h3 id="details" className="text-lg font-semibold">
         Details from each agent
       </h3>
-      <Tabs.Root defaultValue={ANALYSTS[0].id} className="mt-3 rounded-lg border bg-card">
-        <Tabs.List aria-labelledby="details" className="flex overflow-x-auto border-b px-2">
-          {ANALYSTS.map((agent) => (
-            <Tabs.Trigger
-              key={agent.id}
-              value={agent.id}
-              className="h-12 shrink-0 cursor-pointer border-b-3 border-transparent px-3 font-medium text-muted-foreground -outline-offset-2 transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-foreground"
-            >
-              {agent.name}
-            </Tabs.Trigger>
-          ))}
-        </Tabs.List>
-        {ANALYSTS.map((agent) => (
-          <Tabs.Content key={agent.id} value={agent.id} className="p-5 -outline-offset-2">
-            <Panel id={agent.id} report={report} />
-          </Tabs.Content>
-        ))}
-      </Tabs.Root>
+      <LazyMotion features={domMax} strict>
+        <MotionConfig reducedMotion="user" transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}>
+          <Tabs.Root value={open} onValueChange={change} className="mt-3 overflow-hidden rounded-lg border bg-card">
+            <Tabs.List asChild aria-labelledby="details">
+              <m.div layoutScroll className="flex overflow-x-auto border-b px-1 max-sm:justify-between sm:px-2">
+                {ANALYSTS.map((agent) => (
+                  <Tabs.Trigger
+                    key={agent.id}
+                    value={agent.id}
+                    // On a very narrow phone the last tab is partly hidden.
+                    onFocus={(event) => event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })}
+                    className="relative h-12 shrink-0 cursor-pointer px-1 text-[0.8125rem] font-medium text-muted-foreground -outline-offset-2 transition-colors hover:text-foreground data-[state=active]:text-foreground sm:px-3 sm:text-base"
+                  >
+                    {agent.name}
+                    {agent.id === open && <m.span layoutId="open-tab" className="absolute inset-x-0 bottom-0 h-0.75 bg-primary" />}
+                  </Tabs.Trigger>
+                ))}
+              </m.div>
+            </Tabs.List>
+            {ANALYSTS.map((agent) => (
+              <Tabs.Content key={agent.id} value={agent.id} className="p-5 -outline-offset-2">
+                <m.div initial={from !== 0 && { opacity: 0, x: from }} animate={{ opacity: 1, x: 0 }}>
+                  <Panel id={agent.id} report={report} />
+                </m.div>
+              </Tabs.Content>
+            ))}
+          </Tabs.Root>
+        </MotionConfig>
+      </LazyMotion>
     </section>
   );
 }

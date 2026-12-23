@@ -7,6 +7,12 @@ const KEY = "theme";
 
 /** Both icons are on the page and CSS shows the right one, so nothing flickers while the page loads. */
 export function ThemeToggle() {
+  function change() {
+    // The whole page fades at once. A browser that cannot do that switches without a fade.
+    if (document.startViewTransition) document.startViewTransition(toggle);
+    else toggle();
+  }
+
   function toggle() {
     const isDark = document.documentElement.classList.toggle("dark");
     try {
@@ -17,7 +23,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <Button variant="ghost" size="icon" className="size-11" onClick={toggle} aria-label="Switch between dark and light mode">
+    <Button variant="ghost" size="icon" className="size-11" onClick={change} aria-label="Switch between dark and light mode">
       <MoonIcon className="size-5 dark:hidden" />
       <SunIcon className="hidden size-5 dark:block" />
     </Button>
