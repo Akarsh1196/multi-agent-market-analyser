@@ -8,6 +8,7 @@ from tools.text import clean_text
 
 # LLM answers are based on untrusted text, so they are cleaned before anyone sees them.
 ShortText = Annotated[str, Field(max_length=120), AfterValidator(clean_text), Field(min_length=3)]
+Name = Annotated[str, Field(max_length=80), AfterValidator(clean_text), Field(min_length=1)]
 LongText = Annotated[
     str, Field(max_length=800), AfterValidator(lambda text: clean_text(text, max_length=800)), Field(min_length=10)
 ]
@@ -56,8 +57,19 @@ class FundamentalsOutput(BaseModel):
     margins: LongText
 
 
+class Subject(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    headline_number: int
+    company: Name
+
+
 class SentimentOutput(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+    # The first field, so the LLM decides this before it writes. Only for our check, so it is left out of the result.
+    subjects: list[Subject] = Field(max_length=30, exclude=True, description=(
+        "For every headline labelled positive or negative: the company that this good or bad news is about"))
 
     overview: LongText
     positive: LongText

@@ -134,3 +134,15 @@ def test_a_small_debt_does_not_look_like_zero():
 def test_no_debt_is_only_accepted_if_true(words, debt, ok):
     analysis = get_analysis(make_fundamentals(total_debt=debt))
     assert run_fundamentals_agent("Fake Motors", analysis, FakeLLM(make_answer(words), make_answer(words)))["ok"] is ok
+
+
+@pytest.mark.parametrize("words, ok", [
+    ("Its liabilities exceed its assets.", False), ("The company owes more than it owns.", False),
+    ("It has many assets.", False), ("It owns less than the company owes.", False),
+    ("Price-to-book compares the price with net assets, what the company owns minus what it owes.", True),
+])
+def test_claims_about_totals_that_we_never_gave_are_rejected(words, ok):
+    analysis = get_analysis(make_fundamentals(debt_to_equity=0.84))
+    llm = FakeLLM(make_answer(words), make_answer(words))
+    assert run_fundamentals_agent("Fake Motors", analysis, llm)["ok"] is ok
+    assert ok or "the facts do not give them" in llm.prompts[1]
