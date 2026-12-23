@@ -13,7 +13,7 @@ Short notes on why things are the way they are. Keep this under one page. All re
 - **"Slower growth"** means at least 1 point below the average (not tuned).
 
 ## LLM and agents
-- **Gemini free tier:** 15 requests a minute, 500 a day. One report may use 12 requests or 40,000 tokens. Short limits are waited for, long ones stop the report.
+- **Gemini free tier:** 15 requests a minute, 500 a day. One report may use 12 requests or 40,000 tokens. Short limits are waited for, long ones stop the report. A call without an answer after 20 seconds is sent once more, within the two calls of each agent.
 - **Python finds where the areas agree** (`analysis/signals.py`). When the LLM had to find it, 9 of 12 answers failed.
 - **The Manager exists twice:** plain Python (default) and LangGraph, with the same report.
 - **Checked in code, because the prompt alone was not enough:** JSON structure, figures and their direction, advice words, slower growth, bad news inside mixed headlines, and claims about total assets or liabilities, which we never give. One retry, then "agent failed".
