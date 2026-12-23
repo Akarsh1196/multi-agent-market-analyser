@@ -10,8 +10,11 @@ from analysis.sentiment import get_sentiment
 from analysis.signals import ENOUGH_HEADLINES
 from analysis.technical import get_technical
 from tools.fundamentals import get_fundamentals
-from tools.news import OLD_NEWS_DAYS, get_news, newest_age_days
+from tools.news import OLD_NEWS_DAYS, days_since, get_news, newest_age_days
 from tools.prices import get_prices
+
+OLD_PRICE_DAYS = 7  # longer than a weekend with holidays, so the stock is probably not traded now
+OLD_QUARTER_DAYS = 270  # even companies that report only twice a year have newer numbers than this
 
 # The order used in the report.
 RUNNERS = {
@@ -66,12 +69,28 @@ def run_team(company, data, budget, on_done=None):
     return in_order(results)
 
 
+def _find_old_figures(data):
+    """Warnings about old prices and company numbers. The LLM cannot notice this, because it does not know the date."""
+    warnings = []
+    last_date = next((data[name]["data"]["last_date"] for name in ("technical", "risk") if data[name]["ok"]), None)
+    if last_date and (days := days_since(last_date)) > OLD_PRICE_DAYS:
+        warnings.append(f"The prices are not recent: the last one is from {last_date}, {days} days ago.")
+    if data["fundamentals"]["ok"]:
+        quarter = data["fundamentals"]["data"]["latest_quarter"]
+        if not quarter:
+            warnings.append("The company numbers have no date, so they may be old.")
+        elif (days := days_since(quarter)) > OLD_QUARTER_DAYS:
+            warnings.append(f"The company numbers are not recent: the last quarter ended on {quarter}, {days} days ago.")
+    return warnings
+
+
 def find_warnings(data, results):
     """Weak points of this report. Python writes them, so the LLM cannot leave them out."""
     warnings = [
         f"The {name.capitalize()} agent could not run: {result['error']}"
         for name, result in results.items() if not result["ok"]
     ]
+    warnings += _find_old_figures(data)
     if data["news"]["ok"]:
         days = newest_age_days(data["news"]["data"]["headlines"])
         if days is None or days > OLD_NEWS_DAYS:

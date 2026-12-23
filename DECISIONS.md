@@ -11,6 +11,7 @@ Short notes on why things are the way they are. Keep this under one page. All re
 - **All numbers are plain maths** in `analysis/`. The LLM only explains them.
 - **The stock's biggest fall is compared with the index on the same dates.** These are the stock's worst dates, so the index looks calmer.
 - **"Slower growth"** means at least 1 point below the average (not tuned).
+- **Old data gets a warning:** news after 14 days, prices after 7, company numbers after 270. Yahoo still gives numbers from 2021 for Future Retail.
 
 ## LLM and agents
 - **Gemini free tier:** 15 requests a minute, 500 a day. One report may use 12 requests or 40,000 tokens. Short limits are waited for, long ones stop the report. A call without an answer after 15 seconds is sent once more, within the two calls of each agent. In 6 practice reports this saved 4 of 4 such agents.

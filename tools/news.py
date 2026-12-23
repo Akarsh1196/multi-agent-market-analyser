@@ -61,13 +61,14 @@ def _read_date(value):
         return None
 
 
+def days_since(day):
+    return max(0, (datetime.now(timezone.utc).date() - date.fromisoformat(day)).days)
+
+
 def newest_age_days(headlines):
     """How many days old the newest headline is, or None if no headline has a date."""
     dates = [item["date"] for item in headlines if item["date"]]
-    if not dates:
-        return None
-    today = datetime.now(timezone.utc).date()
-    return max(0, (today - date.fromisoformat(max(dates))).days)
+    return days_since(max(dates)) if dates else None
 
 
 def read_item(item):

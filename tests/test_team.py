@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
 from agents import team
@@ -19,6 +21,16 @@ def runners(monkeypatch):
 
 
 DATA = dict.fromkeys(["technical", "fundamentals", "risk", "news", "sentiment"])
+FAILED = {"ok": False, "data": None}
+
+
+def make_data(**areas):
+    """The given areas worked, the others failed."""
+    return dict.fromkeys(DATA, FAILED) | {name: {"ok": True, "data": data} for name, data in areas.items()}
+
+
+def days_ago(days):
+    return str(datetime.now(timezone.utc).date() - timedelta(days=days))
 
 
 def test_all_agents_run_and_keep_their_order(runners):
@@ -40,7 +52,7 @@ def test_one_crash_does_not_stop_the_others(runners):
 def test_warnings_name_failures_old_news_and_the_single_source(monkeypatch):
     monkeypatch.setattr(team, "newest_age_days", lambda headlines: 40)
     news = make_news("One", "Two")
-    data = {**dict.fromkeys(DATA, {"ok": True}), "news": news, "sentiment": news}
+    data = make_data(fundamentals={"latest_quarter": days_ago(80)}) | {"news": news, "sentiment": news}
     results = {name: make_result(name) for name in DATA} | {"risk": make_failure("risk", "no prices")}
     text = "\n".join(team.find_warnings(data, results))
     assert "The Risk agent could not run: no prices" in text
@@ -50,13 +62,33 @@ def test_warnings_name_failures_old_news_and_the_single_source(monkeypatch):
 
 def test_recent_news_gives_no_age_warning(monkeypatch):
     monkeypatch.setattr(team, "newest_age_days", lambda headlines: 2)
-    failed = {"ok": False}
-    data = {"news": make_news("One"), "sentiment": failed, "fundamentals": failed}
-    assert team.find_warnings(data, {}) == []
+    assert team.find_warnings(make_data() | {"news": make_news("One")}, {}) == []
 
 
 def test_ten_headlines_are_not_called_only(monkeypatch):
     monkeypatch.setattr(team, "newest_age_days", lambda headlines: 2)
     news = make_news(*["One"] * 10)
-    warning = team.find_warnings({"news": news, "sentiment": news, "fundamentals": {"ok": False}}, {})[0]
+    warning = team.find_warnings(make_data() | {"news": news, "sentiment": news}, {})[0]
     assert "comes from 10 headlines." in warning
+
+
+@pytest.mark.parametrize("area", ["technical", "risk"])
+@pytest.mark.parametrize("days, warns", [(0, False), (7, False), (8, True)])
+def test_old_prices_are_named(area, days, warns):
+    warnings = team.find_warnings(make_data(**{area: {"last_date": days_ago(days)}}), {})
+    assert warnings == ([f"The prices are not recent: the last one is from {days_ago(8)}, 8 days ago."] if warns else [])
+
+
+def test_old_prices_are_named_only_once():
+    old = {"last_date": days_ago(30)}
+    assert len(team.find_warnings(make_data(technical=old, risk=old), {})) == 1
+
+
+@pytest.mark.parametrize("quarter, expected", [
+    (days_ago(270), []),
+    (days_ago(271), [f"The company numbers are not recent: the last quarter ended on {days_ago(271)}, 271 days ago."]),
+    (None, ["The company numbers have no date, so they may be old."]),
+])
+def test_old_company_numbers_are_named(quarter, expected):
+    warnings = team.find_warnings(make_data(fundamentals={"latest_quarter": quarter}), {})
+    assert warnings[:-1] == expected and "one source" in warnings[-1]
