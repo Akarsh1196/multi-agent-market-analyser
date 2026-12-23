@@ -11,14 +11,27 @@ export type Stock = {
   fetched_at: string;
 };
 
+/** A report that runs in the background. Its messages come from messagesUrl(id). */
+export type StartedReport = {
+  id: string;
+  ticker: string;
+  company: string;
+  mode: "live" | "replay";
+  started_at: string;
+  reused: boolean;
+};
+
 /** status 0 means that there was no answer at all. */
 export type Answer<T> = { ok: true; data: T } | { ok: false; status: number; message: string };
 
-async function get<T>(path: string, signal: AbortSignal): Promise<Answer<T>> {
+async function ask<T>(path: string, signal: AbortSignal, options: RequestInit = {}): Promise<Answer<T>> {
   let response: Response;
   let body: unknown;
   try {
-    response = await fetch(API_URL + path, { signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]) });
+    response = await fetch(API_URL + path, {
+      ...options,
+      signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+    });
     body = await response.json();
   } catch (error) {
     if (signal.aborted) throw error; // the visitor left the page, so nobody is waiting
@@ -30,5 +43,14 @@ async function get<T>(path: string, signal: AbortSignal): Promise<Answer<T>> {
 }
 
 export function getStock(ticker: string, signal: AbortSignal) {
-  return get<Stock>(`/api/stocks/${encodeURIComponent(ticker)}`, signal);
+  return ask<Stock>(`/api/stocks/${encodeURIComponent(ticker)}`, signal);
+}
+
+export function startReport(ticker: string, signal: AbortSignal) {
+  const headers = { "Content-Type": "application/json" };
+  return ask<StartedReport>("/api/reports", signal, { method: "POST", headers, body: JSON.stringify({ ticker }) });
+}
+
+export function messagesUrl(reportId: string) {
+  return `${API_URL}/api/reports/${encodeURIComponent(reportId)}/messages`;
 }
