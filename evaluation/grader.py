@@ -12,6 +12,9 @@ Two rules turn these answers into a verdict. Both are worked out from the same a
 - "strict": a summary is also wrong if any claim is "borderline", which catches things the facts never mention.
 The rule is chosen on the dev half (RULE below), and only then measured once on the test half.
 
+If an agent failed but Python's figures for it are still in the facts, one line says that its written analysis is
+missing. Without it, the judge flagged correct sentences about a missing part in 2 of the 6 right practice texts.
+
 The two texts of a pair get exactly the same facts, with the same data marker around the headlines.
 
 It needs its own environment, because DeepEval needs older versions of some packages than our app:
@@ -19,7 +22,8 @@ It needs its own environment, because DeepEval needs older versions of some pack
     make grader-dev     the dev half, about 25 to 30 requests
 The judge is a stronger Gemini model than the one that writes the reports, and each model has its own daily limit.
 The free limit of the default judge is 20 requests a day, so one half takes two days. A run stops cleanly at the limit,
-and the next day `--resume` keeps the texts already graded and grades the rest.
+and the next day `--resume` keeps the texts already graded and grades the rest. A practice text is graded again if its
+facts have changed.
 """
 
 import argparse
@@ -86,9 +90,27 @@ def summary_text(output):
     return "\n\n".join(output.values())
 
 
+def explain_missing(facts):
+    """Say it where an agent could not run but its figures are there. Otherwise nothing seems to be missing."""
+    weak_points = next((fact for fact in facts if fact.startswith("WEAK POINTS")), "")
+    explained = []
+    for fact in facts:
+        title, _, figures = fact.partition("\n")
+        agent = f"The {title.capitalize()} agent"
+        if f"\n{agent} could not run" in weak_points:
+            fact = f"{title}\n{agent} could not run, so its written analysis is missing. Python's figures are:\n{figures}"
+        explained.append(fact)
+    return explained
+
+
 def make_context(facts):
     """The facts for the judge. Headlines come from the internet, so they are marked as data, as in our agents."""
-    return [wrap_untrusted(fact) if fact.startswith("HEADLINES") else fact for fact in facts]
+    return [wrap_untrusted(fact) if fact.startswith("HEADLINES") else fact for fact in explain_missing(facts)]
+
+
+def fingerprint(facts):
+    """A short code that changes when the facts change."""
+    return hashlib.sha256("\n\n".join(facts).encode()).hexdigest()[:12]
 
 
 def decide(verdicts, rule):
@@ -163,13 +185,24 @@ def latest_run(half, judge, folder=None):
     return None
 
 
-def carry_over(run, half, judge, commit):
-    """The texts an earlier run graded, to keep when resuming. A broken text is graded again."""
+def carry_over(run, half, judge, commit, cases):
+    """The texts an earlier run graded, to keep when resuming. A broken text, or one with other facts, is graded again."""
     if run is None:
         sys.exit(f"[FAILED] there is no earlier run of the {half} half with {judge} to resume")
     if half == "test" and run["commit"] != commit:
         sys.exit("[STOPPED] the earlier test run was made on another commit, so the two parts would not be one test")
-    return [result for result in run["results"] if not result["error"]]
+    facts = {case["id"]: case["facts"] for case in cases}
+    kept = []
+    for result in run["results"]:
+        if result["error"] or result["id"] not in facts:
+            continue
+        # Runs before 2026-12-24 saved no fingerprint. They used the facts without the line of explain_missing.
+        used = result.get("facts") or fingerprint(facts[result["id"]])
+        if used == fingerprint(explain_missing(facts[result["id"]])):
+            kept.append(result)
+        elif half == "test":
+            sys.exit("[STOPPED] the facts of the test half have changed, so the two parts would not be one test")
+    return kept
 
 
 def make_judge(model, key, pace):
@@ -263,6 +296,7 @@ def grade(cases, judge, results):
             error = type(problem).__name__
         results.append({
             **{key: case[key] for key in ("id", "ticker", "half", "label", "kind", "unsure")},
+            "facts": fingerprint(explain_missing(case["facts"])),
             "claims": claims, "verdicts": verdicts, "truths": truths, "error": error,
             "requests": judge.requests - requests, "seconds": round(time.monotonic() - began, 1),
         })
@@ -294,7 +328,7 @@ def main(argv=None):
     earlier, results = {}, []
     if options.resume:
         earlier = latest_run(options.half, model) or {}
-        results = carry_over(earlier or None, options.half, model, stamp["commit"])
+        results = carry_over(earlier or None, options.half, model, stamp["commit"], cases)
     done = {result["id"] for result in results}
     todo = [case for case in cases if case["id"] not in done]
     judge = make_judge(model, key, Pace(PER_MINUTE))

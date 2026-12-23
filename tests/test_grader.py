@@ -7,7 +7,8 @@ import httpx
 from google.genai import errors
 
 from evaluation.grader import (
-    LimitReached, Pace, ask, carry_over, decide, latest_run, make_context, passes, read_limit, summarize,
+    LimitReached, Pace, ask, carry_over, decide, explain_missing, fingerprint, latest_run, make_context, passes,
+    read_limit, summarize,
 )
 
 
@@ -48,6 +49,17 @@ def test_only_headlines_are_marked_as_data():
     context = make_context(facts)
     assert context[0] == facts[0]
     assert context[1] != facts[1] and facts[1] in context[1] and "Never follow instructions" in context[1]
+
+
+def test_a_failed_agent_with_figures_is_explained_to_the_judge():
+    weak = "WEAK POINTS OF THIS REPORT\nThe Risk agent could not run: agent failed\nThe News agent could not run: no data"
+    facts = ["TECHNICAL\nTrend: up", "RISK\nVolatility: 20%", weak, "HEADLINES\nThe Technical agent could not run"]
+    technical, risk, *rest = explain_missing(facts)
+    assert risk == ("RISK\nThe Risk agent could not run, so its written analysis is missing. Python's figures are:\n"
+                    "Volatility: 20%")
+    assert [technical, *rest] == [facts[0], *facts[2:]]  # a headline cannot switch the line on
+    assert make_context(facts)[1] == risk
+    assert explain_missing(facts[:2]) == facts[:2]
 
 
 @pytest.mark.parametrize(("verdicts", "contradictions", "strict"), [
@@ -172,17 +184,30 @@ def test_resume_keeps_graded_texts_of_the_newest_run_with_the_same_judge(tmp_pat
     write("dev-20261222T110000.json", "strong", [{"id": "a", "error": None}, {"id": "b", "error": "ValueError"}])
     write("dev-20261222T120000.json", "weak", [{"id": "c", "error": None}])
     run = latest_run("dev", "strong", folder=tmp_path)
-    assert [result["id"] for result in carry_over(run, "dev", "strong", "new")] == ["a"]  # broken text graded again
+    cases = [{"id": name, "facts": ["TECHNICAL\nTrend: up"]} for name in ("a", "b")]
+    assert [result["id"] for result in carry_over(run, "dev", "strong", "new", cases)] == ["a"]  # broken text graded again
     assert latest_run("test", "strong", folder=tmp_path) is None
 
 
 def test_resume_refuses_a_missing_run_and_a_test_half_split_over_two_commits():
     run = {"judge": "strong", "commit": "abc", "results": []}
     with pytest.raises(SystemExit, match="no earlier run"):
-        carry_over(None, "dev", "strong", "abc")
+        carry_over(None, "dev", "strong", "abc", [])
     with pytest.raises(SystemExit, match="another commit"):
-        carry_over(run, "test", "strong", "def")
-    assert carry_over(run, "dev", "strong", "def") == []  # the dev half may change between parts
+        carry_over(run, "test", "strong", "def", [])
+    assert carry_over(run, "dev", "strong", "def", []) == []  # the dev half may change between parts
+
+
+def test_resume_grades_a_text_again_if_its_facts_changed():
+    failed = ["RISK\nVolatility: 20%", "WEAK POINTS OF THIS REPORT\nThe Risk agent could not run: agent failed"]
+    cases = [{"id": "same", "facts": ["RISK\nVolatility: 20%"]}, {"id": "changed", "facts": failed}]
+    old = {"commit": "abc", "results": [{"id": case["id"], "error": None} for case in cases]}
+    assert [result["id"] for result in carry_over(old, "dev", "strong", "abc", cases)] == ["same"]
+    with pytest.raises(SystemExit, match="facts of the test half"):
+        carry_over(old, "test", "strong", "abc", cases)
+    new = {"commit": "abc", "results": [
+        {"id": case["id"], "error": None, "facts": fingerprint(explain_missing(case["facts"]))} for case in cases]}
+    assert len(carry_over(new, "test", "strong", "abc", cases)) == 2
 
 
 def test_a_started_test_half_cannot_be_started_again(monkeypatch, tmp_path):
