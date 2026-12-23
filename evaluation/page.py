@@ -102,11 +102,29 @@ def show_finbert(result):
     ]
 
 
+def show_grader(result):
+    chosen = next(summary for summary in result["summary"] if summary["rule"] == result["rule"])
+    kinds = ", ".join(f"{kind} {count}" for kind, count in chosen["caught_by_kind"].items())
+    return table(["Check", "Result"], [
+        ["Wrong summaries caught", f"{chosen['wrong_caught']} ({kinds})"],
+        ["Right summaries flagged by mistake", chosen["right_flagged"]],
+        ["Of these, with a sentence the person was unsure about", chosen["flagged_right_with_unsure_sentences"]],
+        ["Good enough for us: at most one missed and one flagged", "yes" if result["passes"] else "no"],
+        ["LLM requests and tokens", f"{result['requests']} and {result['tokens']:,}"],
+    ]) + [
+        "Made by `make grader-test`, not by `make eval`, because the judge's free limit is 20 requests a day. "
+        "Limits: only 12 summaries of 6 companies, so a single text changes the result a lot. In each pair, one text was "
+        "changed by hand. A person checked every sentence of the other one. Measured once, with a rule chosen on 12 other "
+        "summaries."
+    ]
+
+
 SECTIONS = {
     "reports": ("Full reports on kept-aside stocks", show_reports),
     "bad_news_full": ("Is bad news reported?", show_bad_news),
     "injection_test": ("Prompt injection", show_injection),
     "finbert": ("FinBERT compared with people", show_finbert),
+    "grader": ("Can an LLM find wrong summaries?", show_grader),
 }
 
 
@@ -114,7 +132,8 @@ def make_page(results):
     """results is {file name: content, or None if it was never run}."""
     lines = ["# Evaluation results", "", "Made by `make eval`. Do not edit this page by hand.", ""]
     there = [result for result in results.values() if result]
-    if len({result["commit"] for result in there}) > 1:
+    # The grader is tested on fixed texts, so it does not depend on the version of the app.
+    if len({result["commit"] for name, result in results.items() if result and name != "grader"}) > 1:
         lines += ["**Warning:** these results come from different versions of the code. Run `make eval` for one clean set.", ""]
     if any(result["uncommitted_changes"] for result in there):
         lines += ["**Warning:** at least one result was made with code that was not committed.", ""]
@@ -124,7 +143,7 @@ def make_page(results):
         if not result:
             lines += ["Not run yet.", ""]
             continue
-        models = " and ".join(result[key] for key in ("llm", "finbert") if result.get(key))
+        models = " and ".join(result[key] for key in ("llm", "finbert", "judge") if result.get(key))
         lines += [f"{result['date'][:10]}, commit `{result['commit']}`, {models}", "", *show(result), ""]
     return "\n".join(lines).rstrip() + "\n"
 

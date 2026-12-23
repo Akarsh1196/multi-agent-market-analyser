@@ -60,7 +60,7 @@ def test_summary_counts_every_kind_of_end():
     result = {"date": "2026-01-01", "commit": "abc", "uncommitted_changes": False, "llm": "fake", "summary": summary,
               "reports": [good, bad]}
     text = page.make_page(dict.fromkeys(page.SECTIONS) | {"reports": result})
-    assert "| Agent answers accepted | 9 of 10 (90%) |" in text and text.count("Not run yet.") == 3
+    assert "| Agent answers accepted | 9 of 10 (90%) |" in text and text.count("Not run yet.") == 4
     assert "| First answers accepted | 8 of 10 (80%) |" in text and "| Agents with an unanswered LLM call that still finished | 1 of 2 (50%) |" in text
     assert "| FAKE | 3 of 6 | 0 | recommend | 20 |" in text
 
@@ -70,6 +70,21 @@ def test_the_page_warns_about_mixed_or_uncommitted_results():
     results["finbert"] |= {"commit": "other", "uncommitted_changes": True}
     text = page.make_page(results)
     assert "different versions of the code" in text and "not committed" in text and "261 of 435 (60%)" in text
+
+
+@pytest.mark.parametrize("passes, answer", [(True, "yes"), (False, "no")])
+def test_the_page_shows_the_grader_with_its_chosen_rule(passes, answer):
+    summaries = [
+        {"rule": rule, "wrong_caught": caught, "right_flagged": "1 of 6", "caught_by_kind": {"invented": "1 of 2", "swapped": "2 of 2"},
+         "flagged_right_with_unsure_sentences": 1} for rule, caught in (("contradictions", "3 of 6"), ("strict", "5 of 6"))
+    ]
+    result = {"date": "2026-01-02", "commit": "later", "uncommitted_changes": False, "judge": "fake judge", "rule": "strict",
+              "passes": passes, "summary": summaries, "requests": 25, "tokens": 90_000}
+    text = page.make_page({name: page.load(name) for name in page.SECTIONS} | {"grader": result})
+    assert "2026-01-02, commit `later`, fake judge" in text
+    assert "| Wrong summaries caught | 5 of 6 (invented 1 of 2, swapped 2 of 2) |" in text and "3 of 6 (" not in text
+    assert f"| Good enough for us: at most one missed and one flagged | {answer} |" in text and "| 25 and 90,000 |" in text
+    assert "different versions" not in text  # it does not test the app's code, so its commit may be another one
 
 
 def test_one_failed_part_does_not_stop_the_others(monkeypatch, capsys):
