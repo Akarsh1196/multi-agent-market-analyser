@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { BarSearch } from "@/components/bar-search";
 import { Logo } from "@/components/logo";
 import { Scene } from "@/components/scene";
+import { SkipLink } from "@/components/skip-link";
 import { ThemeToggle } from "@/components/theme";
 import "./globals.css";
 
@@ -37,9 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-dvh flex-col px-3 pt-3 sm:px-6 lg:px-12.5 window:h-dvh window:pt-5">
         <Scene />
-        <a href="#content" className="sr-only z-50 rounded-lg bg-primary text-primary-foreground focus:not-sr-only focus:absolute focus:px-4 focus:py-3 focus:top-2 focus:left-2">
-          Skip to the content
-        </a>
+        <SkipLink />
         <header className="glass-bar relative z-40 mx-auto grid w-full max-w-345 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 rounded-[1.875rem] px-2 py-1.5 md:grid-cols-[minmax(max-content,1fr)_minmax(0,26rem)_minmax(max-content,1fr)]">
           <Link href="/" className="flex h-11 w-fit items-center gap-2.5 rounded-full pr-3 pl-1 font-semibold tracking-tight">
             <span className="grid size-10 place-items-center rounded-full bg-(--raised) shadow-sm">

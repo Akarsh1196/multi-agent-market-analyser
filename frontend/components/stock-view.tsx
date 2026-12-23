@@ -111,6 +111,8 @@ function Workspace({ stock, receivedAt, prices }: WorkspaceProps) {
   const { view, agent } = readHash(useHash());
   const status = useRef<HTMLDivElement>(null);
   const isIdle = report.step === "idle";
+  const problem = describeProblem(report);
+  const isEmpty = isIdle || (problem !== null && !report.sources); // there is nothing to show yet
 
   useEffect(() => {
     if (!isIdle) Promise.all(loadParts.map((load) => load())).catch(() => {}); // if this fails, it is tried again when they open
@@ -123,7 +125,16 @@ function Workspace({ stock, receivedAt, prices }: WorkspaceProps) {
   }
 
   const price = { received: prices.received, onRetry: prices.retry, months, onMonthsChange: setMonths };
-  const startPanel = <StartPanel onStart={startReport} />;
+  const startPanel = problem ? (
+    <StartPanel title={problem.title} text={problem.text} button={problem.canRetry ? "Start again" : null} isProblem onStart={startReport} />
+  ) : (
+    <StartPanel
+      title="No report yet"
+      text="Five agents study this stock and the Manager sums it up. It can take half a minute."
+      button="Start the report"
+      onStart={startReport}
+    />
+  );
   return (
     <Stage view={view} dock={<Dock label="Parts of the report" items={PARTS} current={`#${view}`} />}>
       <header className="mb-5 flex animate-rise flex-wrap items-end justify-between gap-x-10 gap-y-4">
@@ -137,16 +148,18 @@ function Workspace({ stock, receivedAt, prices }: WorkspaceProps) {
             </span>
           </p>
         </div>
-        {!isIdle && (
+        {!isEmpty && (
           <div ref={status} tabIndex={-1} role="group" aria-label="Report" className="w-full outline-none sm:w-72">
             <Progress report={report} />
           </div>
         )}
       </header>
-      <ReportProblem report={report} onRetry={startReport} />
+      {problem && !isEmpty && (
+        <Problem heading="h2" title={problem.title} text={problem.text} retryLabel="Start again" onRetry={problem.canRetry ? startReport : undefined} className="mb-3" />
+      )}
 
       {view === "overview" &&
-        (isIdle ? (
+        (isEmpty ? (
           <div className="grid grow gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <PriceCard {...price} className="animate-rise" />
             {startPanel}
@@ -155,9 +168,9 @@ function Workspace({ stock, receivedAt, prices }: WorkspaceProps) {
           <Overview report={report} price={<PriceCard {...price} className="animate-rise" />} />
         ))}
       {view === "price" && <PriceChart {...price} />}
-      {view === "agents" && (isIdle ? startPanel : <Panels report={report} open={agent} />)}
+      {view === "agents" && (isEmpty ? startPanel : <Panels report={report} open={agent} />)}
       {view === "agreement" &&
-        (isIdle ? (
+        (isEmpty ? (
           startPanel
         ) : (
           <div className="grid gap-3">
@@ -209,18 +222,12 @@ const PROBLEM_TITLES: Record<number, string> = {
 };
 const NO_RETRY = [400, 404];
 
-function ReportProblem({ report, onRetry }: { report: LiveReport; onRetry: () => void }) {
-  const { problem } = report;
+/** Why a report stopped, in words for a visitor. */
+function describeProblem({ problem }: LiveReport) {
   if (!problem) return null;
-  const canRetry = problem.status === null || !NO_RETRY.includes(problem.status);
-  return (
-    <Problem
-      heading="h2"
-      title={problem.status === null ? "The report stopped early" : (PROBLEM_TITLES[problem.status] ?? "The report could not start")}
-      text={asSentence(problem.message)}
-      retryLabel="Start again"
-      onRetry={canRetry ? onRetry : undefined}
-      className="mb-3"
-    />
-  );
+  return {
+    title: problem.status === null ? "The report stopped early" : (PROBLEM_TITLES[problem.status] ?? "The report could not start"),
+    text: asSentence(problem.message),
+    canRetry: problem.status === null || !NO_RETRY.includes(problem.status),
+  };
 }

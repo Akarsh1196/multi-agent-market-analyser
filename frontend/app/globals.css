@@ -12,7 +12,7 @@
   --font-mono: var(--font-spline-mono);
   --font-heading: var(--font-schibsted);
 
-  --text-display: clamp(2.25rem, 1.35rem + 3.6vw, 4rem);
+  --text-display: clamp(2.25rem, 4.5vw, 4rem);
   --text-display--line-height: 1.04;
   --text-display--letter-spacing: -0.03em;
   --text-title: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);

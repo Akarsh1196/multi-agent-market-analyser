@@ -21,7 +21,7 @@ export default function Home() {
       <div className="grid grow content-center items-center gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)]">
         <section>
           <h1 className="text-display font-bold">
-            Five AI agents study a stock. A&nbsp;sixth sums it up.
+            Five AI agents study a stock. <span className="block">A&nbsp;sixth sums it up.</span>
           </h1>
           <p className="mt-5 max-w-[54ch] text-lg text-muted-foreground">
             You get one report on the company&apos;s news, numbers, price trend and risk. It shows where the agents agree, where

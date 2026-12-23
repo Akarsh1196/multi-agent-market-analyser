@@ -178,20 +178,41 @@ export function Warnings({ warnings, className }: { warnings: string[]; classNam
   );
 }
 
-/** Shown instead of a report that nobody has asked for yet. */
-export function StartPanel({ onStart, className }: { onStart: () => void; className?: string }) {
+type StartPanelProps = {
+  title: string;
+  text: string;
+  /** Without a button it makes no sense to try again. */
+  button: string | null;
+  isProblem?: boolean;
+  onStart: () => void;
+};
+
+/** Shown instead of a report: nobody has asked for one yet, or it could not start. */
+export function StartPanel({ title, text, button, isProblem = false, onStart }: StartPanelProps) {
+  // The progress had the focus and is gone now, so the keyboard goes on from here.
+  const takeFocus = (panel: HTMLElement | null) => {
+    if (isProblem && document.activeElement === document.body) panel?.focus({ preventScroll: true });
+  };
   return (
-    <section aria-labelledby="start" className={cn("glass-panel grid animate-rise content-center items-center max-lg:order-first gap-x-10 gap-y-7 rounded-panel p-5 sm:p-7 xl:grid-cols-[15rem_minmax(0,1fr)]", className)}>
-      <div>
-        <h2 id="start" className="text-title font-semibold">
-          No report yet
+    <section
+      ref={takeFocus}
+      tabIndex={-1}
+      aria-labelledby="start"
+      className={cn(
+        "glass-panel grid grow animate-rise content-center items-center gap-x-10 gap-y-7 rounded-panel p-5 outline-none max-lg:order-first sm:p-7 xl:grid-cols-[15rem_minmax(0,1fr)]",
+        isProblem && "border-l-4 border-l-destructive",
+      )}
+    >
+      <div role={isProblem ? "alert" : undefined}>
+        <h2 id="start" className={cn("font-semibold", isProblem ? "text-xl" : "text-title")}>
+          {title}
         </h2>
-        <p className="mt-3 max-w-[44ch] text-muted-foreground">
-          Five agents study this stock and the Manager sums it up. It can take half a minute.
-        </p>
-        <Button className="mt-6 h-12 px-6 text-base font-semibold" onClick={onStart}>
-          Start the report
-        </Button>
+        <p className="mt-3 max-w-[44ch] wrap-anywhere text-muted-foreground">{text}</p>
+        {button && (
+          <Button className="mt-6 h-12 px-6 text-base font-semibold" onClick={onStart}>
+            {button}
+          </Button>
+        )}
       </div>
       {/* On a phone the price would otherwise be far below. The home page shows the same picture. */}
       <Team className="max-sm:hidden sm:grid-cols-[minmax(0,1fr)_3.25rem_minmax(0,10.5rem)]" />

@@ -178,36 +178,36 @@ export function SearchBox({ isSmall = false }: { isSmall?: boolean }) {
           {!isSmall && <span className="max-sm:hidden">Look up stock</span>}
           <Icon className={cn(isSearching && "animate-spin")} />
         </Button>
+        {isShown && (
+          <div
+            onPointerDown={(event) => event.preventDefault()} // the text box keeps the focus, so the list stays open
+            className="absolute inset-x-0 top-full z-20 mt-2 animate-in overflow-hidden rounded-panel border bg-popover text-popover-foreground shadow-xl duration-150 fade-in"
+          >
+            {found?.is_guess && <p className="border-b px-4 py-2.5 text-sm text-muted-foreground">Did you mean one of these?</p>}
+            <ul id={`${id}-list`} role="listbox" aria-label="Companies" className="max-h-88 overflow-y-auto">
+              {matches.map((match, index) => (
+                <li
+                  key={match.ticker}
+                  id={`${id}-${index}`}
+                  role="option"
+                  aria-selected={index === active}
+                  ref={(item) => {
+                    if (item && index === active) item.scrollIntoView({ block: "nearest" });
+                  }}
+                  onClick={() => open(match.ticker)}
+                  className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-2 hover:bg-accent aria-selected:bg-accent aria-selected:shadow-[inset_3px_0_var(--primary)]"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{match.name}</span>
+                    <span className="block truncate font-mono text-sm text-muted-foreground">{match.ticker}</span>
+                  </span>
+                  <span className="shrink-0 rounded-sm border border-input px-1.5 py-0.5 text-xs font-medium">{exchangeName(match.exchange)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
-      {isShown && (
-        <div
-          onPointerDown={(event) => event.preventDefault()} // the text box keeps the focus, so the list stays open
-          className="absolute inset-x-0 top-full z-20 mt-2 animate-in overflow-hidden rounded-panel border bg-popover text-popover-foreground shadow-xl duration-150 fade-in"
-        >
-          {found?.is_guess && <p className="border-b px-4 py-2.5 text-sm text-muted-foreground">Did you mean one of these?</p>}
-          <ul id={`${id}-list`} role="listbox" aria-label="Companies" className="max-h-88 overflow-y-auto">
-            {matches.map((match, index) => (
-              <li
-                key={match.ticker}
-                id={`${id}-${index}`}
-                role="option"
-                aria-selected={index === active}
-                ref={(item) => {
-                  if (item && index === active) item.scrollIntoView({ block: "nearest" });
-                }}
-                onClick={() => open(match.ticker)}
-                className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-2 hover:bg-accent aria-selected:bg-accent aria-selected:shadow-[inset_3px_0_var(--primary)]"
-              >
-                <span className="min-w-0">
-                  <span className="block truncate font-medium">{match.name}</span>
-                  <span className="block truncate font-mono text-sm text-muted-foreground">{match.ticker}</span>
-                </span>
-                <span className="shrink-0 rounded-sm border border-input px-1.5 py-0.5 text-xs font-medium">{exchangeName(match.exchange)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
       <span role="status" className="sr-only">
         {isShown && `${found?.is_guess ? "Similar names: " : ""}${matches.length} ${matches.length === 1 ? "company" : "companies"}. Use the arrow keys.`}
       </span>
