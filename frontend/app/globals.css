@@ -1,0 +1,148 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* The design system. Every colour, font and corner on the site comes from here. */
+@theme inline {
+  --font-sans: var(--font-schibsted);
+  --font-mono: var(--font-spline-mono);
+  --font-heading: var(--font-schibsted);
+
+  --text-display: clamp(2.25rem, 1.35rem + 3.6vw, 4rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.03em;
+  --text-title: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
+  --text-title--line-height: 1.12;
+  --text-title--letter-spacing: -0.02em;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  /* The direction of a figure. Always shown together with a word, never by colour alone. */
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-mixed: var(--mixed);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+
+  --animate-rise: rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-flow: flow 800ms 250ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+:root {
+  color-scheme: light;
+  --background: oklch(0.982 0.004 195);
+  --foreground: oklch(0.23 0.022 215);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.81 0.155 77);
+  --primary-foreground: oklch(0.22 0.03 75);
+  --secondary: oklch(0.945 0.008 200);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.95 0.007 200);
+  --muted-foreground: oklch(0.47 0.02 215);
+  --accent: oklch(0.945 0.008 200);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.52 0.18 29);
+  --border: oklch(0.885 0.01 205);
+  --input: oklch(0.6 0.02 210);
+  --ring: oklch(0.42 0.06 220);
+  --positive: oklch(0.49 0.105 165);
+  --negative: oklch(0.52 0.18 29);
+  --mixed: oklch(0.49 0.09 265);
+  --radius: 0.5rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.185 0.016 215);
+  --foreground: oklch(0.95 0.006 195);
+  --card: oklch(0.222 0.018 215);
+  --popover: oklch(0.24 0.018 215);
+  --primary: oklch(0.83 0.15 79);
+  --primary-foreground: oklch(0.2 0.03 75);
+  --secondary: oklch(0.275 0.018 215);
+  --muted: oklch(0.262 0.018 215);
+  --muted-foreground: oklch(0.735 0.016 205);
+  --accent: oklch(0.29 0.02 215);
+  --destructive: oklch(0.75 0.14 30);
+  --border: oklch(0.325 0.018 215);
+  --input: oklch(0.55 0.02 212);
+  --ring: oklch(0.83 0.15 79);
+  --positive: oklch(0.79 0.13 165);
+  --negative: oklch(0.75 0.14 30);
+  --mixed: oklch(0.77 0.09 265);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Uncovers the lines from top to bottom, as if they flowed into the Manager. */
+@keyframes flow {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

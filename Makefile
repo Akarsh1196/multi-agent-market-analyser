@@ -2,7 +2,7 @@
 PYTHON = .venv/bin/python
 EVAL_PYTHON = .venv-eval/bin/python
 
-.PHONY: test api eval eval-page eval-data eval-env grader-cases grader-dev
+.PHONY: test api web web-setup web-check eval eval-page eval-data eval-env grader-cases grader-dev
 
 test:
 	$(PYTHON) -m pytest -q
@@ -12,6 +12,17 @@ test:
 # It plays back saved reports. For real ones, which use the LLM: API_MODE=live make api
 api:
 	$(PYTHON) -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --timeout-graceful-shutdown 3 --no-proxy-headers
+
+# Starts the website on this computer: http://localhost:3000. It needs "make api" in a second terminal.
+web:
+	cd frontend && npm run dev
+
+web-setup:
+	cd frontend && npm ci
+
+# Types, lint and tests of the website.
+web-check:
+	cd frontend && npm run check
 
 # Runs every evaluation with the real LLM and writes evaluation/results/README.md
 eval:

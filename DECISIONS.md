@@ -39,3 +39,7 @@ Short notes on why things are the way they are. Keep this under one page. All re
 - **"Zero debt" was written for a small debt.** It is now shown as "less than 0.01", and code rejects "no debt" if there is some.
 - **The results page still shows the run before these fixes.** Those ten stocks are no longer unseen, so ten new ones of the same kinds were drawn at random for the next run.
 - **API limits:** 5 new reports an hour per internet address and 40 a day for everyone, because 40 reports use at most 480 of Gemini's 500 free requests. The same stock is reused for 30 minutes. Counted in memory, so a restart starts from zero.
+
+## Website
+- **The browser calls our API directly,** not through the website's server, because the request limits count per visitor.
+- **Colours for good and bad always come with a word,** so colour-blind readers miss nothing. The disclaimer stays on the screen.
