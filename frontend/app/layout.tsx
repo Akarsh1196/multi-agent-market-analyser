@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#content" className="sr-only z-50 rounded-lg bg-primary text-primary-foreground focus:not-sr-only focus:absolute focus:px-4 focus:py-3 focus:top-2 focus:left-2">
           Skip to the content
         </a>
-        <header className="glass-bar relative z-40 mx-auto grid w-full max-w-345 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 rounded-[1.875rem] px-2 py-1.5 md:grid-cols-[1fr_minmax(15rem,26rem)_1fr]">
+        <header className="glass-bar relative z-40 mx-auto grid w-full max-w-345 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 rounded-[1.875rem] px-2 py-1.5 md:grid-cols-[minmax(max-content,1fr)_minmax(0,26rem)_minmax(max-content,1fr)]">
           <Link href="/" className="flex h-11 w-fit items-center gap-2.5 rounded-full pr-3 pl-1 font-semibold tracking-tight">
             <span className="grid size-10 place-items-center rounded-full bg-(--raised) shadow-sm">
               <Logo className="size-6.5" />
@@ -59,9 +59,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="content" tabIndex={-1} className="mx-auto mt-3 w-full max-w-345 grow pb-32 outline-none window:pb-0">
           {children}
         </main>
-        {/* On the screen at all times, on a phone under the dock. */}
-        <footer className="fixed inset-x-0 bottom-0 z-20 flex justify-center pb-[env(safe-area-inset-bottom)] text-xs font-medium max-lg:bg-(--surface) lg:bottom-3.5">
-          <p className="py-2 lg:glass-bar lg:rounded-full lg:px-3.5 lg:py-1">For research and learning only. Not financial advice.</p>
+        {/* On the screen at all times, always under the dock. */}
+        <footer className="fixed inset-x-0 bottom-0 z-20 flex justify-center bg-(--surface) pb-[env(safe-area-inset-bottom)] text-xs font-medium window:bottom-3.5 window:bg-transparent">
+          <p className="py-2 window:glass-bar window:rounded-full window:px-3.5 window:py-1">For research and learning only. Not financial advice.</p>
         </footer>
       </body>
     </html>

@@ -29,7 +29,7 @@ export default function Home() {
           </p>
           <div className="mt-8 max-w-2xl">
             <SearchBox />
-            <p className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+            <p className="mt-4 flex flex-wrap items-center gap-1.5 text-sm sm:gap-2">
               Try one:
               {EXAMPLES.map((ticker) => (
                 <ExampleLink key={ticker} ticker={ticker} />

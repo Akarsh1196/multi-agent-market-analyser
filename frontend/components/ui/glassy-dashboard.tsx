@@ -57,6 +57,8 @@ export function Stage({ view, dock, children }: StageProps) {
     // a blur would otherwise carry the dock along when a phone scrolls.
     <div className="relative">
       {dock}
+      {/* Where the page scrolls, the text fades out behind the dock. */}
+      {dock && <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-32 bg-linear-to-t from-(--surface) from-35% to-transparent window:hidden" />}
       <div className="glass-stage overflow-clip rounded-stage">
         <div
           ref={area}
@@ -64,7 +66,7 @@ export function Stage({ view, dock, children }: StageProps) {
           className={cn(
             "flex flex-col px-4 pt-6 outline-none *:shrink-0 sm:px-7 lg:px-10 lg:pt-8 motion-safe:scroll-smooth",
             "window:h-[min(56rem,100dvh-10.5rem)] window:overflow-y-auto window:overscroll-contain window:scrollbar-thin",
-            dock ? "pb-6 lg:pb-14" : "pb-6 lg:pb-9",
+            dock ? "pb-6 window:pb-14" : "pb-6 lg:pb-9",
           )}
         >
           {children}
@@ -84,7 +86,7 @@ export function Dock({ label, items, current }: DockProps) {
     <nav
       aria-label={label}
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
-      className="glass-bar fixed inset-x-3 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] z-30 grid rounded-full p-1 lg:absolute lg:inset-x-auto lg:-bottom-6.5 lg:left-1/2 lg:w-136 lg:-translate-x-1/2"
+      className="glass-bar fixed inset-x-3 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-136 rounded-full p-1 window:absolute window:-bottom-6.5"
     >
       <span
         aria-hidden="true"
@@ -113,7 +115,7 @@ export function Panel({ title, note, aside, className, children }: PanelProps) {
   return (
     <section aria-labelledby={id} className={cn("glass-panel flex min-w-0 flex-col rounded-panel p-4 sm:px-5", className)}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div>
+        <div className="flex-[1_1_12rem]">
           <h2 id={id} className="font-semibold tracking-tight">
             {title}
           </h2>

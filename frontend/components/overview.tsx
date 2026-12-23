@@ -181,7 +181,7 @@ export function Warnings({ warnings, className }: { warnings: string[]; classNam
 /** Shown instead of a report that nobody has asked for yet. */
 export function StartPanel({ onStart, className }: { onStart: () => void; className?: string }) {
   return (
-    <section aria-labelledby="start" className={cn("glass-panel grid animate-rise content-center items-center gap-x-10 gap-y-7 rounded-panel p-5 sm:p-7 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)]", className)}>
+    <section aria-labelledby="start" className={cn("glass-panel grid animate-rise content-center items-center max-lg:order-first gap-x-10 gap-y-7 rounded-panel p-5 sm:p-7 xl:grid-cols-[15rem_minmax(0,1fr)]", className)}>
       <div>
         <h2 id="start" className="text-title font-semibold">
           No report yet
@@ -193,7 +193,8 @@ export function StartPanel({ onStart, className }: { onStart: () => void; classN
           Start the report
         </Button>
       </div>
-      <Team />
+      {/* On a phone the price would otherwise be far below. The home page shows the same picture. */}
+      <Team className="max-sm:hidden sm:grid-cols-[minmax(0,1fr)_3.25rem_minmax(0,10.5rem)]" />
     </section>
   );
 }

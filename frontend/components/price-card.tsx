@@ -23,11 +23,11 @@ type PriceCardProps = {
 export function PriceCard({ received, onRetry, months, onMonthsChange, className }: PriceCardProps) {
   if (!received) {
     return (
-      <div role="status" className={cn("glass-panel min-h-66 animate-pulse rounded-panel p-5", className)}>
+      <div role="status" className={cn("glass-panel flex min-h-66 animate-pulse flex-col rounded-panel p-5", className)}>
         <span className="sr-only">Loading the prices</span>
         <div className="h-6 w-28 rounded-md bg-(--track)" />
         <div className="mt-5 h-11 w-44 rounded-md bg-(--track)" />
-        <div className="mt-6 h-24 rounded-md bg-(--track)" />
+        <div className="mt-6 min-h-24 grow rounded-md bg-(--track)" />
       </div>
     );
   }
@@ -64,7 +64,7 @@ function Prices({ prices, months, onMonthsChange, className }: PricesProps) {
       title={isVolume ? "Volume" : "Price"}
       value={isVolume ? formatShort(last.volume) : formatNumber(last.close)}
       unit={isVolume ? "shares" : prices.currency}
-      note={`${isVolume ? "traded" : "closing price"} on ${formatDay(last.date)}`}
+      note={`${isVolume ? "Traded" : "Closing price"} on ${formatDay(last.date)}`}
       change={isVolume || percent === null ? undefined : signed(percent, "%")}
       trend={isVolume || !percent ? "flat" : percent > 0 ? "up" : "down"}
       kinds={{ line: "Price as a line", bars: last.volume === null ? undefined : "Volume as bars" }}

@@ -3,6 +3,8 @@
 import { ExternalLinkIcon } from "lucide-react";
 import { domMax, LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
+import { useEffect, useRef } from "react";
+import { AgentIcon } from "@/components/agent-icon";
 import { Direction } from "@/components/direction";
 import { HashLink } from "@/components/hash-link";
 import { DataAge, failureOf, Lines, Status } from "@/components/status";
@@ -17,32 +19,45 @@ import { cn } from "@/lib/utils";
 /** Left the five agents, right the open one: its calculated figures, its answer, and the headlines behind it. */
 export function Panels({ report, open }: { report: LiveReport; open: AnalystId }) {
   const agent = ANALYSTS.find((item) => item.id === open)!;
+  const link = useRef<HTMLAnchorElement>(null);
+  const top = useRef<HTMLSpanElement>(null);
+
+  // On a phone the list is wider than the screen, and the last agent may have been read down to its end.
+  useEffect(() => {
+    for (const item of [link.current, top.current]) item?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+  }, [open]);
+
   return (
     <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user" transition={{ duration: 0.28, ease: [0.2, 0.7, 0.2, 1] }}>
-        <div className="grid animate-rise items-start gap-3 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="grid animate-rise grid-cols-1 items-start gap-3 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <nav aria-label="Agents" className="glass-panel rounded-panel p-1.5 lg:sticky lg:top-0">
             <m.ul layoutScroll className="flex gap-1 overflow-x-auto scrollbar-none lg:flex-col">
               {ANALYSTS.map((item) => (
                 <li key={item.id} className="relative shrink-0">
                   {item.id === open && <m.span layoutId="open-agent" className="absolute inset-0 rounded-tile bg-(--raised) shadow-sm" />}
                   <HashLink
+                    ref={item.id === open ? link : undefined}
                     href={`#${item.id}`}
                     aria-current={item.id === open ? "true" : undefined}
-                    className="relative flex h-12 items-center justify-between gap-3 rounded-tile px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground lg:h-14"
+                    className="relative flex h-12 items-center gap-2.5 rounded-tile px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground lg:h-14"
                   >
-                    {item.name}
+                    <AgentIcon id={item.id} className="size-5 border-0 bg-transparent shadow-none" />
+                    <span className="grow">{item.name}</span>
                     <Status id={item.id} report={report} />
                   </HashLink>
                 </li>
               ))}
             </m.ul>
           </nav>
-          <Panel title={agent.name} note={agent.work} aside={<DataAge id={open} report={report} />} className="sm:p-6">
-            <m.div key={open} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
-              <Details id={open} report={report} />
-            </m.div>
-          </Panel>
+          <div className="relative min-w-0">
+            <span ref={top} aria-hidden="true" className="absolute -top-3" />
+            <Panel title={agent.name} note={agent.work} aside={<DataAge id={open} report={report} />} className="sm:p-6">
+              <m.div key={open} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
+                <Details id={open} report={report} />
+              </m.div>
+            </Panel>
+          </div>
         </div>
       </MotionConfig>
     </LazyMotion>
@@ -105,7 +120,7 @@ function Mood({ headlines }: { headlines: Headline[] }) {
       </div>
       <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
         {counts.map(({ label, count }) => (
-          <li key={label}>
+          <li key={label} className="flex items-center gap-1.5">
             <Direction name={label} /> <span className="font-semibold">{count}</span>
           </li>
         ))}

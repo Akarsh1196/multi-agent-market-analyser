@@ -133,7 +133,7 @@ function Workspace({ stock, receivedAt, prices }: WorkspaceProps) {
             <span className="mr-2 font-mono font-medium text-foreground">{stock.ticker}</span>
             {[stock.exchange && exchangeName(stock.exchange), stock.currency].filter(Boolean).join(", ")}
             <span className="block sm:ml-3 sm:inline">
-              Source: {stock.source}, <time dateTime={stock.fetched_at}>{describeAge(stock.fetched_at, receivedAt)}</time>
+              Source: {stock.source}, <time dateTime={stock.fetched_at} className="whitespace-nowrap">{describeAge(stock.fetched_at, receivedAt)}</time>
             </span>
           </p>
         </div>
