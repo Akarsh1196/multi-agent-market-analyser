@@ -49,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         {/* Sticky, so the disclaimer is on the screen at all times. */}
-        <footer className="sticky bottom-0 border-t bg-background px-4 py-2.5 text-center text-sm">
+        <footer className="sticky bottom-0 z-30 border-t bg-background px-4 py-2.5 text-center text-sm">
           For research and learning only. Not financial advice.
         </footer>
       </body>
