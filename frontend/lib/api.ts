@@ -11,6 +11,11 @@ export type Stock = {
   fetched_at: string;
 };
 
+export type Match = { ticker: string; name: string; exchange: string };
+
+/** At most six companies, the best first. is_guess: none of them has the typed words. */
+export type Matches = { matches: Match[]; is_guess: boolean };
+
 export type Point = { date: string; value: number };
 
 /** About two years of daily prices, the oldest first. */
@@ -56,6 +61,10 @@ async function ask<T>(path: string, signal: AbortSignal, options: RequestInit = 
 
 export function getStock(ticker: string, signal: AbortSignal) {
   return ask<Stock>(`/api/stocks/${encodeURIComponent(ticker)}`, signal);
+}
+
+export function searchStocks(text: string, signal: AbortSignal) {
+  return ask<Matches>(`/api/search?q=${encodeURIComponent(text)}`, signal);
 }
 
 export function getPrices(ticker: string, signal: AbortSignal) {

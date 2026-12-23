@@ -1,4 +1,4 @@
-const EXCHANGES: Record<string, string> = { NSI: "NSE", BSE: "BSE", NMS: "NASDAQ", NGM: "NASDAQ", NCM: "NASDAQ", NYQ: "NYSE" };
+const EXCHANGES: Record<string, string> = { NSI: "NSE", BSE: "BSE", NMS: "NASDAQ", NGM: "NASDAQ", NCM: "NASDAQ", NYQ: "NYSE", ASE: "NYSE American" };
 
 /** Yahoo's own codes mean little to a reader. An unknown code is shown as it is. */
 export function exchangeName(code: string) {
