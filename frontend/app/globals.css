@@ -78,13 +78,13 @@
   --border: oklch(0.885 0.01 205);
   --input: oklch(0.6 0.02 210);
   --ring: oklch(0.42 0.06 220);
-  --positive: oklch(0.49 0.105 165);
+  --positive: oklch(0.465 0.1 165);
   --negative: oklch(0.52 0.18 29);
   --mixed: oklch(0.49 0.09 265);
   /* The chart is drawn on a canvas, which needs hex colours. Checked for colour-blind readers. */
   --chart-price: #257de0;
-  --chart-average-50: #f47230;
-  --chart-average-200: #00b894;
+  --chart-average-50: #e06017;
+  --chart-average-200: #00997b;
   --chart-text: #4f5e62;
   --chart-grid: #d3dee0;
   --radius: 0.5rem;
@@ -132,7 +132,7 @@
   --primary-foreground: oklch(0.2 0.03 75);
   --secondary: oklch(0.275 0.018 215);
   --muted: oklch(0.262 0.018 215);
-  --muted-foreground: oklch(0.735 0.016 205);
+  --muted-foreground: oklch(0.77 0.016 205);
   --accent: oklch(0.29 0.02 215);
   --destructive: oklch(0.75 0.14 30);
   --border: oklch(0.325 0.018 215);
@@ -164,6 +164,7 @@
   --mark-ring: oklch(0.255 0.02 215);
   --surface: oklch(0.2 0.018 215);
   --shade: oklch(0.08 0.01 215);
+  --frost: blur(18px) saturate(1.35) brightness(0.6); /* darker, so grey text can be read in front of the sun */
   --feature: radial-gradient(ellipse at 8% -20%, oklch(0.5 0.075 200), transparent 68%), linear-gradient(145deg, oklch(0.38 0.055 205), oklch(0.27 0.04 215));
 
   --sky-high: oklch(0.19 0.035 235);
@@ -176,6 +177,12 @@
   --ridge-3: oklch(0.235 0.03 214);
   --ridge-4: oklch(0.185 0.025 215);
   --ridge-5: oklch(0.135 0.018 215);
+}
+
+/* The one card that is dark in both modes. It has the class "dark" too, but it is not as dark as the night, so its grey
+   text has to be lighter. */
+.glass-feature {
+  --muted-foreground: oklch(0.88 0.012 200);
 }
 
 /* Solid surfaces for everybody who asks their device for less transparency or more contrast. */
@@ -231,6 +238,9 @@
       inset 0 1px 1px var(--edge-light),
       inset 0 -1px 1px var(--edge-shade),
       0 6px 18px color-mix(in oklab, var(--shade) 8%, transparent);
+  }
+  .glass-feature {
+    background: var(--feature);
   }
 }
 

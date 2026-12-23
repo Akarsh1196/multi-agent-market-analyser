@@ -28,7 +28,7 @@ export function Team({ className }: { className?: string }) {
         <Lines paths={ACROSS} className="opacity-45 max-sm:hidden" />
         <Lines paths={ACROSS} className="animate-travel stroke-3 text-primary max-sm:hidden" />
       </div>
-      <div className="dark glass-panel rounded-panel bg-(image:--feature) p-4 text-foreground">
+      <div className="dark glass-panel glass-feature rounded-panel p-4 text-foreground">
         <AgentIcon id="manager" />
         <h3 className="mt-3 font-semibold">{MANAGER.name}</h3>
         <p className="mt-1 text-xs text-muted-foreground">{MANAGER.work}</p>

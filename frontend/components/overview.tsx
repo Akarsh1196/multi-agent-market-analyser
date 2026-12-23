@@ -95,7 +95,7 @@ function Summary({ report, className }: Part) {
   const glow = useGlow(status === "done");
   return (
     // "dark" gives everything inside the light text colours, because this card is always dark.
-    <section aria-labelledby="summary" aria-busy={status === "working"} className={cn("dark glass-panel rounded-panel bg-(image:--feature) text-foreground", className)}>
+    <section aria-labelledby="summary" aria-busy={status === "working"} className={cn("dark glass-panel glass-feature rounded-panel text-foreground", className)}>
       <div onAnimationEnd={glow.onAnimationEnd} className={cn("flex h-full min-h-72 flex-col rounded-panel p-4 sm:p-5", glow.className)}>
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 id="summary" className="font-semibold tracking-tight">
