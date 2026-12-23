@@ -72,10 +72,10 @@ test("a refusal keeps its status, and a lost connection is not the end", () => {
 
 test("a rejected answer is explained differently from missing data", () => {
   expect(describeFailure("agent failed: it used the figure 40").label).toBe("Rejected");
-  expect(describeFailure("agent failed: it used the figure 40.5, which is wrong. Do not calculate").text).toBe("Both of its answers broke one of our checks: it used the figure 40.5, which is wrong");
-  expect(describeFailure('agent failed: do not say "cheap", it sounds like advice').text).toBe('Both of its answers broke one of our checks: it must not say "cheap", it sounds like advice');
+  expect(describeFailure("agent failed: it used the figure 40.5, which is wrong. Do not calculate").text).toBe("Its last answer broke one of our checks: it used the figure 40.5, which is wrong");
+  expect(describeFailure('agent failed: do not say "cheap", it sounds like advice').text).toBe('Its last answer broke one of our checks: it must not say "cheap", it sounds like advice');
   expect(describeWarning("The Risk agent could not run: agent failed: it used the figure 40, which is not in the facts. Do not calculate")).toBe(
-    "The Risk agent has no explanation. Both of its answers broke one of our checks: it used the figure 40, which is not in the facts",
+    "The Risk agent has no explanation. Its last answer broke one of our checks: it used the figure 40, which is not in the facts",
   );
   for (const same of ["The Risk agent could not run: no prices", "The news is old."]) expect(describeWarning(same)).toBe(same);
   expect(describeFailure("not enough data: only 25 days of prices").label).toBe("No data");

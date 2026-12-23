@@ -8,6 +8,7 @@ import json
 from evaluation.stamp import RESULTS
 
 PAGE = RESULTS / "README.md"
+WORKED = ("first try", "second try", "after a lost call")  # the ends of an agent that count as a success
 
 
 def load(name):
@@ -28,12 +29,15 @@ def table(head, rows):
 def show_reports(result):
     summary = result["summary"]
     ends, middle, highest = summary["ends"], summary["median"], summary["highest"]
-    asked = ends["first try"] + ends["second try"] + ends["rejected"]
+    saved = ends.get("after a lost call", 0)  # it was asked again because no answer came. Older results do not have it
+    first = ends["first try"] + saved
+    asked = first + ends["second try"] + ends["rejected"]
     rows = [
         ["Reports with a Manager summary", part(summary["with_summary"], summary["reports"])],
-        ["Agent answers accepted", part(ends["first try"] + ends["second try"], asked)],
-        ["Accepted at the first try", part(ends["first try"], asked)],
+        ["Agent answers accepted", part(first + ends["second try"], asked)],
+        ["First answers accepted", part(first, asked)],
         ["Agents without data, or stopped by a service problem", f"{ends['no data']} and {ends['service problem']}"],
+        ["Agents with an unanswered LLM call that still finished", part(saved, summary.get("agents_with_lost_calls", 0))],
         *[row for kind, name in (("decimals", "Figures with decimals"), ("whole", "Whole numbers"))
           if (count := summary["figures"][kind]) for row in (
               [f"{name} that match the calculated data", part(count["matched"], count["figures"])],
@@ -46,7 +50,7 @@ def show_reports(result):
     ]
     stocks = []
     for report in result["reports"]:
-        worked = sum(agent["end"] in ("first try", "second try") for agent in report["agents"].values())
+        worked = sum(agent["end"] in WORKED for agent in report["agents"].values())
         wrong = sum(len(agent["unmatched"]) for agent in report["agents"].values())
         words = ", ".join(sorted({word for agent in report["agents"].values() for word in agent["advice"]})) or "none"
         stocks.append([report["ticker"], f"{worked} of {len(report['agents'])}", wrong, words, report["seconds"]])

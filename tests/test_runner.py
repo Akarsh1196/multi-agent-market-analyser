@@ -1,5 +1,6 @@
 import json
 
+import httpx
 import pytest
 from pydantic import BaseModel
 
@@ -24,7 +25,7 @@ def test_good_answer_needs_one_call(text):
 def test_bad_structure_is_retried_once_without_repeating_the_bad_text():
     llm = FakeLLM("EVIL TEXT", '{"mood": "calm"}')
     answer = run(llm)
-    assert answer["ok"] and answer["llm_calls"] == 2
+    assert answer["ok"] and (answer["llm_calls"], answer["lost_calls"]) == (2, 0)
     assert "wrong answer structure" in llm.prompts[1] and "EVIL TEXT" not in llm.prompts[1]
 
 
@@ -33,6 +34,22 @@ def test_two_bad_answers_mark_the_agent_as_failed():
     answer = run(llm)
     assert answer["ok"] is False and "agent failed" in answer["error"]
     assert len(llm.prompts) == 2  # never a third call
+
+
+def test_a_call_without_an_answer_repeats_the_same_question():
+    llm = FakeLLM(httpx.ReadTimeout("slow"), '{"mood": "calm"}')
+    answer = run(llm)
+    assert answer["ok"] and (answer["llm_calls"], answer["lost_calls"]) == (2, 1)
+    assert llm.prompts[0] == llm.prompts[1]  # there is nothing to fix
+
+
+@pytest.mark.parametrize("answers, error", [
+    ([httpx.ReadTimeout("slow"), "no json"], "agent failed"), (["no json", httpx.ReadTimeout("slow")], "the LLM was too slow"),
+])
+def test_a_call_without_an_answer_counts_as_a_try(answers, error):
+    llm = FakeLLM(*answers, '{"mood": "calm"}')
+    answer = run(llm)
+    assert answer["error"].startswith(error) and (answer["llm_calls"], answer["lost_calls"]) == (2, 1)
 
 
 def test_structure_problems_name_the_reason():

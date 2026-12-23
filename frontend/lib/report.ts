@@ -122,13 +122,13 @@ export function countFailed(report: LiveReport) {
   return Object.values(report.results).filter((result) => !result.ok).length;
 }
 
-/** "agent failed: ..." means that two answers in a row broke one of our rules, so neither is shown. */
+/** "agent failed: ..." means that the last answer broke one of our rules. It had two tries, so nothing is shown. */
 export function describeFailure(error: string): { label: string; text: string } {
   const rejected = /^agent failed: (.+)$/.exec(error);
   if (rejected) {
     // Only the first sentence is about what went wrong. The rest was advice for the LLM's second try.
     const reason = rejected[1].split(". ")[0].replace(/^do not /, "it must not ");
-    return { label: "Rejected", text: `Both of its answers broke one of our checks: ${reason}` };
+    return { label: "Rejected", text: `Its last answer broke one of our checks: ${reason}` };
   }
   return { label: error.startsWith("not enough data") ? "No data" : "Could not run", text: error };
 }

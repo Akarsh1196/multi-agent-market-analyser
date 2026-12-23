@@ -1,5 +1,6 @@
 import re
 
+import httpx
 import pytest
 from langsmith.utils import tracing_is_enabled
 
@@ -36,9 +37,10 @@ def run(build_report, *answers):
         [make_answer()],
         [make_answer("It will double to 77%."), make_answer()],
         [make_answer("It will double to 77%.")] * 2,
-        [RuntimeError("500 server error")],  # not a rate limit: CrewAI would repeat that call by itself
+        [httpx.ReadTimeout("slow"), make_answer()],
+        [RuntimeError("other error")],  # not a rate limit: CrewAI would repeat that call by itself
     ],
-    ids=["good", "good after a retry", "bad twice", "server error"],
+    ids=["good", "good after a retry", "bad twice", "good after a lost call", "other error"],
 )
 def test_both_versions_give_the_same_report_and_prompts(fake_team, answers):
     first, first_llm, _ = run(manager_agent.build_report, *answers)
