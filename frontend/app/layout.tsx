@@ -11,7 +11,6 @@ const mono = Spline_Sans_Mono({ variable: "--font-spline-mono", subsets: ["latin
 
 export const metadata: Metadata = {
   title: { default: "Market Analyst", template: "%s | Market Analyst" },
-  description: "Five AI agents study one stock and a sixth writes the report. For research and learning only.",
 };
 
 export const viewport: Viewport = {
@@ -29,6 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // The script above changes the class before React starts, so React must not complain about it.
     <html lang="en" className={`${sans.variable} ${mono.variable} antialiased`} suppressHydrationWarning>
       <head>
+        {/* Not in metadata: there it would wait for the title of the stock and come after the page. */}
+        <meta name="description" content="Five AI agents study one stock and a sixth writes the report. For research and learning only." />
         <script dangerouslySetInnerHTML={{ __html: SET_THEME }} />
       </head>
       <body className="flex min-h-dvh flex-col">
