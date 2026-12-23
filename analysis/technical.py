@@ -54,7 +54,7 @@ def trend(close, short, long):
 
 def percent_from(value, base):
     """How far value is above (+) or below (-) base, in percent."""
-    return None if base is None else (value / base - 1) * 100
+    return None if not base else (value / base - 1) * 100
 
 
 def calculate_technical(rows):

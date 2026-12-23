@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel
 
+from analysis.periods import day_change, find_periods
 from analysis.technical import LONG_DAYS, SHORT_DAYS, average_line
 from api.jobs import Job, Jobs
 from api.limits import REQUESTS_PER_MINUTE, ReportLimits, SmallBodies, TooMany, Window, describe_wait, name_user
@@ -55,6 +56,18 @@ class Point(BaseModel):
     value: float
 
 
+class Period(BaseModel):
+    months: int | None  # None: all prices
+    first_date: str
+    change: float  # the last closing price against the first one. All prices here are closing prices
+    percent: float | None
+    high: float
+    low: float
+    average: float
+    volume_high: float | None  # without the last day, when the market may still be open
+    volume_average: float | None
+
+
 class PriceHistory(BaseModel):
     ticker: str
     currency: str | None
@@ -62,6 +75,9 @@ class PriceHistory(BaseModel):
     rows: list[Candle]  # about two years, the oldest first
     average_50: list[Point]  # empty if the stock is too young
     average_200: list[Point]
+    periods: list[Period]  # the shortest first. A young stock has fewer
+    day_change: float | None  # since the trading day before
+    day_percent: float | None
     source: str
     fetched_at: str
 
@@ -128,10 +144,11 @@ def find_matches(text):
 def find_prices(text):
     ticker = find_stock(text)["ticker"]
     prices = open_answer(get_prices(ticker))  # the same saved prices the agents use
-    for row in prices["rows"]:
+    rows = prices["rows"]
+    for row in rows:
         row.update({name: round(row[name], 4) for name in ("open", "high", "low", "close")})  # a smaller download
-    return {"ticker": ticker, **prices, "average_50": average_line(prices["rows"], SHORT_DAYS),
-            "average_200": average_line(prices["rows"], LONG_DAYS)}
+    return {"ticker": ticker, **prices, "average_50": average_line(rows, SHORT_DAYS),
+            "average_200": average_line(rows, LONG_DAYS), "periods": find_periods(rows), **day_change(rows)}
 
 
 def make_live():
