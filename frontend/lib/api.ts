@@ -18,12 +18,28 @@ export type Matches = { matches: Match[]; is_guess: boolean };
 
 export type Point = { date: string; value: number };
 
+/** One time range. Python calculated the figures from its closing prices. */
+export type Period = {
+  months: number | null; // null: all prices
+  first_date: string;
+  change: number;
+  percent: number | null;
+  high: number;
+  low: number;
+  average: number;
+  volume_high: number | null; // without the last day, when the market may still be open
+  volume_average: number | null;
+};
+
 /** About two years of daily prices, the oldest first. */
 export type PriceHistory = {
   currency: string | null;
-  rows: { date: string; close: number }[]; // the API also sends open, high, low and volume
+  rows: { date: string; close: number; volume: number | null }[]; // the API also sends open, high and low
   average_50: Point[]; // empty if the stock is too young
   average_200: Point[];
+  periods: Period[]; // a young stock has fewer
+  day_change: number | null; // since the trading day before
+  day_percent: number | null;
   source: string;
   fetched_at: string;
 };

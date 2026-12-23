@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { ANALYSTS } from "./agents";
-import { figuresOf, headlinesOf, readComparison, safeUrl, sectionsOf, themesOf } from "./details";
+import { countLabels, figuresOf, headlinesOf, readComparison, safeUrl, sectionsOf, themesOf, tilesOf } from "./details";
 
 const python = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
@@ -17,6 +17,7 @@ test("every field that a panel reads is written by Python", () => {
     },
   });
   for (const { id } of ANALYSTS) expect(figuresOf(id, spy()).length).toBeGreaterThan(1);
+  expect(tilesOf(Object.fromEntries(ANALYSTS.map(({ id }) => [id, spy()])))).toHaveLength(4);
   expect(read.size).toBeGreaterThan(40);
   const labels = ["positive", "neutral", "negative"]; // the names of FinBERT's own labels
   expect([...read].filter((name) => !labels.includes(name) && !sources.includes(`"${name}"`))).toEqual([]);
@@ -33,6 +34,28 @@ test("missing figures say so, and a loss is not a gap", () => {
   const afterLoss = figuresOf("fundamentals", { currency: "JPY", net_income: { latest: -3e11, one_year: null }, revenue: { latest: 5, one_year: null } });
   expect([afterLoss[6].value, afterLoss[8].value]).toEqual(["Not enough data", "None, because of a loss"]);
   for (const nothing of [null, undefined, "text", []]) expect(figuresOf("risk", nothing)).toEqual([]);
+});
+
+test("a tile shows the same figure as the panel, and never invents one", () => {
+  const data = {
+    technical: { rsi: 49.76, rsi_zone: "neutral" }, fundamentals: { pe_trailing: 17.4895, pe_forward: 15.81 },
+    risk: { volatility: 31.55, market_volatility: 14.72, market_name: "Nifty 50" },
+    sentiment: { average: 0.52, overall: "positive", headlines: [{}] },
+  };
+  expect(tilesOf(data).map((tile) => [tile.value, tile.note])).toEqual([
+    ["49.76", "neutral"], ["17.49", "15.81 on expected profit"], ["31.55%", "Nifty 50: 14.72%"], ["+0.52", "1 headline"],
+  ]);
+  expect(tilesOf(data)[2].meter).toMatchObject({ value: 31.55, min: 0, ticks: [14.72] });
+  for (const nothing of [{}, { technical: null, risk: "text" }]) {
+    expect(tilesOf(nothing).map((tile) => [tile.value, tile.note, tile.meter])).toEqual(Array(4).fill(["Not enough data", "", null]));
+  }
+  const loss = tilesOf({ fundamentals: { made_loss: true, pe_trailing: null, pe_forward: -4 } })[1];
+  expect([loss.value, loss.note, loss.meter]).toEqual(["None", "because of a loss", null]);
+});
+
+test("headlines are counted by their label", () => {
+  const list = headlinesOf({ headlines: [{ label: "positive" }, { label: "negative" }, { label: "positive" }, {}] });
+  expect(countLabels(list).map((item) => item.count)).toEqual([2, 0, 1]);
 });
 
 test("only normal web links are kept", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightIcon, LoaderCircleIcon } from "lucide-react";
+import { ArrowRightIcon, LoaderCircleIcon, SearchIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -16,10 +16,8 @@ const PAUSE_MS = 250; // it searches when the typing pauses, not for every lette
 const HELP = "Type a name like Asian Paints, or a ticker like AAPL. Enter opens the best match.";
 
 type Found = Matches & { query: string };
-type SearchBoxProps = { label?: string; opensUp?: boolean };
-
-/** Text box with suggestions, built like the "combobox" pattern of the WAI-ARIA guide. */
-export function SearchBox({ label = "Company name or ticker", opensUp = false }: SearchBoxProps) {
+/** Text box with suggestions, built like the "combobox" pattern of the WAI-ARIA guide. The small one is in the top bar. */
+export function SearchBox({ isSmall = false }: { isSmall?: boolean }) {
   const router = useRouter();
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -69,10 +67,14 @@ export function SearchBox({ label = "Company name or ticker", opensUp = false }:
   }
 
   function open(ticker: string) {
+    // The box in the top bar stays on the screen, so it is made ready for the next search.
+    type("");
+    setFound(null);
+    answered.current = null;
     setIsOpen(false);
-    setError(null);
     wantReport(ticker);
     router.push(stockPath(ticker));
+    document.getElementById("content")?.focus({ preventScroll: true });
   }
 
   function complain(message: string) {
@@ -129,82 +131,96 @@ export function SearchBox({ label = "Company name or ticker", opensUp = false }:
     setActive(isShown ? ((active + 1 + step + matches.length + 1) % (matches.length + 1)) - 1 : 0);
   }
 
+  const Icon = isSearching ? LoaderCircleIcon : ArrowRightIcon;
   return (
-    <form onSubmit={submit} noValidate role="search">
-      <label htmlFor={id} className="mb-2 block font-medium">
-        {label}
+    <form onSubmit={submit} noValidate role="search" className="relative">
+      <label htmlFor={id} className={isSmall ? "sr-only" : "mb-2.5 block font-medium"}>
+        {isSmall ? "Look up another stock" : "Company name or ticker"}
       </label>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="relative grow">
-          <Input
-            ref={input}
-            id={id}
-            role="combobox"
-            aria-expanded={isShown}
-            aria-controls={`${id}-list`}
-            aria-autocomplete="list"
-            aria-activedescendant={isShown && active >= 0 ? `${id}-${active}` : undefined}
-            aria-invalid={error !== null}
-            aria-describedby={`${id}-help`}
-            value={text}
-            placeholder="Asian Paints"
-            maxLength={MAX_LETTERS}
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="search"
-            onChange={(event) => type(event.target.value)}
-            onKeyDown={press}
-            onFocus={() => setIsOpen(true)}
-            onBlur={() => setIsOpen(false)}
-            className="h-13 bg-card px-4 text-lg md:text-lg dark:bg-card"
-          />
-          {isShown && (
-            <div
-              onPointerDown={(event) => event.preventDefault()} // the text box keeps the focus, so the list stays open
-              className={cn(
-                "absolute inset-x-0 z-20 animate-in overflow-hidden rounded-lg border bg-popover shadow-lg duration-150 fade-in",
-                opensUp ? "bottom-full mb-2" : "top-full mt-2",
-              )}
-            >
-              {found?.is_guess && <p className="border-b px-4 py-2.5 text-sm text-muted-foreground">Did you mean one of these?</p>}
-              <ul id={`${id}-list`} role="listbox" aria-label="Companies" className="max-h-88 overflow-y-auto">
-                {matches.map((match, index) => (
-                  <li
-                    key={match.ticker}
-                    id={`${id}-${index}`}
-                    role="option"
-                    aria-selected={index === active}
-                    ref={(item) => {
-                      if (item && index === active) item.scrollIntoView({ block: "nearest" });
-                    }}
-                    onClick={() => open(match.ticker)}
-                    className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-2 hover:bg-accent aria-selected:bg-accent aria-selected:shadow-[inset_3px_0_var(--primary)]"
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate font-medium">{match.name}</span>
-                      <span className="block truncate font-mono text-sm text-muted-foreground">{match.ticker}</span>
-                    </span>
-                    <span className="shrink-0 rounded-sm border border-input px-1.5 py-0.5 text-xs font-medium">{exchangeName(match.exchange)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <div className="relative">
+        <SearchIcon aria-hidden="true" className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground", isSmall ? "left-3.5 size-4" : "left-5 size-5")} />
+        <Input
+          ref={input}
+          id={id}
+          role="combobox"
+          aria-expanded={isShown}
+          aria-controls={`${id}-list`}
+          aria-autocomplete="list"
+          aria-activedescendant={isShown && active >= 0 ? `${id}-${active}` : undefined}
+          aria-invalid={error !== null}
+          aria-describedby={`${id}-help`}
+          value={text}
+          placeholder={isSmall ? "Look up another stock" : "Asian Paints"}
+          maxLength={MAX_LETTERS}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="search"
+          onChange={(event) => type(event.target.value)}
+          onKeyDown={press}
+          onFocus={() => setIsOpen(true)}
+          onBlur={() => setIsOpen(false)}
+          className={cn(
+            "rounded-full border-input/60 bg-(--inner) shadow-[inset_0_1px_2px_color-mix(in_oklab,var(--shade)_10%,transparent)] dark:bg-(--inner)",
+            isSmall ? "h-11 pr-12 pl-10 text-base md:text-sm" : "h-15 bg-(--raised) pr-16 pl-13 text-lg sm:pr-48 md:text-lg dark:bg-(--raised)",
           )}
-          <span role="status" className="sr-only">
-            {isShown && `${found?.is_guess ? "Similar names: " : ""}${matches.length} ${matches.length === 1 ? "company" : "companies"}. Use the arrow keys.`}
-          </span>
-        </div>
+        />
         <Button
           type="submit"
+          aria-label="Look up stock"
           aria-disabled={isSearching}
-          className="h-13 gap-2 px-6 text-base font-semibold [&_svg]:transition-transform hover:[&_svg]:translate-x-0.5"
+          variant={isSmall ? "ghost" : "default"}
+          className={cn(
+            "absolute top-1/2 -translate-y-1/2 text-base font-semibold active:not-aria-[haspopup]:-translate-y-1/2 [&_svg]:transition-transform hover:[&_svg]:translate-x-0.5",
+            isSmall ? "right-1 size-9 p-0" : "right-2 h-11 gap-2 px-3.5 sm:px-5",
+          )}
         >
-          Look up stock
-          {isSearching ? <LoaderCircleIcon className="animate-spin" /> : <ArrowRightIcon />}
+          {!isSmall && <span className="max-sm:hidden">Look up stock</span>}
+          <Icon className={cn(isSearching && "animate-spin")} />
         </Button>
+        {isShown && (
+          <div
+            onPointerDown={(event) => event.preventDefault()} // the text box keeps the focus, so the list stays open
+            className="absolute inset-x-0 top-full z-20 mt-2 animate-in overflow-hidden rounded-panel border bg-popover text-popover-foreground shadow-xl duration-150 fade-in"
+          >
+            {found?.is_guess && <p className="border-b px-4 py-2.5 text-sm text-muted-foreground">Did you mean one of these?</p>}
+            <ul id={`${id}-list`} role="listbox" aria-label="Companies" className="max-h-88 overflow-y-auto">
+              {matches.map((match, index) => (
+                <li
+                  key={match.ticker}
+                  id={`${id}-${index}`}
+                  role="option"
+                  aria-selected={index === active}
+                  ref={(item) => {
+                    if (item && index === active) item.scrollIntoView({ block: "nearest" });
+                  }}
+                  onClick={() => open(match.ticker)}
+                  className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-2 hover:bg-accent aria-selected:bg-accent aria-selected:shadow-[inset_3px_0_var(--primary)]"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{match.name}</span>
+                    <span className="block truncate font-mono text-sm text-muted-foreground">{match.ticker}</span>
+                  </span>
+                  <span className="shrink-0 rounded-sm border border-input px-1.5 py-0.5 text-xs font-medium">{exchangeName(match.exchange)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
-      <p id={`${id}-help`} role="status" className={error ? "mt-2 text-sm text-destructive" : "mt-2 text-sm text-muted-foreground"}>
+      <span role="status" className="sr-only">
+        {isShown && `${found?.is_guess ? "Similar names: " : ""}${matches.length} ${matches.length === 1 ? "company" : "companies"}. Use the arrow keys.`}
+      </span>
+      <p
+        id={`${id}-help`}
+        role="status"
+        className={cn(
+          "text-sm",
+          error ? "text-destructive" : isSmall ? "sr-only" : "text-muted-foreground",
+          // In the top bar there is no room for a line of help, so a message hangs under the box.
+          isSmall && error ? "absolute inset-x-0 top-full z-20 mt-2 rounded-panel border bg-popover px-4 py-3 shadow-xl" : !isSmall && "mt-2.5",
+        )}
+      >
         {error ?? HELP}
       </p>
     </form>

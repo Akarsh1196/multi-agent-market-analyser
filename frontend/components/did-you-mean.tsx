@@ -13,7 +13,7 @@ export function DidYouMean({ ticker }: { ticker: string }) {
     // The height is kept free, so nothing jumps when the names arrive.
     <div role="status" className="mt-4 flex min-h-11 flex-wrap items-center gap-2 text-sm">
       {!received && "Looking for similar names"}
-      {received && matches.length === 0 && "No similar name found. Search for the company below."}
+      {received && matches.length === 0 && "No similar name found. Search for the company in the bar above."}
       {matches.length > 0 && "Did you mean"}
       {matches.map((match) => (
         <ExampleLink key={match.ticker} ticker={match.ticker} />

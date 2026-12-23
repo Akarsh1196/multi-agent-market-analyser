@@ -1,46 +1,49 @@
+import { AgentIcon } from "@/components/agent-icon";
 import { Tags } from "@/components/tags";
 import { ANALYSTS, MANAGER } from "@/lib/agents";
+import { cn } from "@/lib/utils";
 
-export function Team() {
+/** One line for each agent, from its row to the Manager. On a phone the Manager stands below, so the lines run down. */
+const ACROSS = [10, 30, 50, 70, 90].map((y) => `M0 ${y}C60 ${y} 45 50 100 50`);
+const DOWN = [10, 30, 50, 70, 90].map((x) => `M${x} 0C${x} 60 50 40 50 100`);
+
+/** The five agents and the Manager. The idea of the light on the lines is from "Animated Beam" on 21st.dev by @dillionverma. */
+export function Team({ className }: { className?: string }) {
   return (
-    <section aria-labelledby="team">
-      <h2 id="team" className="text-title font-semibold">
-        How a report is made
-      </h2>
-      <p className="mt-3 max-w-[62ch] text-muted-foreground">
-        Python does the maths, never the AI. FinBERT is a small model that scores the wording of headlines. The LLM only
-        explains the results in plain English, and it can still be wrong.
-      </p>
-
-      <ul className="mt-8 grid gap-px overflow-hidden rounded-lg border bg-border lg:grid-cols-5">
+    <div className={cn("grid items-center sm:grid-cols-[minmax(0,1fr)_4.5rem_minmax(0,11.5rem)]", className)}>
+      <ul className="grid gap-2">
         {ANALYSTS.map((agent) => (
-          <li key={agent.id} className="flex flex-col gap-2 bg-card p-5">
-            <h3 className="text-lg font-semibold">{agent.name}</h3>
-            <p className="grow text-sm text-muted-foreground">{agent.work}</p>
-            <Tags names={agent.by} />
+          <li key={agent.id} className="glass-panel flex min-h-16 items-center gap-3 rounded-tile px-3 py-2.5">
+            <AgentIcon id={agent.id} />
+            <div className="min-w-0 grow">
+              <h3 className="text-sm font-semibold">{agent.name}</h3>
+              <p className="text-xs text-muted-foreground">{agent.work}</p>
+            </div>
+            <Tags names={agent.by} className="shrink-0 flex-col items-end" />
           </li>
         ))}
       </ul>
-
-      <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true" className="h-10 w-full animate-flow text-input lg:h-16">
-        {[10, 30, 50, 70, 90].map((x) => (
-          <path
-            key={x}
-            d={`M${x} 0C${x} 13 50 7 50 20`}
-            vectorEffect="non-scaling-stroke"
-            className="fill-none stroke-current max-lg:not-[:nth-child(3)]:hidden"
-          />
-        ))}
-      </svg>
-
-      <div className="mx-auto flex max-w-xl flex-col gap-2 rounded-lg border border-t-4 border-t-primary bg-card p-5">
-        <h3 className="text-lg font-semibold">{MANAGER.name}</h3>
-        <p className="text-sm text-muted-foreground">
-          Simple rules find where the five agree and disagree. The Manager then writes one summary, with the weak points of
-          the report next to it.
-        </p>
-        <Tags names={MANAGER.by} />
+      <div aria-hidden="true" className="relative h-11 sm:h-full">
+        <Lines paths={DOWN} className="opacity-45 sm:hidden" />
+        <Lines paths={ACROSS} className="opacity-45 max-sm:hidden" />
+        <Lines paths={ACROSS} className="animate-travel stroke-3 text-primary max-sm:hidden" />
       </div>
-    </section>
+      <div className="dark glass-panel glass-feature rounded-panel p-4 text-foreground">
+        <AgentIcon id="manager" />
+        <h3 className="mt-3 font-semibold">{MANAGER.name}</h3>
+        <p className="mt-1 text-xs text-muted-foreground">{MANAGER.work}</p>
+        <Tags names={MANAGER.by} className="mt-3" />
+      </div>
+    </div>
+  );
+}
+
+function Lines({ paths, className }: { paths: string[]; className: string }) {
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={cn("absolute inset-0 size-full fill-none stroke-[1.5]", className)}>
+      {paths.map((line) => (
+        <path key={line} d={line} vectorEffect="non-scaling-stroke" className="stroke-current" />
+      ))}
+    </svg>
   );
 }

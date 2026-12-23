@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -96,9 +98,13 @@ def test_origins_setting():
             main.read_origins(bad)
 
 
+def name_day(number):
+    return str(date(2026, 1, 1) + timedelta(days=number))
+
+
 def fake_prices(monkeypatch, count):
     fake_check(monkeypatch, make_ok({"ticker": "FAKE.NS"}, "Yahoo"))
-    rows = [{"date": f"day {day}", "open": 1.123456, "high": 3, "low": 1, "close": day, "volume": None}
+    rows = [{"date": name_day(day), "open": 1.123456, "high": 3, "low": 1, "close": day, "volume": None}
             for day in range(count)]
     answer = make_ok({"currency": "INR", "adjusted": True, "rows": rows}, "Yahoo prices")
     monkeypatch.setattr(main, "get_prices", lambda ticker: answer)
@@ -113,9 +119,11 @@ def test_prices_for_the_chart(client, monkeypatch):
     assert (prices["ticker"], prices["currency"], prices["adjusted"]) == ("FAKE.NS", "INR", True)
     assert (prices["source"], prices["fetched_at"]) == ("Yahoo prices", fetched_at)
     assert len(prices["rows"]) == 201
-    assert prices["rows"][0] == {"date": "day 0", "open": 1.1235, "high": 3, "low": 1, "close": 0, "volume": None}
-    assert len(prices["average_50"]) == 152 and prices["average_50"][0] == {"date": "day 49", "value": 24.5}
-    assert prices["average_200"] == [{"date": "day 199", "value": 99.5}, {"date": "day 200", "value": 100.5}]
+    assert prices["rows"][0] == {"date": "2026-01-01", "open": 1.1235, "high": 3, "low": 1, "close": 0, "volume": None}
+    assert len(prices["average_50"]) == 152 and prices["average_50"][0] == {"date": name_day(49), "value": 24.5}
+    assert prices["average_200"] == [{"date": name_day(199), "value": 99.5}, {"date": name_day(200), "value": 100.5}]
+    assert [(period["months"], period["change"]) for period in prices["periods"]] == [(1, 30), (3, 91), (6, 181), (None, 200)]  # up to 20 July
+    assert (prices["day_change"], prices["day_percent"]) == (1, 0.5025)
 
 
 def test_a_young_stock_has_a_chart_without_averages(client, monkeypatch):

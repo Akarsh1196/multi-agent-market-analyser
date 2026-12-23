@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* On a big screen a page is a window with its own scroll bar. On a small one the whole page scrolls. */
+@custom-variant window (@media (min-width: 64rem) and (min-height: 42rem));
 
 /* The design system. Every colour, font and corner on the site comes from here. */
 @theme inline {
@@ -10,7 +12,7 @@
   --font-mono: var(--font-spline-mono);
   --font-heading: var(--font-schibsted);
 
-  --text-display: clamp(2.25rem, 1.35rem + 3.6vw, 4rem);
+  --text-display: clamp(2.25rem, 4.5vw, 4rem);
   --text-display--line-height: 1.04;
   --text-display--letter-spacing: -0.03em;
   --text-title: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
@@ -44,11 +46,16 @@
   --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.5);
+  --radius-tile: 0.9375rem;
+  --radius-panel: 1.25rem;
+  --radius-stage: clamp(1.5rem, 1rem + 1.6vw, 2.125rem);
 
   --animate-rise: rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-draw: draw 900ms cubic-bezier(0.4, 0, 0.2, 1) both;
   --animate-finish: finish 1200ms ease-out;
-  --animate-flow: flow 800ms 250ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-travel: travel 1500ms 700ms cubic-bezier(0.45, 0, 0.3, 1) both;
+  --animate-grow: grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-grow-up: grow-up 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 :root {
@@ -64,23 +71,55 @@
   --secondary: oklch(0.945 0.008 200);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.95 0.007 200);
-  --muted-foreground: oklch(0.47 0.02 215);
+  --muted-foreground: oklch(0.4 0.025 215);
   --accent: oklch(0.945 0.008 200);
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.52 0.18 29);
   --border: oklch(0.885 0.01 205);
   --input: oklch(0.6 0.02 210);
   --ring: oklch(0.42 0.06 220);
-  --positive: oklch(0.49 0.105 165);
+  --positive: oklch(0.465 0.1 165);
   --negative: oklch(0.52 0.18 29);
   --mixed: oklch(0.49 0.09 265);
   /* The chart is drawn on a canvas, which needs hex colours. Checked for colour-blind readers. */
   --chart-price: #257de0;
-  --chart-average-50: #f47230;
-  --chart-average-200: #00b894;
+  --chart-average-50: #e06017;
+  --chart-average-200: #00997b;
   --chart-text: #4f5e62;
-  --chart-grid: #e0e8e9;
+  --chart-grid: #d3dee0;
   --radius: 0.5rem;
+
+  /* Glass. The recipe comes from Glassy Dashboard by @automateflows on 21st.dev, the colours are our own. */
+  --rim: oklch(1 0 0 / 62%);
+  --edge-light: oklch(1 0 0 / 88%);
+  --edge-shade: oklch(0.3 0.03 215 / 16%);
+  --gloss: oklch(1 0 0 / 42%);
+  --rail: oklch(0.972 0.01 205 / 62%);
+  --frame: oklch(0.972 0.01 205 / 52%);
+  --panel: oklch(0.99 0.005 200 / 58%);
+  --panel-light: oklch(1 0 0 / 42%);
+  --raised: oklch(1 0 0 / 90%);
+  --inner: oklch(1 0 0 / 46%);
+  --line: oklch(0.3 0.03 215 / 14%);
+  --track: oklch(0.3 0.03 215 / 13%);
+  --mark: oklch(0.42 0.065 205);
+  --mark-ring: oklch(1 0 0);
+  --surface: oklch(0.965 0.01 205);
+  --shade: oklch(0.32 0.05 215);
+  --frost: blur(18px) saturate(1.35);
+  --feature: radial-gradient(ellipse at 8% -20%, oklch(0.52 0.075 200), transparent 68%), linear-gradient(145deg, oklch(0.4 0.06 205), oklch(0.27 0.045 215));
+
+  /* The scene behind the glass: five ridges and a sun. */
+  --sky-high: oklch(0.86 0.045 222);
+  --sky-low: oklch(0.96 0.035 88);
+  --sun: oklch(0.83 0.155 77);
+  --sun-glow: oklch(0.87 0.13 80);
+  --mist: oklch(0.955 0.018 200);
+  --ridge-1: oklch(0.86 0.03 212);
+  --ridge-2: oklch(0.79 0.036 210);
+  --ridge-3: oklch(0.71 0.042 208);
+  --ridge-4: oklch(0.62 0.046 207);
+  --ridge-5: oklch(0.52 0.05 208);
 }
 
 .dark {
@@ -93,7 +132,7 @@
   --primary-foreground: oklch(0.2 0.03 75);
   --secondary: oklch(0.275 0.018 215);
   --muted: oklch(0.262 0.018 215);
-  --muted-foreground: oklch(0.735 0.016 205);
+  --muted-foreground: oklch(0.77 0.016 205);
   --accent: oklch(0.29 0.02 215);
   --destructive: oklch(0.75 0.14 30);
   --border: oklch(0.325 0.018 215);
@@ -107,7 +146,102 @@
   --chart-average-50: #e76624;
   --chart-average-200: #00a888;
   --chart-text: #9eacae;
-  --chart-grid: #212e31;
+  --chart-grid: #2f3d41;
+
+  --rim: oklch(0.9 0.03 205 / 20%);
+  --edge-light: oklch(0.95 0.02 205 / 30%);
+  --edge-shade: oklch(0.1 0.01 215 / 45%);
+  --gloss: oklch(0.95 0.02 205 / 8%);
+  --rail: oklch(0.225 0.02 215 / 66%);
+  --frame: oklch(0.205 0.02 215 / 58%);
+  --panel: oklch(0.255 0.02 215 / 60%);
+  --panel-light: oklch(0.6 0.03 205 / 14%);
+  --raised: oklch(0.37 0.024 213 / 90%);
+  --inner: oklch(0.46 0.024 210 / 28%);
+  --line: oklch(0.95 0.02 205 / 14%);
+  --track: oklch(0.95 0.02 205 / 15%);
+  --mark: oklch(0.85 0.06 195);
+  --mark-ring: oklch(0.255 0.02 215);
+  --surface: oklch(0.2 0.018 215);
+  --shade: oklch(0.08 0.01 215);
+  --frost: blur(18px) saturate(1.35) brightness(0.6); /* darker, so grey text can be read in front of the sun */
+  --feature: radial-gradient(ellipse at 8% -20%, oklch(0.5 0.075 200), transparent 68%), linear-gradient(145deg, oklch(0.38 0.055 205), oklch(0.27 0.04 215));
+
+  --sky-high: oklch(0.19 0.035 235);
+  --sky-low: oklch(0.42 0.06 60);
+  --sun: oklch(0.8 0.15 72);
+  --sun-glow: oklch(0.62 0.13 65);
+  --mist: oklch(0.3 0.03 210);
+  --ridge-1: oklch(0.34 0.035 215);
+  --ridge-2: oklch(0.285 0.034 214);
+  --ridge-3: oklch(0.235 0.03 214);
+  --ridge-4: oklch(0.185 0.025 215);
+  --ridge-5: oklch(0.135 0.018 215);
+}
+
+/* The one card that is dark in both modes. It has the class "dark" too, but it is not as dark as the night, so its grey
+   text has to be lighter. */
+.glass-feature {
+  --muted-foreground: oklch(0.88 0.012 200);
+}
+
+/* Solid surfaces for everybody who asks their device for less transparency or more contrast. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root,
+  .dark {
+    --rail: var(--card);
+    --frame: var(--background);
+    --panel: var(--card);
+    --panel-light: transparent;
+    --inner: var(--muted);
+    --raised: var(--card);
+    --gloss: transparent;
+    --rim: var(--input);
+    --frost: none;
+  }
+}
+
+/* A bar that floats: the top bar and the dock. */
+@utility glass-bar {
+  border: 1px solid var(--rim);
+  background: linear-gradient(165deg, var(--gloss), transparent 32% 73%, var(--gloss)), var(--rail);
+  box-shadow:
+    inset 1px 1px 1px var(--edge-light),
+    inset -1px -1px 1px var(--edge-shade),
+    inset 0 -2px 5px var(--gloss),
+    0 7px 20px color-mix(in oklab, var(--shade) 16%, transparent);
+  backdrop-filter: var(--frost);
+}
+
+/* The big window. */
+@utility glass-stage {
+  border: 1px solid var(--rim);
+  background:
+    linear-gradient(148deg, var(--gloss), transparent 19% 77%, color-mix(in oklab, var(--gloss) 48%, transparent)),
+    var(--frame);
+  box-shadow:
+    inset 1px 1px 1px var(--edge-light),
+    inset -1px -1px 1px var(--edge-shade),
+    inset 0 0 7px var(--gloss),
+    0 1px 3px color-mix(in oklab, var(--shade) 16%, transparent),
+    0 22px 72px color-mix(in oklab, var(--shade) 24%, transparent);
+  backdrop-filter: var(--frost);
+}
+
+@layer components {
+  /* A card in the window. It has no blur of its own, because the window has blurred the scene already.
+     It is in this layer, so that a class such as bg-(--inner) can change it. */
+  .glass-panel {
+    border: 1px solid var(--rim);
+    background: linear-gradient(144deg, var(--panel-light), transparent 66%), var(--panel);
+    box-shadow:
+      inset 0 1px 1px var(--edge-light),
+      inset 0 -1px 1px var(--edge-shade),
+      0 6px 18px color-mix(in oklab, var(--shade) 8%, transparent);
+  }
+  .glass-feature {
+    background: var(--feature);
+  }
 }
 
 @layer base {
@@ -116,8 +250,8 @@
   }
   html {
     @apply font-sans;
-    /* A focused element must not end up behind the disclaimer at the bottom. */
-    scroll-padding-block: 1rem 4rem;
+    /* A focused element must not end up behind the dock or the disclaimer at the bottom. */
+    scroll-padding-block: 1rem 8rem;
   }
   body {
     @apply bg-background text-foreground;
@@ -153,6 +287,18 @@
   }
 }
 
+/* Bars and meters start at zero. */
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 /* Shows for a moment which card has just been filled in. */
 @keyframes finish {
   from {
@@ -160,13 +306,16 @@
   }
 }
 
-/* Uncovers the lines from top to bottom, as if they flowed into the Manager. */
-@keyframes flow {
+/* A light runs along the lines, from the five agents to the Manager. The element is turned on a small screen. */
+@keyframes travel {
   from {
-    clip-path: inset(0 0 100% 0);
+    clip-path: inset(0 100% 0 0);
+  }
+  45% {
+    clip-path: inset(0 20% 0 25%);
   }
   to {
-    clip-path: inset(0);
+    clip-path: inset(0 0 0 100%);
   }
 }
 

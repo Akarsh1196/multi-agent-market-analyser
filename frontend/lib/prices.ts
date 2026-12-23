@@ -1,23 +1,26 @@
-import type { Point, PriceHistory } from "./api";
+import type { Period, Point, PriceHistory } from "./api";
 
-export const RANGES = [
-  { label: "3M", name: "3 months", months: 3 },
-  { label: "6M", name: "6 months", months: 6 },
-  { label: "1Y", name: "1 year", months: 12 },
-  { label: "All", name: "All prices", months: null },
-] as const;
+const NAMES = new Map<number | null, { label: string; name: string }>([
+  [1, { label: "1M", name: "1 month" }],
+  [3, { label: "3M", name: "3 months" }],
+  [6, { label: "6M", name: "6 months" }],
+  [12, { label: "1Y", name: "1 year" }],
+  [null, { label: "All", name: "All prices" }],
+]);
+export const DEFAULT_MONTHS = 12;
 
-export type Range = (typeof RANGES)[number];
+export function nameOf(period: Period) {
+  return NAMES.get(period.months) ?? { label: `${period.months}M`, name: `${period.months} months` };
+}
 
-/** The position of the first price that belongs to the range. It counts back from the last price, not from today. */
-export function firstIndex(rows: { date: string }[], months: number | null): number {
-  if (months === null || rows.length === 0) return 0;
-  const start = new Date(`${rows[rows.length - 1].date}T00:00:00Z`);
-  const day = start.getUTCDate();
-  start.setUTCMonth(start.getUTCMonth() - months);
-  if (start.getUTCDate() !== day) start.setUTCDate(0); // 31 May minus 3 months is the end of February, not 3 March
-  const text = start.toISOString().slice(0, 10);
-  return Math.max(0, rows.findIndex((row) => row.date >= text));
+/** The chosen period, or the longest one if the stock is too young for it. */
+export function findPeriod(periods: Period[], months: number | null): Period {
+  return periods.find((period) => period.months === months) ?? periods[periods.length - 1];
+}
+
+/** The days of a period. Python says on which day it begins, so the chart and the figures always fit together. */
+export function daysOf<T extends { date: string }>(days: T[], period: Period): T[] {
+  return days.filter((day) => day.date >= period.first_date);
 }
 
 export type DayValues = { date: string; close: number; average50: number | null; average200: number | null };

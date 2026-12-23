@@ -108,6 +108,50 @@ function news(data: Fields): Figure[] {
   ];
 }
 
+export type TileData = {
+  label: string;
+  by: string;
+  value: string;
+  note: string;
+  direction?: string;
+  /** Where the figure stands. Ticks are other values on the same line, such as the market. */
+  meter: { value: number; min: number; max: number; ticks: number[]; isBar?: boolean } | null;
+};
+
+/** The four figures of the overview. The panels of the agents have all the others. */
+export function tilesOf(data: Fields): TileData[] {
+  const part = (name: AnalystId) => (isObject(data[name]) ? data[name] : {});
+  const { rsi, rsi_zone } = part("technical");
+  const { pe_trailing: pe, pe_forward: expected, made_loss } = part("fundamentals");
+  const { volatility, market_volatility: market, market_name } = part("risk");
+  const { average: mood, overall, headlines } = part("sentiment");
+  const bar = (value: unknown, other: unknown) => {
+    if (!known(value)) return null;
+    const ticks = [Number(other)].filter((tick) => tick > 0);
+    return { value: Number(value), min: 0, max: Math.max(Number(value), ...ticks) * 1.1, ticks, isBar: true };
+  };
+  return [
+    {
+      label: "RSI, 14 days", by: "Maths", value: formatNumber(rsi), note: text(rsi_zone),
+      meter: known(rsi) ? { value: Number(rsi), min: 0, max: 100, ticks: [30, 70] } : null,
+    },
+    {
+      label: "P/E ratio", by: "Maths", value: !known(pe) && made_loss === true ? "None" : formatNumber(pe),
+      note: !known(pe) && made_loss === true ? "because of a loss" : known(expected) ? `${formatNumber(expected)} on expected profit` : "",
+      meter: bar(pe, expected),
+    },
+    {
+      label: "Volatility", by: "Maths", value: percent(volatility),
+      note: known(market) ? `${text(market_name) || "The market"}: ${percent(market)}` : "", meter: bar(volatility, market),
+    },
+    {
+      label: "Headline mood", by: "FinBERT", value: formatNumber(mood, { sign: true }), direction: text(overall) || undefined,
+      note: Array.isArray(headlines) ? `${headlines.length} headline${headlines.length === 1 ? "" : "s"}` : "",
+      meter: known(mood) ? { value: Number(mood), min: -1, max: 1, ticks: [0] } : null,
+    },
+  ];
+}
+
 const FIGURES: Record<AnalystId, (data: Fields) => Figure[]> = { technical, fundamentals, risk, sentiment, news };
 
 /** The calculated figures of one agent. They also exist if the text of the agent was rejected. */
@@ -139,6 +183,11 @@ export function headlinesOf(data: unknown): Headline[] {
       badParts: Array.isArray(item.bad_parts) ? item.bad_parts.filter((part) => typeof part === "string") : [],
     }),
   }));
+}
+
+/** How many headlines have each of FinBERT's labels. */
+export function countLabels(headlines: Headline[]) {
+  return ["positive", "neutral", "negative"].map((label) => ({ label, count: headlines.filter((item) => item.label === label).length }));
 }
 
 export function themesOf(output: unknown): Theme[] {

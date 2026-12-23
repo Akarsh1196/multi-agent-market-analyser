@@ -31,8 +31,8 @@ class Replay:
     def build(self, ticker, company, on_data, on_done):
         report = self.load(ticker)
         time.sleep(self._pause)
-        on_data({name: {"ok": report["data"][name] is not None, **source}
-                 for name, source in report["sources"].items()})
+        on_data({name: {"ok": report["data"][name] is not None, **source, "data": report["data"][name]}
+                 for name, source in report["sources"].items()}, report["comparison"])
         for result in [*report["agents"].values(), report["manager"]]:
             time.sleep(self._pause)
             on_done(result)
