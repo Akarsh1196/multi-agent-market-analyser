@@ -46,6 +46,8 @@
   --radius-xl: calc(var(--radius) * 1.5);
 
   --animate-rise: rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-draw: draw 900ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-finish: finish 1200ms ease-out;
   --animate-flow: flow 800ms 250ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
@@ -114,6 +116,8 @@
   }
   html {
     @apply font-sans;
+    /* A focused element must not end up behind the disclaimer at the bottom. */
+    scroll-padding-block: 1rem 4rem;
   }
   body {
     @apply bg-background text-foreground;
@@ -139,6 +143,23 @@
   }
 }
 
+/* Uncovers the chart from the oldest day to the newest. */
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Shows for a moment which card has just been filled in. */
+@keyframes finish {
+  from {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 60%, transparent);
+  }
+}
+
 /* Uncovers the lines from top to bottom, as if they flowed into the Manager. */
 @keyframes flow {
   from {
@@ -149,12 +170,24 @@
   }
 }
 
+/* The switch between dark and light mode. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *,
   ::before,
   ::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important; /* an endless one would flicker */
     transition-duration: 1ms !important;
   }
 }

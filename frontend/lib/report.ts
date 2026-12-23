@@ -123,9 +123,16 @@ export function describeFailure(error: string): { label: string; text: string } 
   const rejected = /^agent failed: (.+)$/.exec(error);
   if (rejected) {
     // Only the first sentence is about what went wrong. The rest was advice for the LLM's second try.
-    return { label: "Rejected", text: `Both of its answers broke one of our checks: ${rejected[1].split(". ")[0]}` };
+    const reason = rejected[1].split(". ")[0].replace(/^do not /, "it must not ");
+    return { label: "Rejected", text: `Both of its answers broke one of our checks: ${reason}` };
   }
   return { label: error.startsWith("not enough data") ? "No data" : "Could not run", text: error };
+}
+
+/** Python's warning about a lost agent repeats the error meant for the LLM. This says it for a reader. */
+export function describeWarning(warning: string): string {
+  const [, agent, error] = /^(The \w+ agent) could not run: (agent failed: .+)$/.exec(warning) ?? [];
+  return error ? `${agent} has no explanation. ${describeFailure(error).text}` : warning;
 }
 
 /** Starts a report and tells onChange about everything that happens. Returns a function that stops listening. */

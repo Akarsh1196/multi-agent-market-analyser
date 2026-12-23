@@ -2,14 +2,15 @@
 
 import { CheckIcon, CircleDashedIcon, LoaderCircleIcon, MinusIcon, TriangleAlertIcon } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Problem } from "@/components/problem";
 import { Tags } from "@/components/tags";
 import { Button } from "@/components/ui/button";
 import { AGENT_IDS, type AgentId, ANALYSTS, MANAGER } from "@/lib/agents";
 import { asSentence, describeAge, isOld } from "@/lib/format";
 import {
-  type AgentStatus, countFailed, countFinished, describeFailure, followReport, IDLE, isWanted, type LiveReport as Report, STARTING, statusOf, update,
+  type AgentStatus, countFailed, countFinished, describeFailure, describeWarning, followReport, IDLE, isWanted, type LiveReport as Report, STARTING, statusOf, update,
 } from "@/lib/report";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +30,7 @@ const NO_RETRY = [400, 404];
 
 export function LiveReport({ ticker }: { ticker: string }) {
   const [report, change] = useReducer(update, ticker, (name) => (isWanted(name) ? STARTING : IDLE));
+  const heading = useRef<HTMLHeadingElement>(null);
   const [run, setRun] = useState(report.step === "starting" ? 1 : 0);
 
   // Next.js keeps a page that was left and runs its effects again when the visitor comes back. A report that is over
@@ -42,8 +44,12 @@ export function LiveReport({ ticker }: { ticker: string }) {
   }, [ticker, run, isOver]);
 
   function start() {
-    change({ type: "start" });
-    setRun(run + 1);
+    // The pressed button disappears, so the keyboard goes on from the heading of the report.
+    flushSync(() => {
+      change({ type: "start" });
+      setRun(run + 1);
+    });
+    heading.current?.focus({ preventScroll: true });
   }
 
   if (report.step === "idle") {
@@ -63,7 +69,7 @@ export function LiveReport({ ticker }: { ticker: string }) {
   return (
     <section aria-labelledby="report" className="flex flex-col gap-5">
       <div>
-        <h2 id="report" className="text-xl font-semibold">
+        <h2 id="report" ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">
           Report
         </h2>
         {!problem && <Progress report={report} />}
@@ -100,7 +106,7 @@ export function LiveReport({ ticker }: { ticker: string }) {
           <h3 className="font-semibold">Keep in mind</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
             {report.warnings.map((text) => (
-              <li key={text}>{asSentence(text)}</li>
+              <li key={text}>{asSentence(describeWarning(text))}</li>
             ))}
           </ul>
         </div>
@@ -150,14 +156,16 @@ function AgentCard({ id, name, by, report }: AgentCardProps) {
   const result = report.results[id];
   const failure = result?.ok === false ? describeFailure(result.error ?? "") : null;
   const source = report.sources?.[id];
+  const [hasGlowed, setHasGlowed] = useState(false); // otherwise it glows again when the visitor comes back to the page
   return (
     <article
       aria-busy={status === "working"}
-      className={cn("flex w-full flex-col rounded-lg border bg-card p-5", isManager ? "min-h-112 border-t-4 border-t-primary sm:min-h-72" : "min-h-84")}
+      onAnimationEnd={(event) => event.animationName === "finish" && setHasGlowed(true)}
+      className={cn("flex w-full flex-col rounded-lg border bg-card p-5", status === "done" && !hasGlowed && "animate-finish", isManager ? "min-h-112 border-t-4 border-t-primary sm:min-h-72" : "min-h-84")}
     >
       <header className="flex items-center justify-between gap-3">
         <h3 className="text-lg font-semibold">{name}</h3>
-        <span className={cn("flex items-center gap-1.5 text-sm font-medium", className)}>
+        <span key={status} className={cn("flex items-center gap-1.5 text-sm font-medium", result && "animate-in fade-in zoom-in-75 duration-300", className)}>
           <Icon aria-hidden="true" className="size-4" />
           {failure?.label ?? label}
         </span>
