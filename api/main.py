@@ -24,6 +24,7 @@ from api.jobs import Job, Jobs
 from api.limits import REQUESTS_PER_MINUTE, ReportLimits, SmallBodies, TooMany, Window, describe_wait, name_user
 from api.replay import Replay
 from tools.prices import get_prices
+from tools.search import search_stocks
 from tools.ticker import validate_ticker
 
 DEFAULT_ORIGIN = "http://localhost:3000"  # the website while we build it
@@ -65,6 +66,19 @@ class PriceHistory(BaseModel):
     fetched_at: str
 
 
+class Match(BaseModel):
+    ticker: str
+    name: str
+    exchange: str
+
+
+class Matches(BaseModel):
+    matches: list[Match]  # at most six, the best first
+    is_guess: bool  # True if none of them has the typed words, so the website asks "Did you mean"
+    source: str
+    fetched_at: str
+
+
 class ReportRequest(BaseModel):
     ticker: str
 
@@ -91,8 +105,8 @@ def open_answer(answer):
     """The data of a tool with its source and time, or an HTTP error that says whose problem it is."""
     if answer["ok"]:
         return {**answer["data"], "source": answer["source"], "fetched_at": answer["fetched_at"]}
-    if answer["error"].startswith("invalid ticker"):
-        status = 400  # what the user typed cannot be a ticker
+    if answer["error"].startswith("invalid"):
+        status = 400  # what the user typed cannot be a ticker or a name
     elif answer["error"].startswith("not enough data"):
         status = 404  # Yahoo does not know it, it is not a company, or it has no prices
     else:
@@ -102,6 +116,13 @@ def open_answer(answer):
 
 def find_stock(text):
     return open_answer(validate_ticker(text))
+
+
+def find_matches(text):
+    answer = search_stocks(text)
+    if not answer["ok"] and answer["error"].startswith("not enough data"):  # an empty list is a normal answer here
+        return {"matches": [], "is_guess": False, "source": answer["source"], "fetched_at": answer["fetched_at"]}
+    return open_answer(answer)
 
 
 def find_prices(text):
@@ -164,10 +185,21 @@ def create_app(origins, jobs, find):
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
                        allow_headers=["Content-Type"], expose_headers=["Retry-After"])
     speed = Window(REQUESTS_PER_MINUTE, 60)
+    typing = Window(REQUESTS_PER_MINUTE, 60)  # counted apart, so that typing never blocks a chart or a report
 
     @app.exception_handler(TooMany)
     async def refuse(request, error):
         return JSONResponse({"detail": str(error)}, error.status, {"Retry-After": str(error.seconds)})
+
+    def count(request, window):
+        user = name_user(request.client.host if request.client else None)
+        if seconds := window.seconds_to_wait(user):
+            raise TooMany(f"too many requests, try again in {describe_wait(seconds)}", seconds)
+        window.add(user)
+        return user
+
+    async def count_typing(request: Request):
+        count(request, typing)
 
     async def find_user(request: Request) -> str:
         """Counts every request. The address comes from the connection: a header could be made up by the visitor.
@@ -175,17 +207,18 @@ def create_app(origins, jobs, find):
         Run uvicorn with --no-proxy-headers. Behind a host's proxy, all visitors then look like one user, so there
         it must trust exactly that proxy instead (--forwarded-allow-ips), and never "*".
         """
-        user = name_user(request.client.host if request.client else None)
-        if seconds := speed.seconds_to_wait(user):
-            raise TooMany(f"too many requests, try again in {describe_wait(seconds)}", seconds)
-        speed.add(user)
-        return user
+        return count(request, speed)
 
     counted = [Depends(find_user)]
 
     @app.get("/api/health")
     def health():
         return {"status": "ok", "mode": jobs.mode}
+
+    @app.get("/api/search", dependencies=[Depends(count_typing)])
+    def search(q: str) -> Matches:
+        """Company stocks on NSE, BSE and the US exchanges for a name or a part of it, also with a typing mistake."""
+        return find_matches(q)
 
     # A normal function, not "async": FastAPI then runs it in a thread, so a slow Yahoo does not block other users.
     @app.get("/api/stocks/{ticker}", dependencies=counted)
