@@ -1,13 +1,41 @@
 "use client";
 
+import { BotIcon, ChartCandlestickIcon, LayoutDashboardIcon, ScaleIcon } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { DidYouMean } from "@/components/did-you-mean";
-import { LiveReport } from "@/components/live-report";
-import { PriceChart } from "@/components/price-chart";
+import { Overview, StartPanel, Warnings } from "@/components/overview";
+import { PriceCard } from "@/components/price-card";
 import { Problem } from "@/components/problem";
-import { SearchBox } from "@/components/search-box";
-import { getPrices, getStock } from "@/lib/api";
+import { Dock, type DockItem, Stage } from "@/components/ui/glassy-dashboard";
+import { AGENT_IDS } from "@/lib/agents";
+import { getPrices, getStock, type PriceHistory, type Stock } from "@/lib/api";
 import { asSentence, describeAge, exchangeName } from "@/lib/format";
+import { DEFAULT_MONTHS } from "@/lib/prices";
+import { countFailed, countFinished, type LiveReport } from "@/lib/report";
 import { useAnswer } from "@/lib/use-answer";
+import { useReport } from "@/lib/use-report";
+import { cn } from "@/lib/utils";
+import { readHash, useHash } from "@/lib/view";
+
+// The overview does not need these, so their code is loaded while the agents work and not with the page.
+const loadParts = [
+  () => import("@/components/price-chart").then((file) => file.PriceChart),
+  () => import("@/components/panels").then((file) => file.Panels),
+  () => import("@/components/comparison").then((file) => file.Comparison),
+] as const;
+const loading = () => <div className="glass-panel h-96 animate-pulse rounded-panel" />;
+const PriceChart = dynamic(loadParts[0], { loading });
+const Panels = dynamic(loadParts[1], { loading });
+const Comparison = dynamic(loadParts[2], { loading });
+
+const PARTS: DockItem[] = [
+  { href: "#overview", label: "Overview", icon: LayoutDashboardIcon },
+  { href: "#price", label: "Price", icon: ChartCandlestickIcon },
+  { href: "#agents", label: "Agents", icon: BotIcon },
+  { href: "#agreement", label: "Agreement", icon: ScaleIcon },
+];
 
 const HEADINGS: Record<number, string> = {
   0: "The analysis server can't be reached",
@@ -20,24 +48,18 @@ const WORTH_RETRYING = [0, 429, 500, 503];
 
 export function StockSkeleton() {
   return (
-    <div role="status" className="animate-pulse">
-      <span className="sr-only">Loading the company</span>
-      <div className="h-6 w-28 rounded-md bg-muted" />
-      <div className="mt-3 h-10 w-full max-w-md rounded-md bg-muted" />
-      <div className="mt-4 h-5 w-full max-w-xs rounded-md bg-muted" />
-    </div>
-  );
-}
-
-/** The search box comes with the answer and not before it, so that a report never pushes it down. */
-function WithSearch({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-12">
-      {children}
-      <div className="max-w-2xl">
-        <SearchBox label="Look up another stock" opensUp />
+    <Stage>
+      <div role="status" className="animate-pulse">
+        <span className="sr-only">Loading the company</span>
+        <div className="h-10 w-full max-w-md rounded-md bg-(--track)" />
+        <div className="mt-3 h-5 w-full max-w-xs rounded-md bg-(--track)" />
+        <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.05fr_1fr_1.05fr]">
+          {["", "", "max-xl:hidden"].map((className, index) => (
+            <div key={index} className={cn("glass-panel h-66 rounded-panel", className)} />
+          ))}
+        </div>
       </div>
-    </div>
+    </Stage>
   );
 }
 
@@ -45,9 +67,9 @@ function WithSearch({ children }: { children: React.ReactNode }) {
 export function StockView({ ticker }: { ticker: string | null }) {
   if (!ticker) {
     return (
-      <WithSearch>
-        <Problem title={HEADINGS[400]} text="Search for the name of the company instead." />
-      </WithSearch>
+      <Stage>
+        <Problem title={HEADINGS[400]} text="Search for the name of the company in the bar above." className="max-w-2xl" />
+      </Stage>
     );
   }
   // A new key starts again from the loading state.
@@ -64,36 +86,141 @@ function LoadedStock({ ticker }: { ticker: string }) {
   const retryAll = () => [retry, prices.retry].forEach((again) => again());
   if (!answer.ok) {
     return (
-      <WithSearch>
+      <Stage>
         <Problem
           ticker={ticker}
           title={HEADINGS[answer.status] ?? "Something went wrong"}
           text={asSentence(answer.message)}
           onRetry={WORTH_RETRYING.includes(answer.status) ? retryAll : undefined}
+          className="max-w-2xl"
         >
           {answer.status === 404 && <DidYouMean ticker={ticker} />}
         </Problem>
-      </WithSearch>
+      </Stage>
     );
   }
-  const stock = answer.data;
+  return <Workspace stock={answer.data} receivedAt={receivedAt} prices={prices} />;
+}
+
+type WorkspaceProps = { stock: Stock; receivedAt: number; prices: ReturnType<typeof useAnswer<PriceHistory>> };
+
+/** The window of one stock. The report and the time range live here, so they stay when another part is opened. */
+function Workspace({ stock, receivedAt, prices }: WorkspaceProps) {
+  const { report, start } = useReport(stock.ticker);
+  const [months, setMonths] = useState<number | null>(DEFAULT_MONTHS);
+  const { view, agent } = readHash(useHash());
+  const status = useRef<HTMLDivElement>(null);
+  const isIdle = report.step === "idle";
+
+  useEffect(() => {
+    if (!isIdle) Promise.all(loadParts.map((load) => load())).catch(() => {}); // if this fails, it is tried again when they open
+  }, [isIdle]);
+
+  function startReport() {
+    // The pressed button disappears, so the keyboard goes on from the progress of the report.
+    flushSync(start);
+    status.current?.focus({ preventScroll: true });
+  }
+
+  const price = { received: prices.received, onRetry: prices.retry, months, onMonthsChange: setMonths };
+  const startPanel = <StartPanel onStart={startReport} />;
   return (
-    <WithSearch>
-      <div className="animate-rise">
-        <p className="font-mono text-lg">{stock.ticker}</p>
-        <h1 className="mt-1 text-title font-semibold">{stock.name}</h1>
-        <p className="mt-3 text-muted-foreground">
-          {[stock.exchange && exchangeName(stock.exchange), stock.currency].filter(Boolean).join(", ")}
-        </p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Source: {stock.source}, fetched{" "}
-          <time dateTime={stock.fetched_at}>{describeAge(stock.fetched_at, receivedAt)}</time>
-        </p>
-        <div className="mt-8 flex flex-col gap-10">
-          <PriceChart received={prices.received} onRetry={prices.retry} />
-          <LiveReport ticker={stock.ticker} />
+    <Stage view={view} dock={<Dock label="Parts of the report" items={PARTS} current={`#${view}`} />}>
+      <header className="mb-5 flex animate-rise flex-wrap items-end justify-between gap-x-10 gap-y-4">
+        <div className="min-w-0 flex-[1_1_24rem]">
+          <h1 className="text-title font-bold">{stock.name}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            <span className="mr-2 font-mono font-medium text-foreground">{stock.ticker}</span>
+            {[stock.exchange && exchangeName(stock.exchange), stock.currency].filter(Boolean).join(", ")}
+            <span className="block sm:ml-3 sm:inline">
+              Source: {stock.source}, <time dateTime={stock.fetched_at}>{describeAge(stock.fetched_at, receivedAt)}</time>
+            </span>
+          </p>
         </div>
+        {!isIdle && (
+          <div ref={status} tabIndex={-1} role="group" aria-label="Report" className="w-full outline-none sm:w-72">
+            <Progress report={report} />
+          </div>
+        )}
+      </header>
+      <ReportProblem report={report} onRetry={startReport} />
+
+      {view === "overview" &&
+        (isIdle ? (
+          <div className="grid grow gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <PriceCard {...price} className="animate-rise" />
+            {startPanel}
+          </div>
+        ) : (
+          <Overview report={report} price={<PriceCard {...price} className="animate-rise" />} />
+        ))}
+      {view === "price" && <PriceChart {...price} />}
+      {view === "agents" && (isIdle ? startPanel : <Panels report={report} open={agent} />)}
+      {view === "agreement" &&
+        (isIdle ? (
+          startPanel
+        ) : (
+          <div className="grid gap-3">
+            <Comparison report={report} />
+            <Warnings warnings={report.warnings} className="animate-rise" />
+          </div>
+        ))}
+    </Stage>
+  );
+}
+
+function describeProgress(report: LiveReport) {
+  if (report.step === "starting") return "Starting the report";
+  if (report.step === "running" && !report.isConnected) return report.sources ? "Connection lost, trying again" : "Connecting";
+  if (report.step === "running" && !report.sources) return "Fetching prices, figures and headlines";
+  const failed = countFailed(report);
+  return `${countFinished(report)} of ${AGENT_IDS.length} agents finished${failed ? `, ${failed} without a result` : ""}`;
+}
+
+/** One piece of the line for each agent. The last one is the Manager, in its own colour. */
+function Progress({ report }: { report: LiveReport }) {
+  const finished = countFinished(report);
+  return (
+    <>
+      <p role="status" className="text-sm font-medium">
+        {describeProgress(report)}
+      </p>
+      <div aria-hidden="true" className="mt-2 grid grid-cols-6 gap-1">
+        {AGENT_IDS.map((id, index) => (
+          <div key={id} className="h-1.5 overflow-hidden rounded-full bg-(--track)">
+            {index < finished && <div className={cn("h-full origin-left animate-grow rounded-full", id === "manager" ? "bg-primary" : "bg-(--mark)")} />}
+          </div>
+        ))}
       </div>
-    </WithSearch>
+      {report.started?.mode === "replay" && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          This is a saved report, played again. Nothing in it was written or fetched just now.
+        </p>
+      )}
+    </>
+  );
+}
+
+const PROBLEM_TITLES: Record<number, string> = {
+  0: "The analysis server can't be reached",
+  404: "No report for this stock",
+  429: "The report limit is reached",
+  503: "Yahoo Finance can't be reached",
+};
+const NO_RETRY = [400, 404];
+
+function ReportProblem({ report, onRetry }: { report: LiveReport; onRetry: () => void }) {
+  const { problem } = report;
+  if (!problem) return null;
+  const canRetry = problem.status === null || !NO_RETRY.includes(problem.status);
+  return (
+    <Problem
+      heading="h2"
+      title={problem.status === null ? "The report stopped early" : (PROBLEM_TITLES[problem.status] ?? "The report could not start")}
+      text={asSentence(problem.message)}
+      retryLabel="Start again"
+      onRetry={canRetry ? onRetry : undefined}
+      className="mb-3"
+    />
   );
 }

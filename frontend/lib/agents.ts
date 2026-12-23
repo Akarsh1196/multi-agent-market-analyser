@@ -7,7 +7,9 @@ export const ANALYSTS = [
   { id: "risk", name: "Risk", work: "Price swings, the biggest fall and beta.", by: ["Maths", "LLM"] },
 ] as const;
 
-export const MANAGER = { id: "manager", name: "Manager", by: ["Rules", "LLM"] } as const;
+export const MANAGER = {
+  id: "manager", name: "Manager", work: "Shows where the five agree and disagree, and writes one summary.", by: ["Rules", "LLM"],
+} as const;
 
 export type AnalystId = (typeof ANALYSTS)[number]["id"];
 export type AgentId = AnalystId | "manager";

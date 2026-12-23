@@ -8,7 +8,7 @@ export type AgentResult = {
   output: ({ overview: string } & Record<string, unknown>) | null;
   error: string | null;
 };
-export type Source = { ok: boolean; source: string; fetched_at: string };
+export type Source = { ok: boolean; source: string; fetched_at: string; data?: unknown };
 
 export type LiveReport = {
   step: "idle" | "starting" | "running" | "done" | "stopped";
@@ -20,7 +20,7 @@ export type LiveReport = {
   sources: Partial<Record<AgentId, Source>> | null; // null until the data was fetched
   results: Partial<Record<AgentId, AgentResult>>;
   warnings: string[];
-  /** Only in the last message: the calculated numbers of each agent, and where the areas agree. */
+  /** The calculated numbers of each agent, and where the areas agree. Both arrive before the first text. */
   data: Record<string, unknown>;
   comparison: string[];
 };
@@ -83,7 +83,11 @@ export function update(report: LiveReport, change: Change): LiveReport {
   }
   const { kind, content } = change;
   if (!isObject(content)) return report;
-  if (kind === "data") return { ...report, sources: content as LiveReport["sources"] };
+  if (kind === "data") {
+    const sources = isObject(content.data) ? (content.data as LiveReport["sources"]) : {};
+    const data = Object.fromEntries(Object.entries(sources!).map(([id, item]) => [id, isObject(item) ? item.data : null]));
+    return { ...report, sources, data, comparison: texts(content.comparison) };
+  }
   if (kind === "agent") return { ...report, results: addResults(report, [content]) };
   if (kind === "failed") {
     return stop(report, null, typeof content.error === "string" ? content.error : "The report failed.");
@@ -94,8 +98,8 @@ export function update(report: LiveReport, change: Change): LiveReport {
     step: "done",
     results: addResults(report, [...analysts, content.manager]),
     warnings: texts(content.warnings),
-    data: isObject(content.data) ? content.data : {},
-    comparison: texts(content.comparison),
+    data: isObject(content.data) ? content.data : report.data,
+    comparison: Array.isArray(content.comparison) ? texts(content.comparison) : report.comparison,
   };
 }
 

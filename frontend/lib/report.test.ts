@@ -13,7 +13,7 @@ const good = (agent: string) => ({ agent, ok: true, output: { overview: `About $
 const bad = (agent: string, error = "not enough data: no prices") => ({ agent, ok: false, output: null, error });
 const message = (kind: "data" | "agent" | "report" | "failed", content: unknown): Change => ({ type: "message", kind, content });
 const play = (...changes: Change[]) => changes.reduce<LiveReport>(update, STARTING);
-const BEGIN: Change[] = [{ type: "started", started: STARTED, at: 5 }, { type: "connected" }, message("data", { news: {} })];
+const BEGIN: Change[] = [{ type: "started", started: STARTED, at: 5 }, { type: "connected" }, message("data", { data: { news: { data: { found: 3 } }, risk: { data: null } }, comparison: ["They agree"] })];
 const ANALYSTS = AGENT_IDS.slice(0, 5);
 
 test("the agents have the same names as in Python", () => {
@@ -30,6 +30,16 @@ test("the agents wait for the data, then work, and the Manager waits for all fiv
   expect([countFinished(four), countFailed(four)]).toEqual([4, 1]);
   const five = update(four, message("agent", good(ANALYSTS[4])));
   expect(statusOf("manager", five)).toBe("working");
+});
+
+test("the figures and the comparison arrive before the first text", () => {
+  const report = play(...BEGIN);
+  expect([report.data, report.comparison, countFinished(report)]).toEqual([{ news: { found: 3 }, risk: null }, ["They agree"], 0]);
+  const done = update(report, message("report", { data: { news: { found: 4 } }, comparison: [] }));
+  expect([done.data, done.comparison]).toEqual([{ news: { found: 4 } }, []]);
+  for (const content of [{}, { data: "text", comparison: 5 }, { data: { news: null } }]) {
+    expect(play(BEGIN[0], message("data", content)).comparison).toEqual([]);
+  }
 });
 
 test("the last message fills in everything, also an agent whose own message was missed", () => {

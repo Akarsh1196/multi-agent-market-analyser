@@ -3,80 +3,71 @@
 import { ExternalLinkIcon } from "lucide-react";
 import { domMax, LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
-import { Tabs } from "radix-ui";
-import { useState } from "react";
 import { Direction } from "@/components/direction";
+import { HashLink } from "@/components/hash-link";
+import { DataAge, failureOf, Lines, Status } from "@/components/status";
 import { Tags } from "@/components/tags";
+import { Panel } from "@/components/ui/glassy-dashboard";
 import { ANALYSTS, type AnalystId } from "@/lib/agents";
-import { type Figure, figuresOf, type Headline, headlinesOf, sectionsOf, themesOf } from "@/lib/details";
+import { countLabels, type Figure, figuresOf, type Headline, headlinesOf, sectionsOf, themesOf } from "@/lib/details";
 import { asSentence, NO_DATA } from "@/lib/format";
-import { describeFailure, type LiveReport } from "@/lib/report";
+import { type LiveReport, statusOf } from "@/lib/report";
 import { cn } from "@/lib/utils";
 
-/** One panel per agent: the calculated figures, the explanation, and the headlines behind it. */
-export function Panels({ report }: { report: LiveReport }) {
-  const [{ id: open, from }, setOpen] = useState<{ id: AnalystId; from: number }>({ id: ANALYSTS[0].id, from: 0 });
-
-  function change(id: string) {
-    const place = (name: string) => ANALYSTS.findIndex((agent) => agent.id === name);
-    // The new panel comes from the side where its tab is.
-    setOpen({ id: id as AnalystId, from: place(id) > place(open) ? 24 : -24 });
-  }
-
+/** Left the five agents, right the open one: its calculated figures, its answer, and the headlines behind it. */
+export function Panels({ report, open }: { report: LiveReport; open: AnalystId }) {
+  const agent = ANALYSTS.find((item) => item.id === open)!;
   return (
-    <section aria-labelledby="details">
-      <h3 id="details" className="text-lg font-semibold">
-        Details from each agent
-      </h3>
-      <LazyMotion features={domMax} strict>
-        <MotionConfig reducedMotion="user" transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}>
-          <Tabs.Root value={open} onValueChange={change} className="mt-3 overflow-hidden rounded-lg border bg-card">
-            <Tabs.List asChild aria-labelledby="details">
-              <m.div layoutScroll className="flex overflow-x-auto border-b px-1 max-sm:justify-between sm:px-2">
-                {ANALYSTS.map((agent) => (
-                  <Tabs.Trigger
-                    key={agent.id}
-                    value={agent.id}
-                    // On a very narrow phone the last tab is partly hidden.
-                    onFocus={(event) => event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })}
-                    className="relative h-12 shrink-0 cursor-pointer px-1 text-[0.8125rem] font-medium text-muted-foreground -outline-offset-2 transition-colors hover:text-foreground data-[state=active]:text-foreground sm:px-3 sm:text-base"
+    <LazyMotion features={domMax} strict>
+      <MotionConfig reducedMotion="user" transition={{ duration: 0.28, ease: [0.2, 0.7, 0.2, 1] }}>
+        <div className="grid animate-rise items-start gap-3 lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <nav aria-label="Agents" className="glass-panel rounded-panel p-1.5 lg:sticky lg:top-0">
+            <m.ul layoutScroll className="flex gap-1 overflow-x-auto scrollbar-none lg:flex-col">
+              {ANALYSTS.map((item) => (
+                <li key={item.id} className="relative shrink-0">
+                  {item.id === open && <m.span layoutId="open-agent" className="absolute inset-0 rounded-tile bg-(--raised) shadow-sm" />}
+                  <HashLink
+                    href={`#${item.id}`}
+                    aria-current={item.id === open ? "true" : undefined}
+                    className="relative flex h-12 items-center justify-between gap-3 rounded-tile px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground lg:h-14"
                   >
-                    {agent.name}
-                    {agent.id === open && <m.span layoutId="open-tab" className="absolute inset-x-0 bottom-0 h-0.75 bg-primary" />}
-                  </Tabs.Trigger>
-                ))}
-              </m.div>
-            </Tabs.List>
-            {ANALYSTS.map((agent) => (
-              <Tabs.Content key={agent.id} value={agent.id} className="p-5 -outline-offset-2">
-                <m.div initial={from !== 0 && { opacity: 0, x: from }} animate={{ opacity: 1, x: 0 }}>
-                  <Panel id={agent.id} report={report} />
-                </m.div>
-              </Tabs.Content>
-            ))}
-          </Tabs.Root>
-        </MotionConfig>
-      </LazyMotion>
-    </section>
+                    {item.name}
+                    <Status id={item.id} report={report} />
+                  </HashLink>
+                </li>
+              ))}
+            </m.ul>
+          </nav>
+          <Panel title={agent.name} note={agent.work} aside={<DataAge id={open} report={report} />} className="sm:p-6">
+            <m.div key={open} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
+              <Details id={open} report={report} />
+            </m.div>
+          </Panel>
+        </div>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
 
-function Panel({ id, report }: { id: AnalystId; report: LiveReport }) {
-  const result = report.results[id];
-  const data = report.data[id];
-  const figures = figuresOf(id, data);
-  const headlines = id === "news" || id === "sentiment" ? headlinesOf(data) : [];
-  const failure = result?.ok === false ? describeFailure(result.error ?? "") : null;
+function Details({ id, report }: { id: AnalystId; report: LiveReport }) {
+  const output = report.results[id]?.output;
+  const figures = figuresOf(id, report.data[id]);
+  const headlines = id === "news" || id === "sentiment" ? headlinesOf(report.data[id]) : [];
+  const failure = failureOf(id, report);
+  const status = statusOf(id, report);
   return (
     <div className="flex flex-col gap-8">
       {figures.length > 0 && <Figures figures={figures} by={id === "sentiment" ? ["FinBERT", "Maths"] : ["Maths"]} />}
+      {id === "sentiment" && headlines.length > 0 && <Mood headlines={headlines} />}
       {failure && (
         <p className="text-muted-foreground">
           <span className="font-medium text-foreground">{failure.label}.</span> {asSentence(failure.text)}
           {figures.length > 0 && " The figures above do not come from the LLM, so they are still shown."}
         </p>
       )}
-      {result?.output && <Explanation id={id} output={result.output} />}
+      {output && <Explanation id={id} output={output} />}
+      {(status === "waiting" || status === "working") && <Lines isActive={status === "working"} count={5} />}
+      {status === "unfinished" && <p className="text-muted-foreground">The report ended before this agent was done.</p>}
       {headlines.length > 0 && <Headlines headlines={headlines} />}
     </div>
   );
@@ -86,12 +77,12 @@ function Figures({ figures, by }: { figures: Figure[]; by: string[] }) {
   return (
     <div>
       <Tags names={by} />
-      <dl className="mt-3 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {figures.map((figure) => (
-          <div key={figure.label} className="border-b py-3">
-            <dt className="text-sm text-muted-foreground">{figure.label}</dt>
-            <dd className={cn("mt-0.5", figure.value === NO_DATA ? "text-muted-foreground" : "text-lg font-semibold")}>{figure.value}</dd>
-            {figure.note && <dd className="text-sm text-muted-foreground">{figure.note}</dd>}
+          <div key={figure.label} className="rounded-tile border border-(--line) bg-(--inner) px-4 py-3">
+            <dt className="text-[0.8125rem] text-muted-foreground">{figure.label}</dt>
+            <dd className={cn("mt-1", figure.value === NO_DATA ? "text-muted-foreground" : "text-lg font-semibold tracking-tight")}>{figure.value}</dd>
+            {figure.note && <dd className="text-[0.8125rem] text-muted-foreground">{figure.note}</dd>}
           </div>
         ))}
       </dl>
@@ -99,7 +90,31 @@ function Figures({ figures, by }: { figures: Figure[]; by: string[] }) {
   );
 }
 
-function Explanation({ id, output }: { id: AnalystId; output: Record<string, unknown> }) {
+const MOODS: Record<string, string> = { positive: "bg-positive", neutral: "bg-muted-foreground", negative: "bg-negative" };
+
+/** One block for each headline, so everybody sees how few they are. */
+function Mood({ headlines }: { headlines: Headline[] }) {
+  const counts = countLabels(headlines);
+  return (
+    <div>
+      <h3 className="font-medium">One block for each headline</h3>
+      <div aria-hidden="true" className="mt-3 flex max-w-xl gap-1">
+        {counts.flatMap(({ label, count }) =>
+          Array.from({ length: count }, (_, index) => <span key={label + index} className={cn("h-8 max-w-14 grow rounded-md", MOODS[label])} />),
+        )}
+      </div>
+      <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        {counts.map(({ label, count }) => (
+          <li key={label}>
+            <Direction name={label} /> <span className="font-semibold">{count}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Explanation({ id, output }: { id: AnalystId; output: { overview: string } & Record<string, unknown> }) {
   const themes = themesOf(output).map((theme) => ({
     name: theme.title,
     content: theme.explanation,
@@ -109,7 +124,8 @@ function Explanation({ id, output }: { id: AnalystId; output: Record<string, unk
   return (
     <div>
       <Tags names={["LLM"]} />
-      <dl className="mt-3 grid gap-x-10 gap-y-5 lg:grid-cols-2">
+      <p className="mt-3 max-w-[68ch] animate-rise text-lg leading-relaxed">{output.overview}</p>
+      <dl className="mt-6 grid gap-x-10 gap-y-5 xl:grid-cols-2">
         {sections.map((section) => (
           <div key={section.name}>
             <dt className="font-medium">{section.name}</dt>
@@ -125,9 +141,9 @@ function Explanation({ id, output }: { id: AnalystId; output: Record<string, unk
 function Headlines({ headlines }: { headlines: Headline[] }) {
   return (
     <div>
-      <h4 className="font-medium">Headlines this agent used</h4>
+      <h3 className="font-medium">Headlines this agent used</h3>
       <p className="text-sm text-muted-foreground">The titles are written by the publishers. They are not our opinion or advice.</p>
-      <ol className="mt-2 divide-y">
+      <ol className="mt-2 divide-y divide-(--line)">
         {headlines.map((headline) => (
           <li key={headline.number} className="flex gap-3 py-3">
             <span className="w-6 shrink-0 font-mono text-muted-foreground">{headline.number}</span>

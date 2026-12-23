@@ -46,6 +46,12 @@ export function formatMoney(value: unknown, currency: unknown): string {
   return `${new Intl.NumberFormat("en-US", style).format(value)}${typeof currency === "string" ? ` ${currency}` : ""}`;
 }
 
+/** "1.85M", for a place with little room. */
+export function formatShort(value: unknown): string {
+  if (typeof value !== "number" || !Number.isFinite(value)) return NO_DATA;
+  return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(value);
+}
+
 /** "18 Dec 2026". The day is already right for its market, so no time zone may change it. */
 export function formatDay(date: unknown): string {
   const time = typeof date === "string" ? Date.parse(`${date}T00:00:00Z`) : NaN;

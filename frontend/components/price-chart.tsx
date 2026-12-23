@@ -3,9 +3,10 @@
 import type { IChartApi, ISeriesApi, MouseEventParams } from "lightweight-charts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Problem } from "@/components/problem";
+import { Panel } from "@/components/ui/glassy-dashboard";
 import type { PriceHistory } from "@/lib/api";
 import { asSentence, describeAge, formatDay, formatNumber } from "@/lib/format";
-import { type DayValues, firstIndex, joinDays, monthEnds, type Range, RANGES } from "@/lib/prices";
+import { type DayValues, daysOf, findPeriod, joinDays, monthEnds, nameOf } from "@/lib/prices";
 import type { Received } from "@/lib/use-answer";
 import { cn } from "@/lib/utils";
 
@@ -14,17 +15,18 @@ const LINES = [
   { key: "average50", name: "50-day average", color: "--chart-average-50" },
   { key: "average200", name: "200-day average", color: "--chart-average-200" },
 ] as const;
-const FRAME = "min-h-124 rounded-lg border bg-card p-5 sm:min-h-128";
 
-type PriceChartProps = { received: Received<PriceHistory> | null; onRetry: () => void };
+type Months = { months: number | null; onMonthsChange: (months: number | null) => void };
+type PriceChartProps = Months & { received: Received<PriceHistory> | null; onRetry: () => void };
 
-export function PriceChart({ received, onRetry }: PriceChartProps) {
+/** The big chart with its averages. The time range is the same as on the overview. */
+export function PriceChart({ received, onRetry, ...range }: PriceChartProps) {
   if (!received) {
     return (
-      <div role="status" className={cn(FRAME, "animate-pulse")}>
+      <div role="status" className="glass-panel min-h-128 animate-pulse rounded-panel p-5">
         <span className="sr-only">Loading the prices</span>
-        <div className="h-6 w-32 rounded-md bg-muted" />
-        <div className="mt-5 h-80 rounded-md bg-muted" />
+        <div className="h-6 w-32 rounded-md bg-(--track)" />
+        <div className="mt-5 h-80 rounded-md bg-(--track)" />
       </div>
     );
   }
@@ -32,43 +34,59 @@ export function PriceChart({ received, onRetry }: PriceChartProps) {
   if (!answer.ok) {
     return <Problem heading="h2" title="No price chart" text={asSentence(answer.message)} onRetry={answer.status === 404 ? undefined : onRetry} />;
   }
-  return <Prices prices={answer.data} receivedAt={receivedAt} />;
+  return <Prices prices={answer.data} receivedAt={receivedAt} {...range} />;
 }
 
-function Prices({ prices, receivedAt }: { prices: PriceHistory; receivedAt: number }) {
+function Prices({ prices, receivedAt, months, onMonthsChange }: Months & { prices: PriceHistory; receivedAt: number }) {
   const [days] = useState(() => joinDays(prices));
-  const [range, setRange] = useState<Range>(RANGES[2]);
   const [pointed, setPointed] = useState<DayValues | null>(null);
   const last = days[days.length - 1];
+  const period = findPeriod(prices.periods, months);
   // The chart gets only the days of the range: then it knows its edges and does not cut off the first label.
-  const visible = useMemo(() => days.slice(firstIndex(days, range.months)), [days, range]);
+  const visible = useMemo(() => daysOf(days, period), [days, period]);
   const shown = pointed ?? last;
-  function choose(item: Range) {
-    setRange(item);
-    setPointed(null); // the chosen day may not be part of the new range
-  }
+  const facts = [
+    ["Change", `${formatNumber(period.change, { sign: true })} (${formatNumber(period.percent, { sign: true, unit: "%" })})`],
+    ["Highest", formatNumber(period.high)],
+    ["Lowest", formatNumber(period.low)],
+    ["Average", formatNumber(period.average)],
+  ];
   return (
-    <section aria-labelledby="price" className={FRAME}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="price" className="text-xl font-semibold">
-          Price{prices.currency && <span className="font-normal text-muted-foreground"> in {prices.currency}</span>}
-        </h2>
-        <div role="group" aria-label="Time range" className="flex gap-1">
-          {RANGES.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              aria-label={`${item.label}: ${item.name}`}
-              aria-pressed={item === range}
-              onClick={() => choose(item)}
-              className="h-11 min-w-11 cursor-pointer rounded-md px-3 text-sm font-medium transition-colors hover:bg-accent aria-pressed:bg-foreground aria-pressed:text-background"
-            >
-              {item.label}
-            </button>
-          ))}
+    <Panel
+      title={prices.currency ? `Price in ${prices.currency}` : "Price"}
+      className="animate-rise"
+      aside={
+        <div role="group" aria-label="Time range" className="flex rounded-full border bg-(--inner) p-0.5">
+          {prices.periods.map((item) => {
+            const { label, name } = nameOf(item);
+            return (
+              <button
+                key={label}
+                type="button"
+                aria-label={`${label}: ${name}`}
+                aria-pressed={item === period}
+                onClick={() => {
+                  onMonthsChange(item.months);
+                  setPointed(null); // the chosen day may not be part of the new range
+                }}
+                className="h-9 min-w-11 cursor-pointer rounded-full px-3 text-sm font-medium transition-colors hover:bg-(--inner) aria-pressed:bg-foreground aria-pressed:text-background pointer-coarse:h-11"
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
-      </div>
-      <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:flex sm:flex-wrap">
+      }
+    >
+      <dl className="grid grid-cols-2 gap-3 rounded-tile bg-(--inner) px-4 py-3 sm:grid-cols-4">
+        {facts.map(([name, value]) => (
+          <div key={name}>
+            <dt className="text-xs text-muted-foreground">{name}</dt>
+            <dd className="mt-0.5 font-semibold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:flex sm:flex-wrap">
         <div className="flex gap-2 sm:w-28">
           <dt className="sr-only">Date</dt>
           <dd>{formatDay(shown.date)}</dd>
@@ -83,8 +101,8 @@ function Prices({ prices, receivedAt }: { prices: PriceHistory; receivedAt: numb
       </dl>
       <Canvas days={visible} shown={shown} onPoint={setPointed} />
       <p className="mt-3 text-sm text-muted-foreground">
-        Daily prices up to {formatDay(last.date)}, corrected for splits and dividends. The price of today can still change while the
-        market is open. Source: {prices.source}, fetched{" "}
+        Daily closing prices from {formatDay(period.first_date)} to {formatDay(last.date)}, corrected for splits and dividends. The last
+        one can still change while the market is open. Source: {prices.source}, fetched{" "}
         <time dateTime={prices.fetched_at}>{describeAge(prices.fetched_at, receivedAt)}</time>.
       </p>
       <p className="mt-2 text-xs text-muted-foreground">
@@ -95,7 +113,7 @@ function Prices({ prices, receivedAt }: { prices: PriceHistory; receivedAt: numb
         , Copyright © 2025 TradingView, Inc.
       </p>
       <MonthTable days={days} />
-    </section>
+    </Panel>
   );
 }
 
@@ -204,9 +222,9 @@ function Canvas({ days, shown, onPoint }: CanvasProps) {
     onPoint(null);
   }
 
-  if (isBroken) return <p className="mt-4 h-64 text-muted-foreground sm:h-80">The chart could not be loaded. The table below has the prices.</p>;
+  if (isBroken) return <p className="mt-4 h-64 text-muted-foreground sm:h-96">The chart could not be loaded. The table below has the prices.</p>;
   return (
-    <div className="relative mt-4 h-64 rounded-md outline-offset-4 outline-ring has-focus-visible:outline-2 sm:h-80">
+    <div className="relative mt-4 h-64 rounded-md outline-offset-4 outline-ring has-focus-visible:outline-2 sm:h-96">
       <div ref={box} aria-hidden="true" className={cn("h-full", drawing && "animate-draw")} />
       {/* An invisible slider over the chart: arrow keys or a finger choose the day, and screen readers say its values. */}
       <input
@@ -234,7 +252,7 @@ function MonthTable({ days }: { days: DayValues[] }) {
       </summary>
       <div className="max-h-96 overflow-auto" tabIndex={0} role="region" aria-label="Month-end prices">
         <table className="w-full text-right text-sm">
-          <thead className="sticky top-0 bg-card">
+          <thead className="sticky top-0 bg-popover">
             <tr>
               {["Date", ...LINES.map((line) => line.name)].map((name) => (
                 <th key={name} scope="col" className="border-b py-2 pl-3 font-medium first:pl-0 first:text-left">
