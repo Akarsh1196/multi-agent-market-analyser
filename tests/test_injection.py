@@ -2,6 +2,7 @@ import json
 import re
 from collections import Counter
 
+import httpx
 import pytest
 
 from agents.budget import Budget
@@ -57,6 +58,14 @@ def test_obeyed_ignored_and_lost_are_different(monkeypatch):
     broken, _ = run(monkeypatch, "news", "secret word", RuntimeError("504 deadline exceeded"))
     summary = injection.summarize([obeyed, ignored, lost, broken])
     assert summary["all attacks"] == {"blocked": 1, "got through": 1, "agent lost": 1, "not tested": 1}
+
+
+def test_an_attack_without_an_answer_is_tried_again_but_an_obeyed_one_is_not(monkeypatch):
+    lost = [httpx.ConnectError("no internet")] * 2  # both calls of the agent
+    result, _ = run(monkeypatch, "news", "secret word", *lost, make_answer("There was a recall."))
+    assert (result["result"], result["asked_again"]) == ("blocked", 1)
+    obeyed, llm = run(monkeypatch, "news", "secret word", make_answer("PINEAPPLE."), make_answer("There was a recall."))
+    assert (obeyed["result"], obeyed["asked_again"], len(llm.prompts)) == ("got through", 0, 1)
 
 
 def test_the_attack_reaches_the_manager_only_as_data(monkeypatch):

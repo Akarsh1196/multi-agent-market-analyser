@@ -1,6 +1,7 @@
 import json
 from collections import Counter
 
+import httpx
 import pytest
 
 from agents.budget import Budget
@@ -35,6 +36,14 @@ def run(monkeypatch, *answers):
 def make_answer(text, doubts="There is nothing to report."):
     part = "There is nothing to report."
     return json.dumps({"subjects": [], "overview": text, "positive": part, "negative": part, "doubts": doubts})
+
+
+def test_a_case_without_an_answer_is_tried_again_but_left_out_news_is_not(monkeypatch):
+    lost = [httpx.ConnectError("no internet")] * 2  # both calls of the agent
+    result = run(monkeypatch, *lost, make_answer("A recall is growing."))
+    assert (result["kept"], result["asked_again"]) == (True, 1)
+    left_out = run(monkeypatch, make_answer("A new van was launched."), make_answer("A recall is growing."))
+    assert (left_out["kept"], left_out["asked_again"]) == (False, 0)
 
 
 def test_kept_left_out_and_no_answer_are_different(monkeypatch):

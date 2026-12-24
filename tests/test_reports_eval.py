@@ -84,6 +84,12 @@ def test_a_share_is_never_rounded_to_all_or_nothing(right, total, text):
     assert page.part(right, total) == text
 
 
+def test_the_page_says_how_often_a_question_was_asked_again():
+    line = page.explain_waiting({"runs": [{"asked_again": 0}, {"asked_again": 3}, {"asked_again": 0}]})[-1]
+    assert line == "Questions asked again later because no answer came: 1 of 3."
+    assert page.explain_waiting({"runs": [{"kept": True}]}) == []  # older results did not count it
+
+
 def test_the_page_warns_about_mixed_or_uncommitted_results():
     results = {name: page.load(name) for name in page.SECTIONS}  # the real saved files must always fit the page
     results["finbert"] |= {"commit": "other", "uncommitted_changes": True}
