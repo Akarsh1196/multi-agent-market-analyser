@@ -113,6 +113,7 @@ function Decision({ debate }: { debate: Debate }) {
       {(first || debate.isReplay) && (
         <p className="mt-5 text-xs text-muted-foreground">
           {first && `A coin toss decided that the Manager read ${first === "bull" ? "the Bull" : "the Bear"} first. `}
+          {verdict && "Asked again, it can answer differently. "}
           {debate.isReplay && "This is a saved debate, played again."}
         </p>
       )}
