@@ -1,4 +1,5 @@
 import json
+import subprocess
 
 import numpy as np
 import pandas as pd
@@ -75,7 +76,7 @@ def test_only_a_range_without_zero_is_an_effect(value, effect):
 
 
 def make_result(trend, swings):
-    numbers = {"value": 0.1, "low": -0.25, "high": 0.45}
+    numbers = {"value": -0.0, "low": -0.25, "high": 0.25}
     months = {"months": 200, "average": 1.2, "rises": 110}
     answers = {"up": trend, "mixed": "unclear", "down": "better"}
     return {
@@ -99,9 +100,22 @@ def test_the_page_gives_the_answer_that_fits_the_numbers(trend, first, swings, s
     assert "2026-01-02, commit `another`, no AI model" in text and "different versions" not in text
     assert f"better than a usual month of the same stock?** {first}" in text  # "down" was better, but nobody asked that
     assert f"again in the next year?** {second}" in text
-    assert "| up | 110 of 200 (55%) | +1.20% | +0.10 (-0.25 to +0.45) | +0.10 (-0.25 to +0.45) |" in text
+    assert "| up | 110 of 200 (55%) | +1.20% | +0.00 (-0.25 to +0.25) | +0.00 (-0.25 to +0.25) |" in text
     assert "135 of 270 (50%), likely 44% to 56% |" in text and "| By chance | 34% |" in text
     assert "53 of the 60 companies" in text and "About 10 are normal" in text
+
+
+def test_the_saved_result_belongs_to_the_rules_of_today():
+    """If this fails, a price rule or the test itself was changed after the run. Then run: make backtest"""
+    files = ["analysis/technical.py", "analysis/risk.py", "analysis/backtest.py", "evaluation/backtest.py",
+             "evaluation/backtest_stocks.json", "evaluation/random_prices.py"]
+    result = page.load("backtest")
+    assert not result["uncommitted_changes"]
+    root = backtest.FOLDER.parent
+    assert all((root / name).is_file() for name in files)  # git says nothing about a wrong path
+    changes = subprocess.run(["git", "diff", "--stat", result["commit"], "--", *files], cwd=root,
+                             capture_output=True, text=True, check=True)
+    assert changes.stdout == ""
 
 
 def test_nothing_runs_before_the_rules_are_committed(monkeypatch):
