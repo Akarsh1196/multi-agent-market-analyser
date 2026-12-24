@@ -38,6 +38,7 @@ Why things are the way they are, on one page. All results: `evaluation/results/R
 ## Website and API
 - **The browser calls our API directly,** because the limits count per visitor: 5 new reports an hour and 40 a day for everyone, at most 480 of the 500 free requests. A restart sets them back.
 - **A report starts by itself only after a search.** Links and reloads show a button. A report is reused for 30 minutes.
+- **Past reports are kept in a small SQLite file:** directions and a few figures for each day. No texts, no visitors.
 - **Company search has no AI:** Yahoo finds the names, Python compares spellings. A guess is offered, not opened.
 - **Figures stay visible if an agent's text was rejected,** because Python calculated them. Good and bad always have a word, not only a colour. The disclaimer is always visible.
 - **The look is adapted from two 21st.dev components** (Glassy Dashboard by @automateflows, Progress Metric Card by @makviesainte). The credit under the chart is asked for by its licence.
