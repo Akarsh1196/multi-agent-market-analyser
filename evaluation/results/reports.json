@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-24T07:44:37+00:00",
-  "commit": "874f8fd",
+  "date": "2026-12-24T08:38:27+00:00",
+  "commit": "68a0627",
   "uncommitted_changes": false,
   "llm": "gemini-3.1-flash-lite",
   "finbert": "ProsusAI/finbert",
   "stocks": 10,
   "summary": {
     "reports": 10,
-    "with_summary": 10,
+    "with_summary": 9,
     "ends": {
-      "first try": 42,
-      "second try": 4,
+      "first try": 43,
+      "second try": 3,
       "after a lost call": 8,
       "rejected": 1,
       "no data": 3,
@@ -22,706 +22,31 @@
         "figures": 324,
         "matched": 324,
         "planted": 6480,
-        "noticed": 6400
+        "noticed": 6396
       },
       "whole": {
-        "figures": 406,
-        "matched": 406,
-        "planted": 8120,
-        "noticed": 6313
+        "figures": 389,
+        "matched": 389,
+        "planted": 7780,
+        "noticed": 5935
       }
     },
-    "without_advice_words": 10,
+    "without_advice_words": 9,
     "with_disclaimer": 10,
     "median": {
-      "requests": 7.5,
-      "tokens": 11571.0,
-      "seconds": 24.700000000000003
+      "requests": 7.0,
+      "tokens": 11686.5,
+      "seconds": 21.5
     },
     "highest": {
       "requests": 9,
-      "tokens": 16182,
-      "seconds": 35.4
+      "tokens": 13380,
+      "seconds": 35.7
     }
   },
   "reports": [
     {
       "ticker": "LT.NS",
-      "agents": {
-        "technical": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 140
-            },
-            "whole": {
-              "figures": 8,
-              "matched": 8,
-              "planted": 160,
-              "noticed": 156
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "fundamentals": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 15,
-              "matched": 15,
-              "planted": 300,
-              "noticed": 295
-            },
-            "whole": {
-              "figures": 5,
-              "matched": 5,
-              "planted": 100,
-              "noticed": 65
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "risk": {
-          "end": "after a lost call",
-          "error": null,
-          "lost_calls": 1,
-          "figures": {
-            "decimals": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 138
-            },
-            "whole": {
-              "figures": 10,
-              "matched": 10,
-              "planted": 200,
-              "noticed": 190
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "news": {
-          "end": "after a lost call",
-          "error": null,
-          "lost_calls": 1,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 1,
-              "matched": 1,
-              "planted": 20,
-              "noticed": 20
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "sentiment": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 1,
-              "matched": 1,
-              "planted": 20,
-              "noticed": 17
-            },
-            "whole": {
-              "figures": 3,
-              "matched": 3,
-              "planted": 60,
-              "noticed": 20
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "manager": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 5,
-              "matched": 5,
-              "planted": 100,
-              "noticed": 98
-            },
-            "whole": {
-              "figures": 8,
-              "matched": 8,
-              "planted": 160,
-              "noticed": 127
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        }
-      },
-      "disclaimer": true,
-      "requests": 8,
-      "tokens": 11653,
-      "seconds": 20.6
-    },
-    {
-      "ticker": "CIPLA.BO",
-      "agents": {
-        "technical": {
-          "end": "after a lost call",
-          "error": null,
-          "lost_calls": 1,
-          "figures": {
-            "decimals": {
-              "figures": 1,
-              "matched": 1,
-              "planted": 20,
-              "noticed": 20
-            },
-            "whole": {
-              "figures": 8,
-              "matched": 8,
-              "planted": 160,
-              "noticed": 151
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "fundamentals": {
-          "end": "service problem",
-          "error": "the LLM was too slow or could not be reached, try again later",
-          "lost_calls": 1,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "risk": {
-          "end": "no data",
-          "error": "not enough data: only 28 days of prices",
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "news": {
-          "end": "second try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 1,
-              "matched": 1,
-              "planted": 20,
-              "noticed": 20
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "sentiment": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 3,
-              "matched": 3,
-              "planted": 60,
-              "noticed": 58
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "manager": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 1,
-              "matched": 1,
-              "planted": 20,
-              "noticed": 20
-            },
-            "whole": {
-              "figures": 1,
-              "matched": 1,
-              "planted": 20,
-              "noticed": 20
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        }
-      },
-      "disclaimer": true,
-      "requests": 8,
-      "tokens": 8481,
-      "seconds": 23.6
-    },
-    {
-      "ticker": "ICICIBANK.NS",
-      "agents": {
-        "technical": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 140
-            },
-            "whole": {
-              "figures": 8,
-              "matched": 8,
-              "planted": 160,
-              "noticed": 146
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "fundamentals": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 13,
-              "matched": 13,
-              "planted": 260,
-              "noticed": 260
-            },
-            "whole": {
-              "figures": 9,
-              "matched": 9,
-              "planted": 180,
-              "noticed": 144
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "risk": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 138
-            },
-            "whole": {
-              "figures": 8,
-              "matched": 8,
-              "planted": 160,
-              "noticed": 154
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "news": {
-          "end": "after a lost call",
-          "error": null,
-          "lost_calls": 1,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "sentiment": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 5,
-              "matched": 5,
-              "planted": 100,
-              "noticed": 34
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "manager": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 136
-            },
-            "whole": {
-              "figures": 15,
-              "matched": 15,
-              "planted": 300,
-              "noticed": 183
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        }
-      },
-      "disclaimer": true,
-      "requests": 7,
-      "tokens": 11876,
-      "seconds": 14.8
-    },
-    {
-      "ticker": "SWIGGY.NS",
-      "agents": {
-        "technical": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 10,
-              "matched": 10,
-              "planted": 200,
-              "noticed": 200
-            },
-            "whole": {
-              "figures": 11,
-              "matched": 11,
-              "planted": 220,
-              "noticed": 210
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "fundamentals": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 12,
-              "matched": 12,
-              "planted": 240,
-              "noticed": 240
-            },
-            "whole": {
-              "figures": 19,
-              "matched": 19,
-              "planted": 380,
-              "noticed": 297
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "risk": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 8,
-              "matched": 8,
-              "planted": 160,
-              "noticed": 157
-            },
-            "whole": {
-              "figures": 9,
-              "matched": 9,
-              "planted": 180,
-              "noticed": 168
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "news": {
-          "end": "rejected",
-          "error": "agent failed: it used the figure 14, which is not in the facts. Do not calculate",
-          "lost_calls": 1,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "sentiment": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 1,
-              "matched": 1,
-              "planted": 20,
-              "noticed": 20
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "manager": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 8,
-              "matched": 8,
-              "planted": 160,
-              "noticed": 155
-            },
-            "whole": {
-              "figures": 10,
-              "matched": 10,
-              "planted": 200,
-              "noticed": 133
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        }
-      },
-      "disclaimer": true,
-      "requests": 7,
-      "tokens": 10857,
-      "seconds": 34.5
-    },
-    {
-      "ticker": "LAOPALA.NS",
-      "agents": {
-        "technical": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 10,
-              "matched": 10,
-              "planted": 200,
-              "noticed": 198
-            },
-            "whole": {
-              "figures": 5,
-              "matched": 5,
-              "planted": 100,
-              "noticed": 94
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "fundamentals": {
-          "end": "after a lost call",
-          "error": null,
-          "lost_calls": 1,
-          "figures": {
-            "decimals": {
-              "figures": 17,
-              "matched": 17,
-              "planted": 340,
-              "noticed": 320
-            },
-            "whole": {
-              "figures": 25,
-              "matched": 25,
-              "planted": 500,
-              "noticed": 297
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "risk": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 139
-            },
-            "whole": {
-              "figures": 6,
-              "matched": 6,
-              "planted": 120,
-              "noticed": 120
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "news": {
-          "end": "no data",
-          "error": "not enough data: 0 headlines found, but none mention this company",
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "sentiment": {
-          "end": "no data",
-          "error": "not enough data: 0 headlines found, but none mention this company",
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "manager": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 4,
-              "matched": 4,
-              "planted": 80,
-              "noticed": 79
-            },
-            "whole": {
-              "figures": 12,
-              "matched": 12,
-              "planted": 240,
-              "noticed": 196
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        }
-      },
-      "disclaimer": true,
-      "requests": 5,
-      "tokens": 8056,
-      "seconds": 28.0
-    },
-    {
-      "ticker": "COST",
       "agents": {
         "technical": {
           "end": "first try",
@@ -738,190 +63,34 @@
               "figures": 8,
               "matched": 8,
               "planted": 160,
-              "noticed": 134
+              "noticed": 149
             }
           },
           "unmatched": [],
           "advice": []
         },
         "fundamentals": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 15,
-              "matched": 15,
-              "planted": 300,
-              "noticed": 298
-            },
-            "whole": {
-              "figures": 11,
-              "matched": 11,
-              "planted": 220,
-              "noticed": 151
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "risk": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 133
-            },
-            "whole": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 140
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "news": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 3,
-              "matched": 3,
-              "planted": 60,
-              "noticed": 60
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "sentiment": {
-          "end": "second try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 1,
-              "matched": 1,
-              "planted": 20,
-              "noticed": 20
-            },
-            "whole": {
-              "figures": 3,
-              "matched": 3,
-              "planted": 60,
-              "noticed": 0
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "manager": {
           "end": "after a lost call",
           "error": null,
           "lost_calls": 1,
           "figures": {
             "decimals": {
-              "figures": 4,
-              "matched": 4,
-              "planted": 80,
-              "noticed": 80
-            },
-            "whole": {
-              "figures": 9,
-              "matched": 9,
-              "planted": 180,
-              "noticed": 141
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        }
-      },
-      "disclaimer": true,
-      "requests": 8,
-      "tokens": 13774,
-      "seconds": 25.8
-    },
-    {
-      "ticker": "WFC",
-      "agents": {
-        "technical": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 5,
-              "matched": 5,
-              "planted": 100,
-              "noticed": 100
-            },
-            "whole": {
-              "figures": 9,
-              "matched": 9,
-              "planted": 180,
-              "noticed": 170
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "fundamentals": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
               "figures": 15,
               "matched": 15,
               "planted": 300,
-              "noticed": 300
+              "noticed": 295
             },
             "whole": {
-              "figures": 10,
-              "matched": 10,
-              "planted": 200,
-              "noticed": 145
+              "figures": 7,
+              "matched": 7,
+              "planted": 140,
+              "noticed": 90
             }
           },
           "unmatched": [],
           "advice": []
         },
         "risk": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 140
-            },
-            "whole": {
-              "figures": 6,
-              "matched": 6,
-              "planted": 120,
-              "noticed": 120
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "news": {
           "end": "service problem",
           "error": "the LLM was too slow or could not be reached, try again later",
           "lost_calls": 2,
@@ -942,6 +111,162 @@
           "unmatched": [],
           "advice": []
         },
+        "news": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 1,
+              "matched": 1,
+              "planted": 20,
+              "noticed": 20
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "sentiment": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 3,
+              "matched": 3,
+              "planted": 60,
+              "noticed": 20
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "manager": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 1,
+              "matched": 1,
+              "planted": 20,
+              "noticed": 20
+            },
+            "whole": {
+              "figures": 6,
+              "matched": 6,
+              "planted": 120,
+              "noticed": 91
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        }
+      },
+      "disclaimer": true,
+      "requests": 8,
+      "tokens": 9792,
+      "seconds": 33.3
+    },
+    {
+      "ticker": "CIPLA.BO",
+      "agents": {
+        "technical": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 1,
+              "matched": 1,
+              "planted": 20,
+              "noticed": 20
+            },
+            "whole": {
+              "figures": 8,
+              "matched": 8,
+              "planted": 160,
+              "noticed": 157
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "fundamentals": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 16,
+              "matched": 16,
+              "planted": 320,
+              "noticed": 308
+            },
+            "whole": {
+              "figures": 9,
+              "matched": 9,
+              "planted": 180,
+              "noticed": 90
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "risk": {
+          "end": "no data",
+          "error": "not enough data: only 29 days of prices",
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "news": {
+          "end": "second try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 2,
+              "matched": 2,
+              "planted": 40,
+              "noticed": 40
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
         "sentiment": {
           "end": "after a lost call",
           "error": null,
@@ -954,10 +279,552 @@
               "noticed": 0
             },
             "whole": {
+              "figures": 2,
+              "matched": 2,
+              "planted": 40,
+              "noticed": 30
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "manager": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 3,
+              "matched": 3,
+              "planted": 60,
+              "noticed": 60
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        }
+      },
+      "disclaimer": true,
+      "requests": 7,
+      "tokens": 9461,
+      "seconds": 9.0
+    },
+    {
+      "ticker": "ICICIBANK.NS",
+      "agents": {
+        "technical": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 10,
+              "matched": 10,
+              "planted": 200,
+              "noticed": 198
+            },
+            "whole": {
+              "figures": 9,
+              "matched": 9,
+              "planted": 180,
+              "noticed": 166
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "fundamentals": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 13,
+              "matched": 13,
+              "planted": 260,
+              "noticed": 260
+            },
+            "whole": {
+              "figures": 10,
+              "matched": 10,
+              "planted": 200,
+              "noticed": 159
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "risk": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 8,
+              "matched": 8,
+              "planted": 160,
+              "noticed": 159
+            },
+            "whole": {
+              "figures": 9,
+              "matched": 9,
+              "planted": 180,
+              "noticed": 170
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "news": {
+          "end": "after a lost call",
+          "error": null,
+          "lost_calls": 1,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 1,
+              "matched": 1,
+              "planted": 20,
+              "noticed": 20
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "sentiment": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 6,
+              "matched": 6,
+              "planted": 120,
+              "noticed": 34
+            }
+          },
+          "unmatched": [],
+          "advice": [
+            "recommendations"
+          ]
+        },
+        "manager": {
+          "end": "after a lost call",
+          "error": null,
+          "lost_calls": 1,
+          "figures": {
+            "decimals": {
               "figures": 5,
               "matched": 5,
               "planted": 100,
-              "noticed": 43
+              "noticed": 99
+            },
+            "whole": {
+              "figures": 11,
+              "matched": 11,
+              "planted": 220,
+              "noticed": 158
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        }
+      },
+      "disclaimer": true,
+      "requests": 8,
+      "tokens": 11912,
+      "seconds": 30.0
+    },
+    {
+      "ticker": "SWIGGY.NS",
+      "agents": {
+        "technical": {
+          "end": "second try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 7,
+              "matched": 7,
+              "planted": 140,
+              "noticed": 140
+            },
+            "whole": {
+              "figures": 9,
+              "matched": 9,
+              "planted": 180,
+              "noticed": 169
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "fundamentals": {
+          "end": "after a lost call",
+          "error": null,
+          "lost_calls": 1,
+          "figures": {
+            "decimals": {
+              "figures": 13,
+              "matched": 13,
+              "planted": 260,
+              "noticed": 260
+            },
+            "whole": {
+              "figures": 17,
+              "matched": 17,
+              "planted": 340,
+              "noticed": 268
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "risk": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 8,
+              "matched": 8,
+              "planted": 160,
+              "noticed": 158
+            },
+            "whole": {
+              "figures": 9,
+              "matched": 9,
+              "planted": 180,
+              "noticed": 168
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "news": {
+          "end": "second try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 3,
+              "matched": 3,
+              "planted": 60,
+              "noticed": 58
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "sentiment": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 1,
+              "matched": 1,
+              "planted": 20,
+              "noticed": 20
+            },
+            "whole": {
+              "figures": 1,
+              "matched": 1,
+              "planted": 20,
+              "noticed": 20
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "manager": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 6,
+              "matched": 6,
+              "planted": 120,
+              "noticed": 117
+            },
+            "whole": {
+              "figures": 10,
+              "matched": 10,
+              "planted": 200,
+              "noticed": 116
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        }
+      },
+      "disclaimer": true,
+      "requests": 9,
+      "tokens": 13380,
+      "seconds": 20.8
+    },
+    {
+      "ticker": "LAOPALA.NS",
+      "agents": {
+        "technical": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 9,
+              "matched": 9,
+              "planted": 180,
+              "noticed": 180
+            },
+            "whole": {
+              "figures": 9,
+              "matched": 9,
+              "planted": 180,
+              "noticed": 170
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "fundamentals": {
+          "end": "after a lost call",
+          "error": null,
+          "lost_calls": 1,
+          "figures": {
+            "decimals": {
+              "figures": 15,
+              "matched": 15,
+              "planted": 300,
+              "noticed": 288
+            },
+            "whole": {
+              "figures": 25,
+              "matched": 25,
+              "planted": 500,
+              "noticed": 297
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "risk": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 8,
+              "matched": 8,
+              "planted": 160,
+              "noticed": 160
+            },
+            "whole": {
+              "figures": 7,
+              "matched": 7,
+              "planted": 140,
+              "noticed": 120
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "news": {
+          "end": "no data",
+          "error": "not enough data: 0 headlines found, but none mention this company",
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "sentiment": {
+          "end": "no data",
+          "error": "not enough data: 0 headlines found, but none mention this company",
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "manager": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 5,
+              "matched": 5,
+              "planted": 100,
+              "noticed": 98
+            },
+            "whole": {
+              "figures": 10,
+              "matched": 10,
+              "planted": 200,
+              "noticed": 143
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        }
+      },
+      "disclaimer": true,
+      "requests": 5,
+      "tokens": 7941,
+      "seconds": 13.4
+    },
+    {
+      "ticker": "COST",
+      "agents": {
+        "technical": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 7,
+              "matched": 7,
+              "planted": 140,
+              "noticed": 140
+            },
+            "whole": {
+              "figures": 8,
+              "matched": 8,
+              "planted": 160,
+              "noticed": 134
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "fundamentals": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 19,
+              "matched": 19,
+              "planted": 380,
+              "noticed": 378
+            },
+            "whole": {
+              "figures": 11,
+              "matched": 11,
+              "planted": 220,
+              "noticed": 151
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "risk": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 7,
+              "matched": 7,
+              "planted": 140,
+              "noticed": 133
+            },
+            "whole": {
+              "figures": 6,
+              "matched": 6,
+              "planted": 120,
+              "noticed": 102
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "news": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 2,
+              "matched": 2,
+              "planted": 40,
+              "noticed": 40
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "sentiment": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 4,
+              "matched": 4,
+              "planted": 80,
+              "noticed": 20
             }
           },
           "unmatched": [],
@@ -972,13 +839,13 @@
               "figures": 4,
               "matched": 4,
               "planted": 80,
-              "noticed": 79
+              "noticed": 80
             },
             "whole": {
-              "figures": 17,
-              "matched": 17,
-              "planted": 340,
-              "noticed": 223
+              "figures": 6,
+              "matched": 6,
+              "planted": 120,
+              "noticed": 86
             }
           },
           "unmatched": [],
@@ -986,12 +853,12 @@
         }
       },
       "disclaimer": true,
-      "requests": 8,
-      "tokens": 9883,
-      "seconds": 35.4
+      "requests": 6,
+      "tokens": 12052,
+      "seconds": 15.2
     },
     {
-      "ticker": "TM",
+      "ticker": "WFC",
       "agents": {
         "technical": {
           "end": "first try",
@@ -999,16 +866,16 @@
           "lost_calls": 0,
           "figures": {
             "decimals": {
-              "figures": 9,
-              "matched": 9,
-              "planted": 180,
-              "noticed": 180
+              "figures": 5,
+              "matched": 5,
+              "planted": 100,
+              "noticed": 100
             },
             "whole": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 135
+              "figures": 6,
+              "matched": 6,
+              "planted": 120,
+              "noticed": 109
             }
           },
           "unmatched": [],
@@ -1023,13 +890,13 @@
               "figures": 15,
               "matched": 15,
               "planted": 300,
-              "noticed": 299
+              "noticed": 300
             },
             "whole": {
-              "figures": 15,
-              "matched": 15,
-              "planted": 300,
-              "noticed": 236
+              "figures": 11,
+              "matched": 11,
+              "planted": 220,
+              "noticed": 145
             }
           },
           "unmatched": [],
@@ -1050,6 +917,141 @@
               "figures": 7,
               "matched": 7,
               "planted": 140,
+              "noticed": 140
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "news": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 2,
+              "matched": 2,
+              "planted": 40,
+              "noticed": 28
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "sentiment": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 3,
+              "matched": 3,
+              "planted": 60,
+              "noticed": 0
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "manager": {
+          "end": "service problem",
+          "error": "the LLM was too slow or could not be reached, try again later",
+          "lost_calls": 2,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        }
+      },
+      "disclaimer": true,
+      "requests": 7,
+      "tokens": 8148,
+      "seconds": 35.7
+    },
+    {
+      "ticker": "TM",
+      "agents": {
+        "technical": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 7,
+              "matched": 7,
+              "planted": 140,
+              "noticed": 140
+            },
+            "whole": {
+              "figures": 8,
+              "matched": 8,
+              "planted": 160,
+              "noticed": 154
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "fundamentals": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 15,
+              "matched": 15,
+              "planted": 300,
+              "noticed": 299
+            },
+            "whole": {
+              "figures": 16,
+              "matched": 16,
+              "planted": 320,
+              "noticed": 242
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "risk": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 8,
+              "matched": 8,
+              "planted": 160,
+              "noticed": 160
+            },
+            "whole": {
+              "figures": 8,
+              "matched": 8,
+              "planted": 160,
               "noticed": 140
             }
           },
@@ -1083,16 +1085,16 @@
           "lost_calls": 0,
           "figures": {
             "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
+              "figures": 1,
+              "matched": 1,
+              "planted": 20,
+              "noticed": 20
             },
             "whole": {
-              "figures": 8,
-              "matched": 8,
-              "planted": 160,
-              "noticed": 96
+              "figures": 4,
+              "matched": 4,
+              "planted": 80,
+              "noticed": 19
             }
           },
           "unmatched": [],
@@ -1122,8 +1124,8 @@
       },
       "disclaimer": true,
       "requests": 6,
-      "tokens": 11489,
-      "seconds": 7.7
+      "tokens": 11461,
+      "seconds": 6.5
     },
     {
       "ticker": "PLUG",
@@ -1134,25 +1136,25 @@
           "lost_calls": 0,
           "figures": {
             "decimals": {
-              "figures": 9,
-              "matched": 9,
-              "planted": 180,
-              "noticed": 180
+              "figures": 10,
+              "matched": 10,
+              "planted": 200,
+              "noticed": 197
             },
             "whole": {
-              "figures": 5,
-              "matched": 5,
-              "planted": 100,
-              "noticed": 95
+              "figures": 8,
+              "matched": 8,
+              "planted": 160,
+              "noticed": 134
             }
           },
           "unmatched": [],
           "advice": []
         },
         "fundamentals": {
-          "end": "second try",
+          "end": "after a lost call",
           "error": null,
-          "lost_calls": 0,
+          "lost_calls": 1,
           "figures": {
             "decimals": {
               "figures": 13,
@@ -1164,106 +1166,13 @@
               "figures": 18,
               "matched": 18,
               "planted": 360,
-              "noticed": 272
+              "noticed": 280
             }
           },
           "unmatched": [],
           "advice": []
         },
         "risk": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 140
-            },
-            "whole": {
-              "figures": 6,
-              "matched": 6,
-              "planted": 120,
-              "noticed": 120
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "news": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 1,
-              "matched": 1,
-              "planted": 20,
-              "noticed": 20
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "sentiment": {
-          "end": "second try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
-            },
-            "whole": {
-              "figures": 5,
-              "matched": 5,
-              "planted": 100,
-              "noticed": 20
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "manager": {
-          "end": "after a lost call",
-          "error": null,
-          "lost_calls": 1,
-          "figures": {
-            "decimals": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 138
-            },
-            "whole": {
-              "figures": 11,
-              "matched": 11,
-              "planted": 220,
-              "noticed": 167
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        }
-      },
-      "disclaimer": true,
-      "requests": 9,
-      "tokens": 16182,
-      "seconds": 29.1
-    },
-    {
-      "ticker": "UTMD",
-      "agents": {
-        "technical": {
           "end": "first try",
           "error": null,
           "lost_calls": 0,
@@ -1275,52 +1184,10 @@
               "noticed": 160
             },
             "whole": {
-              "figures": 6,
-              "matched": 6,
-              "planted": 120,
-              "noticed": 85
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "fundamentals": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 18,
-              "matched": 18,
-              "planted": 360,
-              "noticed": 349
-            },
-            "whole": {
-              "figures": 15,
-              "matched": 15,
-              "planted": 300,
-              "noticed": 237
-            }
-          },
-          "unmatched": [],
-          "advice": []
-        },
-        "risk": {
-          "end": "first try",
-          "error": null,
-          "lost_calls": 0,
-          "figures": {
-            "decimals": {
-              "figures": 7,
-              "matched": 7,
-              "planted": 140,
-              "noticed": 140
-            },
-            "whole": {
               "figures": 5,
               "matched": 5,
               "planted": 100,
-              "noticed": 96
+              "noticed": 80
             }
           },
           "unmatched": [],
@@ -1338,10 +1205,145 @@
               "noticed": 0
             },
             "whole": {
+              "figures": 5,
+              "matched": 5,
+              "planted": 100,
+              "noticed": 71
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "sentiment": {
+          "end": "rejected",
+          "error": "agent failed: do not say \"price target\", it sounds like advice, a forecast or an opinion about the price",
+          "lost_calls": 1,
+          "figures": {
+            "decimals": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            },
+            "whole": {
+              "figures": 0,
+              "matched": 0,
+              "planted": 0,
+              "noticed": 0
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "manager": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 6,
+              "matched": 6,
+              "planted": 120,
+              "noticed": 117
+            },
+            "whole": {
+              "figures": 9,
+              "matched": 9,
+              "planted": 180,
+              "noticed": 127
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        }
+      },
+      "disclaimer": true,
+      "requests": 8,
+      "tokens": 12204,
+      "seconds": 23.6
+    },
+    {
+      "ticker": "UTMD",
+      "agents": {
+        "technical": {
+          "end": "after a lost call",
+          "error": null,
+          "lost_calls": 1,
+          "figures": {
+            "decimals": {
+              "figures": 10,
+              "matched": 10,
+              "planted": 200,
+              "noticed": 200
+            },
+            "whole": {
+              "figures": 5,
+              "matched": 5,
+              "planted": 100,
+              "noticed": 87
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "fundamentals": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 14,
+              "matched": 14,
+              "planted": 280,
+              "noticed": 268
+            },
+            "whole": {
+              "figures": 10,
+              "matched": 10,
+              "planted": 200,
+              "noticed": 172
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "risk": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
+              "figures": 7,
+              "matched": 7,
+              "planted": 140,
+              "noticed": 140
+            },
+            "whole": {
+              "figures": 7,
+              "matched": 7,
+              "planted": 140,
+              "noticed": 137
+            }
+          },
+          "unmatched": [],
+          "advice": []
+        },
+        "news": {
+          "end": "first try",
+          "error": null,
+          "lost_calls": 0,
+          "figures": {
+            "decimals": {
               "figures": 1,
               "matched": 1,
               "planted": 20,
-              "noticed": 12
+              "noticed": 20
+            },
+            "whole": {
+              "figures": 4,
+              "matched": 4,
+              "planted": 80,
+              "noticed": 58
             }
           },
           "unmatched": [],
@@ -1353,10 +1355,10 @@
           "lost_calls": 0,
           "figures": {
             "decimals": {
-              "figures": 0,
-              "matched": 0,
-              "planted": 0,
-              "noticed": 0
+              "figures": 1,
+              "matched": 1,
+              "planted": 20,
+              "noticed": 12
             },
             "whole": {
               "figures": 3,
@@ -1374,16 +1376,16 @@
           "lost_calls": 0,
           "figures": {
             "decimals": {
-              "figures": 5,
-              "matched": 5,
-              "planted": 100,
-              "noticed": 97
+              "figures": 4,
+              "matched": 4,
+              "planted": 80,
+              "noticed": 75
             },
             "whole": {
-              "figures": 6,
-              "matched": 6,
-              "planted": 120,
-              "noticed": 93
+              "figures": 10,
+              "matched": 10,
+              "planted": 200,
+              "noticed": 157
             }
           },
           "unmatched": [],
@@ -1391,9 +1393,9 @@
         }
       },
       "disclaimer": true,
-      "requests": 6,
-      "tokens": 11939,
-      "seconds": 18.2
+      "requests": 7,
+      "tokens": 11957,
+      "seconds": 22.1
     }
   ]
 }
