@@ -17,6 +17,7 @@ import { DEFAULT_MONTHS } from "@/lib/prices";
 import { comparePath } from "@/lib/ticker";
 import { countFailed, countFinished, type LiveReport } from "@/lib/report";
 import { useAnswer } from "@/lib/use-answer";
+import { useDebate } from "@/lib/use-debate";
 import { useReport } from "@/lib/use-report";
 import { cn } from "@/lib/utils";
 import { readHash, useHash } from "@/lib/view";
@@ -27,12 +28,14 @@ const loadParts = [
   () => import("@/components/panels").then((file) => file.Panels),
   () => import("@/components/comparison").then((file) => file.Comparison),
   () => import("@/components/history").then((file) => file.History),
+  () => import("@/components/debate").then((file) => file.DebatePanel),
 ] as const;
 const loading = () => <div className="glass-panel h-96 animate-pulse rounded-panel" />;
 const PriceChart = dynamic(loadParts[0], { loading });
 const Panels = dynamic(loadParts[1], { loading });
 const Comparison = dynamic(loadParts[2], { loading });
 const History = dynamic(loadParts[3], { loading });
+const DebatePanel = dynamic(loadParts[4], { loading });
 
 const PARTS: DockItem[] = [
   { href: "#overview", label: "Overview", icon: LayoutDashboardIcon },
@@ -112,6 +115,7 @@ type WorkspaceProps = { stock: Stock; receivedAt: number; prices: ReturnType<typ
 /** The window of one stock. The report and the time range live here, so they stay when another part is opened. */
 function Workspace({ stock, receivedAt, prices }: WorkspaceProps) {
   const { report, start } = useReport(stock.ticker);
+  const debate = useDebate(report.started?.id ?? null);
   const [months, setMonths] = useState<number | null>(DEFAULT_MONTHS);
   const { view, agent } = readHash(useHash());
   const status = useRef<HTMLDivElement>(null);
@@ -184,6 +188,7 @@ function Workspace({ stock, receivedAt, prices }: WorkspaceProps) {
         ) : (
           <div className="grid gap-3">
             <Comparison report={report} />
+            <DebatePanel report={report} {...debate} />
             <Warnings warnings={report.warnings} className="animate-rise" />
           </div>
         ))}

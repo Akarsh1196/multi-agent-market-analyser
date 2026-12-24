@@ -1,6 +1,6 @@
 /** Follows one live report. api/jobs.py describes the messages: data, agent (six times), then report or failed. */
 import { AGENT_IDS, type AgentId, ANALYSTS } from "./agents";
-import { messagesUrl, type StartedReport, startReport } from "./api";
+import { type Answer, messagesUrl, type StartedReport, startReport } from "./api";
 
 export type AgentResult = {
   agent: AgentId;
@@ -34,7 +34,7 @@ export type Change =
   | { type: "gone" } // the browser gave up
   | { type: "message"; kind: MessageKind; content: unknown };
 
-const MESSAGE_KINDS = ["data", "agent", "report", "failed"] as const;
+const MESSAGE_KINDS = ["data", "facts", "agent", "report", "failed"] as const; // "facts" is sent by a debate only
 type MessageKind = (typeof MESSAGE_KINDS)[number];
 
 export const IDLE: LiveReport = {
@@ -43,7 +43,7 @@ export const IDLE: LiveReport = {
 };
 export const STARTING: LiveReport = { ...IDLE, step: "starting" };
 
-function isObject(value: unknown): value is Record<string, unknown> {
+export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -92,6 +92,7 @@ export function update(report: LiveReport, change: Change): LiveReport {
   if (kind === "failed") {
     return stop(report, null, typeof content.error === "string" ? content.error : "The report failed.");
   }
+  if (kind !== "report") return report;
   const analysts = isObject(content.agents) ? Object.values(content.agents) : [];
   return {
     ...report,
@@ -139,8 +140,10 @@ export function describeWarning(warning: string): string {
   return error ? `${agent} has no explanation. ${describeFailure(error).text}` : warning;
 }
 
-/** Starts a report and tells onChange about everything that happens. Returns a function that stops listening. */
-export function followReport(ticker: string, onChange: (change: Change) => void): () => void {
+type Start = (signal: AbortSignal) => Promise<Answer<StartedReport>>;
+
+/** Starts a report or a debate and tells onChange about everything that happens. Returns a function that stops listening. */
+export function follow(start: Start, onChange: (change: Change) => void): () => void {
   const controller = new AbortController();
   let source: EventSource | undefined;
 
@@ -163,10 +166,9 @@ export function followReport(ticker: string, onChange: (change: Change) => void)
     }
   }
 
-  startReport(ticker, controller.signal).then(
+  start(controller.signal).then(
     (answer) => {
       if (controller.signal.aborted) return;
-      wanted = null;
       if (!answer.ok) return onChange({ type: "refused", status: answer.status, message: answer.message });
       onChange({ type: "started", started: answer.data, at: Date.now() });
       listen(answer.data);
@@ -177,6 +179,13 @@ export function followReport(ticker: string, onChange: (change: Change) => void)
     controller.abort();
     source?.close();
   };
+}
+
+export function followReport(ticker: string, onChange: (change: Change) => void) {
+  return follow((signal) => startReport(ticker, signal), (change) => {
+    if (change.type === "refused" || change.type === "started") wanted = null;
+    onChange(change);
+  });
 }
 
 /**
