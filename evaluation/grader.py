@@ -20,16 +20,18 @@ The two texts of a pair get exactly the same facts, with the same data marker ar
 It needs its own environment, because DeepEval needs older versions of some packages than our app:
     make eval-env       once
     make grader-dev     the dev half, about 25 to 30 requests
+    make grader-test    the test half, only once, after RULE was chosen and committed
 The judge is a stronger Gemini model than the one that writes the reports, and each model has its own daily limit.
 The free limit of the default judge is 20 requests a day, so one half takes two days. A run stops cleanly at the limit,
-and the next day `--resume` keeps the texts already graded and grades the rest. A practice text is graded again if its
-facts have changed.
+and the next day `ARGS=--resume` keeps the texts already graded and grades the rest. A practice text is graded again if
+its facts have changed. The test half can only be continued if the grader itself has not changed.
 """
 
 import argparse
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -54,6 +56,9 @@ TIMEOUT_SECONDS = 90
 TRIES = 3
 RULES = ("contradictions", "strict")
 RULE = None  # set after the dev half, before the test half is run
+# Everything in git that decides how a text is graded. Commits of other files may come between two parts of the test.
+SAME_FILES = ("evaluation/grader.py", "evaluation/grader_cases.py", "evaluation/grader_cases.json", "tools/text.py",
+              "requirements-eval.txt")
 
 
 class LimitReached(Exception):
@@ -185,12 +190,18 @@ def latest_run(half, judge, folder=None):
     return None
 
 
-def carry_over(run, half, judge, commit, cases):
+def has_changed_since(commit, folder=ROOT):
+    """True if the grader is not the same as in that commit, or if git does not know the commit."""
+    command = ["git", "diff", "--quiet", commit, "HEAD", "--", *SAME_FILES]
+    return subprocess.run(command, cwd=folder, capture_output=True).returncode != 0
+
+
+def carry_over(run, half, judge, cases):
     """The texts an earlier run graded, to keep when resuming. A broken text, or one with other facts, is graded again."""
     if run is None:
         sys.exit(f"[FAILED] there is no earlier run of the {half} half with {judge} to resume")
-    if half == "test" and run["commit"] != commit:
-        sys.exit("[STOPPED] the earlier test run was made on another commit, so the two parts would not be one test")
+    if half == "test" and has_changed_since(run["commit"]):
+        sys.exit("[STOPPED] the earlier part used another version of the grader, so the two parts would not be one test")
     facts = {case["id"]: case["facts"] for case in cases}
     kept = []
     for result in run["results"]:
@@ -328,7 +339,7 @@ def main(argv=None):
     earlier, results = {}, []
     if options.resume:
         earlier = latest_run(options.half, model) or {}
-        results = carry_over(earlier or None, options.half, model, stamp["commit"], cases)
+        results = carry_over(earlier or None, options.half, model, cases)
     done = {result["id"] for result in results}
     todo = [case for case in cases if case["id"] not in done]
     judge = make_judge(model, key, Pace(PER_MINUTE))
