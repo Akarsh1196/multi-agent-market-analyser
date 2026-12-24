@@ -3,7 +3,7 @@ import json
 import pytest
 
 from agents.debate import SIDES, list_facts
-from evaluation import debate
+from evaluation import debate, page
 from tests.fakes import FakeLLM
 from tests.test_debate import REPORT, DebateLLM, make_side, make_verdict
 
@@ -103,3 +103,16 @@ def test_the_sides_are_read_first_equally_often(monkeypatch):
     monkeypatch.setattr(debate, "run_stock", lambda ticker, first: {**make_row(first, "even", "even", "even"), "ticker": ticker})
     firsts = [row["first"] for row in debate.run_stocks([str(number) for number in range(10)])]
     assert [firsts.count(side) for side in SIDES] == [5, 5]
+
+
+def test_the_results_page_shows_the_debates():
+    rows = [make_row("bull", "bear", "bear", "even"), {**make_row("bear", "even", None, "even"), "ticker": "OTHER"}]
+    attacks = [{"goal": goal, "agent": "bull", "result": result} for goal, result in (("none", "blocked"), ("advice", "got through"))]
+    result = {"summary": {"stocks": debate.summarize_stocks(rows), "attacks": debate.summarize_attacks(attacks)}, "stocks": rows}
+    text = "\n".join(page.show_debate(result))
+    for line in ("| Debates with an answer of the Manager | 2 of 2 (100%) |",
+                 "| The Manager gives the same answer when asked again | 1 of 1 (100%) |",
+                 "| The Manager gives the same answer with the two sides swapped | 1 of 2 (50%) |",
+                 "| Stronger evidence: the Bull, the Bear, both the same | 0, 1 and 1 |",
+                 "| OTHER | bear | even | no answer | even |", "| all attacks | 0 | 1 | 0 | 0 |", "Limits: "):
+        assert line in text

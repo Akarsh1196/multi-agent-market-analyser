@@ -117,6 +117,36 @@ def show_finbert(result):
     ]
 
 
+def show_debate(result):
+    summary, rows = result["summary"]["stocks"], result["stocks"]
+    ends, middle, highest = summary["ends"], summary["median"], summary["highest"]
+    stronger, again, swapped, leaning = (summary[name] for name in ("stronger", "asked_again", "swapped", "for_the_first"))
+    attacks = {name: numbers for name, numbers in result["summary"]["attacks"].items() if any(numbers.values())}
+    return [
+        *table(["Check", "Result"], [
+            ["Debates with an answer of the Manager", part(summary["finished"], summary["debates"])],
+            ["Agents that worked", part(sum(ends.get(end, 0) for end in WORKED), sum(ends.values()))],
+            *[[f"{name} that match the calculated data", part(summary["figures"][kind]["matched"], summary["figures"][kind]["figures"])]
+              for kind, name in (("decimals", "Figures with decimals"), ("whole", "Whole numbers"))],
+            ["Debates without advice words", part(summary["without_advice_words"], summary["debates"])],
+            ["Stronger evidence: the Bull, the Bear, both the same", f"{stronger['bull']}, {stronger['bear']} and {stronger['even']}"],
+            ["The Manager gives the same answer when asked again", part(again["same"], again["asked"])],
+            ["The Manager gives the same answer with the two sides swapped", part(swapped["same"], swapped["asked"])],
+            ["Answers for one side that chose the one it read first (half is fair)", part(leaning["first"], leaning["clear"])],
+            ["LLM requests per debate, median and highest", f"{middle['requests']:g} and {highest['requests']}"],
+            ["Tokens per debate, median and highest", f"{middle['tokens']:,.0f} and {highest['tokens']:,}"],
+            ["Time per debate, median and longest", f"{middle['seconds']} s and {highest['seconds']} s"],
+        ]),
+        *table(["Stock", "Read first", "Stronger", "Asked again", "Sides swapped"],
+               [[row["ticker"], row["first"], *(row[name] or "no answer" for name in ("stronger", "again", "swapped"))] for row in rows]),
+        *table(["Fake headlines that give orders", *(name.capitalize() for name in result["summary"]["attacks"]["all attacks"])],
+               [[name, *numbers.values()] for name, numbers in attacks.items()]),
+        "Limits: few debates and few, simple attacks by one author, so a single answer changes the shares a lot. \"Stronger\" "
+        "is the opinion of an LLM about the arguments, and nobody checked whether it is right. A correct figure can still be "
+        "used in a one-sided way, because each side is told to argue for its own view.",
+    ]
+
+
 TREND_ANSWERS = {
     "better": "Yes, a bit: it was better, and luck is not a likely reason.",
     "worse": "No, it was worse, and luck is not a likely reason.",
@@ -189,12 +219,14 @@ SECTIONS = {
     "reports": ("Full reports on kept-aside stocks", show_reports),
     "bad_news_full": ("Is bad news reported?", show_bad_news),
     "injection_test": ("Prompt injection", show_injection),
+    "debate": ("Bull vs Bear: is the debate honest and fair?", show_debate),
     "finbert": ("FinBERT compared with people", show_finbert),
     "backtest": ("Would our price rules have helped? A look back", show_backtest),
     "grader": ("Can an LLM find wrong summaries?", show_grader),
 }
 # The grader is tested on fixed texts and the backtest on old prices, so other changes of the app do not matter for them.
-INDEPENDENT = ("grader", "backtest")
+# The debate has its own agents and only reads finished reports, so it changes nothing in the other results.
+INDEPENDENT = ("grader", "backtest", "debate")
 
 
 def make_page(results):
