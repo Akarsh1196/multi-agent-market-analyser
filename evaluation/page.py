@@ -17,8 +17,13 @@ def load(name):
 
 
 def part(right, total):
-    """Always shows the sample size next to the share."""
-    return f"{right} of {total} ({right / total:.0%})" if total else "not tested"
+    """Always shows the sample size next to the share. It says 100% or 0% only if that is exactly true."""
+    if not total:
+        return "not tested"
+    share = f"{right / total:.0%}"
+    if share in ("0%", "100%") and 0 < right < total:
+        share = f"{min(max(right / total, 0.001), 0.999):.1%}"
+    return f"{right} of {total} ({share})"
 
 
 def table(head, rows):

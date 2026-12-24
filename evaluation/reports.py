@@ -24,11 +24,12 @@ from agents.facts import OPINION, all_text
 from agents.llm import get_llm
 from agents.manager_agent import DISCLAIMER, build_report
 from agents.numbers import without_name
+from agents.team import OLD_PRICE_DAYS, OLD_QUARTER_DAYS
 from analysis.sentiment import MODEL, ModelMissing, score_texts
 from evaluation.page import WORKED
 from evaluation.stamp import REPORTS_FOLDER, make_stamp, save
 from evaluation.stocks import load_stocks
-from tools.news import newest_age_days
+from tools.news import days_since, newest_age_days
 from tools.ticker import validate_ticker
 
 FIGURE = re.compile(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)(?:\s*(million|billion|trillion)\b)?", re.IGNORECASE)
@@ -61,10 +62,18 @@ def collect_numbers(value):
     return [number for item in items for number in collect_numbers(item)]
 
 
+def old_ages(data):
+    """How many days old the prices and company numbers are, if the report warns about it."""
+    last_date = next((data[name]["last_date"] for name in ("technical", "risk") if data[name]), None)
+    quarter = (data["fundamentals"] or {}).get("latest_quarter")
+    ages = ((last_date, OLD_PRICE_DAYS), (quarter, OLD_QUARTER_DAYS))
+    return [age for day, limit in ages if day and (age := days_since(day)) > limit]
+
+
 def known_numbers(name, data):
-    """What an agent may say. The Manager may use the numbers of all agents."""
+    """What an agent may say. The Manager may use the numbers of all agents and of the warnings."""
     if name == "manager":
-        return [number for other in METHOD for number in known_numbers(other, data)]
+        return [number for other in METHOD for number in known_numbers(other, data)] + old_ages(data)
     known = [*METHOD[name], *collect_numbers(data[name])]
     if name in ("news", "sentiment") and data[name]:
         headlines = data[name]["headlines"]

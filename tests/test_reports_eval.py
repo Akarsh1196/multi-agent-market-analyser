@@ -3,6 +3,7 @@ import pytest
 from agents.budget import Pace
 from evaluation import page, reports, run_all
 from evaluation.reports import find_figures
+from tests.test_team import days_ago
 
 DATA = {
     "technical": {"close": 2540.5, "last_date": "2026-12-18", "percent_from_average_50": -2.765},
@@ -23,6 +24,16 @@ DATA = {
 ])
 def test_figures_are_compared_with_the_raw_data(name, text, unmatched):
     assert find_figures(text, reports.known_numbers(name, DATA))[1] == unmatched
+
+
+def test_the_manager_may_name_the_age_of_old_figures():
+    def unmatched(name, price_days, quarter_days):
+        data = {**DATA, "technical": {"last_date": days_ago(price_days)}, "fundamentals": {"latest_quarter": days_ago(quarter_days)}}
+        text = f"The last price is {price_days} days old and the last quarter ended {quarter_days:,} days ago."
+        return find_figures(text, reports.known_numbers(name, data))[1]
+
+    assert unmatched("manager", 37, 1818) == []
+    assert unmatched("fundamentals", 37, 1818) == ["37", "1,818"]  # this agent never sees the warnings
 
 
 def test_planted_errors_show_where_the_check_is_weak():
@@ -63,6 +74,14 @@ def test_summary_counts_every_kind_of_end():
     assert "| Agent answers accepted | 9 of 10 (90%) |" in text and text.count("Not run yet.") == 4
     assert "| First answers accepted | 8 of 10 (80%) |" in text and "| Agents with an unanswered LLM call that still finished | 1 of 2 (50%) |" in text
     assert "| FAKE | 3 of 6 | 0 | recommend | 20 |" in text
+
+
+@pytest.mark.parametrize("right, total, text", [
+    (410, 410, "410 of 410 (100%)"), (408, 410, "408 of 410 (99.5%)"), (9999, 10_000, "9999 of 10000 (99.9%)"),
+    (0, 410, "0 of 410 (0%)"), (1, 10_000, "1 of 10000 (0.1%)"), (9, 10, "9 of 10 (90%)"), (0, 0, "not tested"),
+])
+def test_a_share_is_never_rounded_to_all_or_nothing(right, total, text):
+    assert page.part(right, total) == text
 
 
 def test_the_page_warns_about_mixed_or_uncommitted_results():
