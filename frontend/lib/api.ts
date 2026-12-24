@@ -44,6 +44,26 @@ export type PriceHistory = {
   fetched_at: string;
 };
 
+/** What a past live report said. null means that there was not enough data. */
+export type PastView = {
+  day: string;
+  trend: string | null;
+  growth: string | null;
+  mood: string | null;
+  mood_is_weak: boolean;
+  changed: string[]; // the areas with another direction than in the report before
+  price: number | null;
+  price_date: string | null;
+  currency: string | null;
+  rsi: number | null;
+  volatility: number | null;
+  pe: number | null;
+  mood_score: number | null;
+};
+
+/** The newest first. changes says what is different between the two newest. */
+export type PastViews = { views: PastView[]; changes: string[] };
+
 /** A report that runs in the background. Its messages come from messagesUrl(id). */
 export type StartedReport = {
   id: string;
@@ -85,6 +105,10 @@ export function searchStocks(text: string, signal: AbortSignal) {
 
 export function getPrices(ticker: string, signal: AbortSignal) {
   return ask<PriceHistory>(`/api/stocks/${encodeURIComponent(ticker)}/prices`, signal);
+}
+
+export function getHistory(ticker: string, signal: AbortSignal) {
+  return ask<PastViews>(`/api/stocks/${encodeURIComponent(ticker)}/history`, signal);
 }
 
 export function startReport(ticker: string, signal: AbortSignal) {

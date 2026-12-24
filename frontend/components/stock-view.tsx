@@ -1,6 +1,6 @@
 "use client";
 
-import { BotIcon, ChartCandlestickIcon, LayoutDashboardIcon, ScaleIcon } from "lucide-react";
+import { BotIcon, ChartCandlestickIcon, HistoryIcon, LayoutDashboardIcon, ScaleIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -24,17 +24,20 @@ const loadParts = [
   () => import("@/components/price-chart").then((file) => file.PriceChart),
   () => import("@/components/panels").then((file) => file.Panels),
   () => import("@/components/comparison").then((file) => file.Comparison),
+  () => import("@/components/history").then((file) => file.History),
 ] as const;
 const loading = () => <div className="glass-panel h-96 animate-pulse rounded-panel" />;
 const PriceChart = dynamic(loadParts[0], { loading });
 const Panels = dynamic(loadParts[1], { loading });
 const Comparison = dynamic(loadParts[2], { loading });
+const History = dynamic(loadParts[3], { loading });
 
 const PARTS: DockItem[] = [
   { href: "#overview", label: "Overview", icon: LayoutDashboardIcon },
   { href: "#price", label: "Price", icon: ChartCandlestickIcon },
   { href: "#agents", label: "Agents", icon: BotIcon },
   { href: "#agreement", label: "Agreement", icon: ScaleIcon },
+  { href: "#history", label: "History", icon: HistoryIcon },
 ];
 
 const HEADINGS: Record<number, string> = {
@@ -178,6 +181,8 @@ function Workspace({ stock, receivedAt, prices }: WorkspaceProps) {
             <Warnings warnings={report.warnings} className="animate-rise" />
           </div>
         ))}
+      {/* A new key asks again when a report is finished, because it is in the history then. */}
+      {view === "history" && <History key={String(report.step === "done")} ticker={stock.ticker} />}
     </Stage>
   );
 }
