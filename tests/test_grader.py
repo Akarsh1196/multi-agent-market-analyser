@@ -6,11 +6,17 @@ import pytest
 from google.genai import errors
 
 from evaluation import grader
-
 from evaluation.grader import (
     LimitReached, Pace, ask, carry_over, decide, explain_missing, fingerprint, has_changed_since, latest_run,
     make_context, passes, read_limit, summarize,
 )
+
+
+@pytest.fixture(autouse=True)
+def hide_the_real_texts(monkeypatch, tmp_path):
+    """The final half is graded only once, so no test here may be able to start it by accident."""
+    monkeypatch.setattr(grader, "CASES", tmp_path / "cases.json")
+    monkeypatch.setattr(grader, "RUNS", tmp_path / "runs")
 
 
 def make_result(label, verdicts, kind=None, error=None, unsure=(), name=None):
@@ -129,12 +135,17 @@ def test_the_daily_limit_stops_grading_but_keeps_the_results(monkeypatch):
     assert [result["id"] for result in results] == ["first"]
 
 
-@pytest.mark.parametrize("argv", [["--half", "test"], ["--half", "test", "--first", "2"]])
-def test_the_test_half_is_refused_until_the_rule_is_chosen(monkeypatch, argv):
-    if "--first" in argv:
-        monkeypatch.setattr(grader, "RULE", "strict")
-    with pytest.raises(SystemExit, match="graded once"):
-        grader.main(argv)
+@pytest.mark.parametrize("rule, uncommitted, options, message", [
+    (None, False, [], "graded once"),  # no rule was chosen
+    ("strict", True, [], "graded once"),  # not everything is committed
+    ("strict", False, ["--first", "2"], "graded once"),  # only a part of it
+    ("strict", False, [], "cases.json is missing"),  # allowed, so it gets as far as the hidden texts
+])
+def test_the_test_half_needs_a_committed_rule_and_all_texts(monkeypatch, rule, uncommitted, options, message):
+    monkeypatch.setattr(grader, "RULE", rule)
+    monkeypatch.setattr(grader, "make_stamp", lambda: {"commit": "abc", "uncommitted_changes": uncommitted})
+    with pytest.raises(SystemExit, match=message):
+        grader.main(["--half", "test", *options])
 
 
 class FakeClient:
