@@ -5,11 +5,12 @@ Run:  make eval      (about 125 of Gemini's 500 free requests a day, and about 2
 
 import sys
 
-from evaluation import bad_news, finbert, injection, page, reports
+from evaluation import backtest, bad_news, finbert, injection, page, reports
 from evaluation.stamp import make_stamp
 
 # The kept-aside half of each test. All parts share one program, so together they respect the limit per minute.
 PARTS = {
+    "backtest": (backtest.main, []),
     "finbert": (finbert.main, []),
     "reports": (reports.main, []),
     "bad news": (bad_news.main, ["--size", "full", "--split", "test"]),

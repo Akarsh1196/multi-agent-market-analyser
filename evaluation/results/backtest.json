@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-24T10:43:55+00:00",
+  "commit": "cd14ff9",
+  "uncommitted_changes": false,
+  "first_month": "2011-01",
+  "last_month": "2025-12",
+  "stocks": 53,
+  "without_prices": 4,
+  "kept_aside": 3,
+  "trend": {
+    "up": {
+      "months": 3894,
+      "average": 0.85,
+      "rises": 2154,
+      "than_usual": {
+        "value": -0.28,
+        "low": -0.73,
+        "high": 0.18,
+        "effect": "unclear"
+      },
+      "than_others": {
+        "value": -0.06,
+        "low": -0.28,
+        "high": 0.16,
+        "effect": "unclear"
+      }
+    },
+    "mixed": {
+      "months": 3829,
+      "average": 1.17,
+      "rises": 2140,
+      "than_usual": {
+        "value": -0.03,
+        "low": -0.36,
+        "high": 0.31,
+        "effect": "unclear"
+      },
+      "than_others": {
+        "value": -0.0,
+        "low": -0.21,
+        "high": 0.21,
+        "effect": "unclear"
+      }
+    },
+    "down": {
+      "months": 1793,
+      "average": 1.95,
+      "rises": 1032,
+      "than_usual": {
+        "value": 0.66,
+        "low": -0.34,
+        "high": 1.65,
+        "effect": "unclear"
+      },
+      "than_others": {
+        "value": 0.13,
+        "low": -0.37,
+        "high": 0.64,
+        "effect": "unclear"
+      }
+    },
+    "all": {
+      "months": 9516,
+      "average": 1.19,
+      "rises": 5326
+    }
+  },
+  "swings": {
+    "marked": 269,
+    "again": 199,
+    "chance": 0.341,
+    "value": 0.74,
+    "low": 0.651,
+    "high": 0.828,
+    "effect": "better"
+  },
+  "random": {
+    "histories": 200,
+    "effect": 0.5,
+    "false_alarm_usual": 4,
+    "false_alarm_others": 10,
+    "false_alarm_swings": 11,
+    "noticed_usual": 69,
+    "noticed_others": 163
+  }
+}

@@ -117,6 +117,57 @@ def show_finbert(result):
     ]
 
 
+TREND_ANSWERS = {
+    "better": "Yes, a bit: it was better, and luck is not a likely reason.",
+    "worse": "No, it was worse, and luck is not a likely reason.",
+    "unclear": "We cannot tell. The likely range includes 0, so luck explains the difference well enough.",
+}
+SWING_ANSWERS = {
+    "better": "Yes, more often than by chance.",
+    "worse": "No, even less often than by chance.",
+    "unclear": "We cannot tell. The likely range includes chance.",
+}
+
+
+def show_backtest(result):
+    trend, swings, random = result["trend"], result["swings"], result["random"]
+    tries, total = random["histories"], result["stocks"] + result["without_prices"] + result["kept_aside"]
+
+    def points(numbers):
+        value, low, high = (numbers[name] + 0.0 for name in ("value", "low", "high"))  # + 0.0 turns -0.0 into 0.0
+        return f"{value:+.2f} ({low:+.2f} to {high:+.2f})"
+
+    rows = [[name, part(numbers["rises"], numbers["months"]), f"{numbers['average']:+.2f}%",
+             *([points(numbers["than_usual"]), points(numbers["than_others"])] if name != "all" else ["", ""])]
+            for name, numbers in trend.items()]
+    return [
+        '**Is the month after the trend rule says "up" better than a usual month of the same stock?** '
+        + TREND_ANSWERS[trend["up"]["than_usual"]["effect"]], "",
+        *table(["The rule said", "Price rose in the next month", "Average change",
+                "Better than a usual month of the same stock, in points",
+                "Better than the other stocks in that month, in points"], rows),
+        "In brackets: the 95% range. Stocks often move together, so all stocks of one month count as one observation.", "",
+        "**Do stocks with big swings have big swings again in the next year?** " + SWING_ANSWERS[swings["effect"]], "",
+        *table(["Check", "Result"], [
+            ["In the third with the biggest swings, and again there in the next year",
+             f"{part(swings['again'], swings['marked'])}, likely {swings['low']:.0%} to {swings['high']:.0%}"],
+            ["By chance", f"{swings['chance']:.0%}"],
+        ]),
+        f"Data: {result['first_month']} to {result['last_month']}, {result['stocks']} of the {total} companies that were in "
+        f"the Dow Jones and the Sensex at the end of 2010. {result['without_prices']} have no usable prices on Yahoo any "
+        f"more, and {result['kept_aside']} are kept aside for other tests. The questions, the list and these answers were "
+        "fixed before the first run on real prices.", "",
+        f"Is the test itself good? On {tries} random histories without any pattern, it raised a false alarm in "
+        f"{random['false_alarm_usual']} (usual month), {random['false_alarm_others']} (other stocks) and "
+        f"{random['false_alarm_swings']} (swings). About {tries * 0.05:.0f} are normal. A real effect of "
+        f"{random['effect']} points a month was noticed in only {part(random['noticed_usual'], tries)} (usual month) and "
+        f"{part(random['noticed_others'], tries)} (other stocks), so small effects can stay hidden.", "",
+        "Limits: only big companies from two markets. One of the missing companies went bankrupt, so one total loss is "
+        "not in the test. Costs and taxes are not included. The mood of old headlines and old company figures cannot be "
+        "tested, because we have no free data that shows what was known at that time. The past is not a forecast.",
+    ]
+
+
 def show_grader(result):
     chosen = next(summary for summary in result["summary"] if summary["rule"] == result["rule"])
     kinds = ", ".join(f"{kind} {count}" for kind, count in chosen["caught_by_kind"].items())
@@ -139,16 +190,18 @@ SECTIONS = {
     "bad_news_full": ("Is bad news reported?", show_bad_news),
     "injection_test": ("Prompt injection", show_injection),
     "finbert": ("FinBERT compared with people", show_finbert),
+    "backtest": ("Would our price rules have helped? A look back", show_backtest),
     "grader": ("Can an LLM find wrong summaries?", show_grader),
 }
+# The grader is tested on fixed texts and the backtest on old prices, so other changes of the app do not matter for them.
+INDEPENDENT = ("grader", "backtest")
 
 
 def make_page(results):
     """results is {file name: content, or None if it was never run}."""
     lines = ["# Evaluation results", "", "Made by `make eval`. Do not edit this page by hand.", ""]
     there = [result for result in results.values() if result]
-    # The grader is tested on fixed texts, so it does not depend on the version of the app.
-    if len({result["commit"] for name, result in results.items() if result and name != "grader"}) > 1:
+    if len({results[name]["commit"] for name in results if results[name] and name not in INDEPENDENT}) > 1:
         lines += ["**Warning:** these results come from different versions of the code. Run `make eval` for one clean set.", ""]
     if any(result["uncommitted_changes"] for result in there):
         lines += ["**Warning:** at least one result was made with code that was not committed.", ""]
@@ -159,7 +212,7 @@ def make_page(results):
             lines += ["Not run yet.", ""]
             continue
         models = " and ".join(result[key] for key in ("llm", "finbert", "judge") if result.get(key))
-        lines += [f"{result['date'][:10]}, commit `{result['commit']}`, {models}", "", *show(result), ""]
+        lines += [f"{result['date'][:10]}, commit `{result['commit']}`, {models or 'no AI model'}", "", *show(result), ""]
     return "\n".join(lines).rstrip() + "\n"
 
 

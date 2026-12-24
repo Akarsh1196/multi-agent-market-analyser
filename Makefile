@@ -2,7 +2,7 @@
 PYTHON = .venv/bin/python
 EVAL_PYTHON = .venv-eval/bin/python
 
-.PHONY: test api web web-setup web-check eval eval-page eval-data eval-env grader-cases grader-dev grader-test
+.PHONY: test api web web-setup web-check eval eval-page eval-data eval-env backtest-data backtest grader-cases grader-dev grader-test
 
 test:
 	$(PYTHON) -m pytest -q
@@ -36,6 +36,14 @@ eval-page:
 eval-data:
 	$(PYTHON) -m scripts.download_finbert
 	$(PYTHON) -m scripts.download_eval_data
+
+# Would our price rules have helped in the last 15 years? No LLM. The prices are downloaded once and stay on this computer.
+backtest-data:
+	$(PYTHON) -m evaluation.backtest --data
+
+backtest:
+	$(PYTHON) -m evaluation.backtest
+	$(PYTHON) -m evaluation.page
 
 # The LLM grader has its own environment, because DeepEval needs older versions of some packages.
 eval-env:
