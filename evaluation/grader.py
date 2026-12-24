@@ -55,7 +55,9 @@ BUSY_WAIT = 20  # seconds, when Google is overloaded (error 503), too slow, or c
 TIMEOUT_SECONDS = 90
 TRIES = 3
 RULES = ("contradictions", "strict")
-RULE = None  # set after the dev half, before the test half is run
+# Chosen before the test half was run. On the dev half: 6 of 6 wrong texts caught, 1 of 6 right texts flagged.
+# "contradictions" caught only 4 of 6, because it missed both invented sentences.
+RULE = "strict"
 # Everything in git that decides how a text is graded. Commits of other files may come between two parts of the test.
 SAME_FILES = ("evaluation/grader.py", "evaluation/grader_cases.py", "evaluation/grader_cases.json", "tools/text.py",
               "requirements-eval.txt")
