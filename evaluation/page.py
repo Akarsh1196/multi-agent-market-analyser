@@ -134,7 +134,8 @@ def show_backtest(result):
     tries, total = random["histories"], result["stocks"] + result["without_prices"] + result["kept_aside"]
 
     def points(numbers):
-        return f"{numbers['value']:+.2f} ({numbers['low']:+.2f} to {numbers['high']:+.2f})"
+        value, low, high = (numbers[name] + 0.0 for name in ("value", "low", "high"))  # + 0.0 turns -0.0 into 0.0
+        return f"{value:+.2f} ({low:+.2f} to {high:+.2f})"
 
     rows = [[name, part(numbers["rises"], numbers["months"]), f"{numbers['average']:+.2f}%",
              *([points(numbers["than_usual"]), points(numbers["than_others"])] if name != "all" else ["", ""])]

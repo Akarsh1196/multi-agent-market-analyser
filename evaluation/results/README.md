@@ -92,6 +92,34 @@ Questions asked again later because no answer came: 0 of 24.
 
 Data: FiQA 2018 Task 1, headlines only. Headlines removed because FinBERT was trained on them: 0. Limits: the headlines are older and mostly not about Indian companies.
 
+## Would our price rules have helped? A look back
+
+2026-12-24, commit `cd14ff9`, no AI model
+
+**Is the month after the trend rule says "up" better than a usual month of the same stock?** We cannot tell. The likely range includes 0, so luck explains the difference well enough.
+
+| The rule said | Price rose in the next month | Average change | Better than a usual month of the same stock, in points | Better than the other stocks in that month, in points |
+| --- | --- | --- | --- | --- |
+| up | 2154 of 3894 (55%) | +0.85% | -0.28 (-0.73 to +0.18) | -0.06 (-0.28 to +0.16) |
+| mixed | 2140 of 3829 (56%) | +1.17% | -0.03 (-0.36 to +0.31) | +0.00 (-0.21 to +0.21) |
+| down | 1032 of 1793 (58%) | +1.95% | +0.66 (-0.34 to +1.65) | +0.13 (-0.37 to +0.64) |
+| all | 5326 of 9516 (56%) | +1.19% |  |  |
+
+In brackets: the 95% range. Stocks often move together, so all stocks of one month count as one observation.
+
+**Do stocks with big swings have big swings again in the next year?** Yes, more often than by chance.
+
+| Check | Result |
+| --- | --- |
+| In the third with the biggest swings, and again there in the next year | 199 of 269 (74%), likely 65% to 83% |
+| By chance | 34% |
+
+Data: 2011-01 to 2025-12, 53 of the 60 companies that were in the Dow Jones and the Sensex at the end of 2010. 4 have no usable prices on Yahoo any more, and 3 are kept aside for other tests. The questions, the list and these answers were fixed before the first run on real prices.
+
+Is the test itself good? On 200 random histories without any pattern, it raised a false alarm in 4 (usual month), 10 (other stocks) and 11 (swings). About 10 are normal. A real effect of 0.5 points a month was noticed in only 69 of 200 (34%) (usual month) and 163 of 200 (82%) (other stocks), so small effects can stay hidden.
+
+Limits: only big companies from two markets. One of the missing companies went bankrupt, so one total loss is not in the test. Costs and taxes are not included. The mood of old headlines and old company figures cannot be tested, because we have no free data that shows what was known at that time. The past is not a forecast.
+
 ## Can an LLM find wrong summaries?
 
 Not run yet.
