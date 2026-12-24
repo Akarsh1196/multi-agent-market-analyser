@@ -156,7 +156,8 @@ def summarize(reports):
     ends = [agent["end"] for agent in agents]
     figures = {kind: {key: sum(agent["figures"][kind][key] for agent in agents)
                       for key in ("figures", "matched", "planted", "noticed")} for kind in KINDS}
-    middle = {name: statistics.median(report[name] for report in reports) for name in ("requests", "tokens", "seconds")}
+    middle = {name: round(statistics.median(report[name] for report in reports), 1)
+              for name in ("requests", "tokens", "seconds")}
     return {
         "reports": len(reports),
         "with_summary": sum(report["agents"]["manager"]["end"] in WORKED for report in reports),
