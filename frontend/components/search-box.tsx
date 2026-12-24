@@ -16,8 +16,15 @@ const PAUSE_MS = 250; // it searches when the typing pauses, not for every lette
 const HELP = "Type a name like Asian Paints, or a ticker like AAPL. Enter opens the best match.";
 
 type Found = Matches & { query: string };
+type SearchBoxProps = {
+  isSmall?: boolean;
+  label?: string;
+  /** What to do with the chosen stock. Without it, its page opens and its report starts. */
+  onChoose?: (ticker: string) => void;
+};
+
 /** Text box with suggestions, built like the "combobox" pattern of the WAI-ARIA guide. The small one is in the top bar. */
-export function SearchBox({ isSmall = false }: { isSmall?: boolean }) {
+export function SearchBox({ isSmall = false, label = "Company name or ticker", onChoose }: SearchBoxProps) {
   const router = useRouter();
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -72,6 +79,7 @@ export function SearchBox({ isSmall = false }: { isSmall?: boolean }) {
     setFound(null);
     answered.current = null;
     setIsOpen(false);
+    if (onChoose) return onChoose(ticker);
     wantReport(ticker);
     router.push(stockPath(ticker));
     document.getElementById("content")?.focus({ preventScroll: true });
@@ -133,9 +141,9 @@ export function SearchBox({ isSmall = false }: { isSmall?: boolean }) {
 
   const Icon = isSearching ? LoaderCircleIcon : ArrowRightIcon;
   return (
-    <form onSubmit={submit} noValidate role="search" className="relative">
+    <form onSubmit={submit} noValidate role="search" aria-label={isSmall ? "Look up another stock" : label} className="relative">
       <label htmlFor={id} className={isSmall ? "sr-only" : "mb-2.5 block font-medium"}>
-        {isSmall ? "Look up another stock" : "Company name or ticker"}
+        {isSmall ? "Look up another stock" : label}
       </label>
       <div className="relative">
         <SearchIcon aria-hidden="true" className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground", isSmall ? "left-3.5 size-4" : "left-5 size-5")} />
@@ -167,7 +175,7 @@ export function SearchBox({ isSmall = false }: { isSmall?: boolean }) {
         />
         <Button
           type="submit"
-          aria-label="Look up stock"
+          aria-label={onChoose ? "Choose stock" : "Look up stock"}
           aria-disabled={isSearching}
           variant={isSmall ? "ghost" : "default"}
           className={cn(
@@ -175,7 +183,7 @@ export function SearchBox({ isSmall = false }: { isSmall?: boolean }) {
             isSmall ? "right-1 size-9 p-0" : "right-2 h-11 gap-2 px-3.5 sm:px-5",
           )}
         >
-          {!isSmall && <span className="max-sm:hidden">Look up stock</span>}
+          {!isSmall && <span className="max-sm:hidden">{onChoose ? "Choose stock" : "Look up stock"}</span>}
           <Icon className={cn(isSearching && "animate-spin")} />
         </Button>
         {isShown && (

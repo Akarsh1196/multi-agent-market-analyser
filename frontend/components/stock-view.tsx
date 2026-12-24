@@ -1,7 +1,8 @@
 "use client";
 
-import { BotIcon, ChartCandlestickIcon, HistoryIcon, LayoutDashboardIcon, ScaleIcon } from "lucide-react";
+import { BotIcon, ChartCandlestickIcon, GitCompareArrowsIcon, HistoryIcon, LayoutDashboardIcon, ScaleIcon } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { DidYouMean } from "@/components/did-you-mean";
@@ -13,6 +14,7 @@ import { AGENT_IDS } from "@/lib/agents";
 import { getPrices, getStock, type PriceHistory, type StartedReport, type Stock } from "@/lib/api";
 import { asSentence, describeAge, exchangeName } from "@/lib/format";
 import { DEFAULT_MONTHS } from "@/lib/prices";
+import { comparePath } from "@/lib/ticker";
 import { countFailed, countFinished, type LiveReport } from "@/lib/report";
 import { useAnswer } from "@/lib/use-answer";
 import { useReport } from "@/lib/use-report";
@@ -150,6 +152,10 @@ function Workspace({ stock, receivedAt, prices }: WorkspaceProps) {
               Source: {stock.source}, <time dateTime={stock.fetched_at} className="whitespace-nowrap">{describeAge(stock.fetched_at, receivedAt)}</time>
             </span>
           </p>
+          <Link href={comparePath(stock.ticker)} className="mt-1 inline-flex min-h-6 items-center gap-1.5 rounded-md text-sm font-medium underline underline-offset-4">
+            <GitCompareArrowsIcon aria-hidden="true" className="size-4" />
+            Compare with another stock
+          </Link>
         </div>
         {!isEmpty && (
           <div ref={status} tabIndex={-1} role="group" aria-label="Report" className="w-full outline-none sm:w-72">
