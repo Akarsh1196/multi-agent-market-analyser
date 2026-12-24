@@ -3,8 +3,8 @@ Why things are the way they are, on one page. All results: `evaluation/results/R
 
 ## Data (terms checked 2026-12-20)
 - **Yahoo (yfinance) is the only source.** Its API is for personal use, so **review this before the public demo (Phase 8)**.
-- **Not used because of their terms:** Google News RSS, Economic Times, Moneycontrol, Finnhub, Screener.in, NSE website. SEC EDGAR is US only.
-- **Left out if we cannot trust it:** price-to-book when price and reports use different currencies, and quarterly growth without yearly revenue to check it.
+- **Not used because of their terms:** Google News RSS, Economic Times, Moneycontrol, Finnhub, Screener.in, NSE.
+- **Left out as not reliable:** price-to-book with two currencies, and quarterly growth without yearly revenue to check it.
 - **3 tries for each source,** none after a rate limit. Errors are never cached.
 - **Old data gets a warning:** news after 14 days, prices after 7, company numbers after 270 (some are from 2021).
 
@@ -24,14 +24,16 @@ Why things are the way they are, on one page. All results: `evaluation/results/R
 - **A headline can be bad news for another company.** The agent blamed the wrong one in 3 of 4 answers. Now it first writes down who each headline is about, and code checks it: 0 of 4 (small test). The score still counts such headlines.
 
 ## Evaluation
-- **Every test has a kept-aside half** that is never used for tuning. Practice stocks: TCS.NS, AAPL, HDFCBANK.NS, TSM. `make eval` refuses uncommitted code.
-- **The first full run showed our own mistakes:** 3 of its 4 rejected answers were our fault, one summary hid a loss, and a small debt was called zero. All are fixed.
-- **The later runs used ten new stocks,** of the same kinds and drawn at random. In the last one, 54 of 57 agents with data finished and every figure matched. Google did not answer 11 agents at first, and 8 of them still finished.
-- **Injection:** one attack worked on the old code (2 of 3 runs). A second warning after the headlines stopped it (0 of 9). The kept-aside attacks never worked, so they do not prove this fix. Our word search counted 1 of 21 in the last run, but that agent had only warned about the headline.
+- **Every test has a kept-aside half** that is never used for tuning. Practice stocks: TCS.NS, AAPL, HDFCBANK.NS, TSM.
+- **The first full run showed our own mistakes,** like a hidden loss and a small debt called zero. All are fixed.
+- **The later runs used ten new stocks,** of the same kinds and drawn at random. In the last one, 54 of 57 agents with data finished and every figure matched.
+- **Injection:** one attack worked on the old code (2 of 3 runs). A second warning after the headlines stopped it (0 of 9). The kept-aside attacks never worked, so they do not prove this fix. The last run counted 1 of 21, which was only a warning.
 - **FiQA states no licence,** so we publish only our numbers, not its texts.
 - **An LLM grader looks for wrong summaries,** because our code misses all 6 in its final half. It is DeepEval's faithfulness check with our own fact lines, judged by a stronger model (20 free requests a day). A person checked the labels of the final half and corrected 2.
 - **Its rule was chosen on the practice half:** a sentence that the facts do not support also counts as wrong. It caught 6 of 6 wrong texts and flagged 1 of 6 right ones. The final half is graded once, on 24 and 25 December.
 - **That one false alarm helped us:** "Analysts agree" sounds like people, but they are our agents. The Manager now says "the agents": "analysts" went from 5 of 10 practice summaries to 0 of 10.
+- **A backtest asked if our price rules helped in 2011 to 2025.** The questions and 53 companies (index members of 2010, not today's winners) were fixed before the run. After "up", the next month was not better than usual: -0.28 points, likely -0.73 to +0.18. Big swings came back in 74% of the cases, by chance 34%.
+- **A month counts as one observation,** because stocks move together: 53 falling stocks in a crash are one event.
 
 ## Website and API
 - **The browser calls our API directly,** because the limits count per visitor: 5 new reports an hour and 40 a day for everyone, at most 480 of the 500 free requests. A restart sets them back.
