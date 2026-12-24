@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from agents import fundamentals_agent, news_agent, risk_agent, sentiment_agent, technical_agent
 from agents.runner import make_failure
 from analysis.fundamentals import get_analysis
+from analysis.periods import OLD_PRICE_DAYS, OLD_QUARTER_DAYS
 from analysis.risk import find_market, get_risk
 from analysis.sentiment import get_sentiment
 from analysis.signals import ENOUGH_HEADLINES
@@ -12,9 +13,6 @@ from analysis.technical import get_technical
 from tools.fundamentals import get_fundamentals
 from tools.news import OLD_NEWS_DAYS, days_since, get_news, newest_age_days
 from tools.prices import get_prices
-
-OLD_PRICE_DAYS = 7  # longer than a weekend with holidays, so the stock is probably not traded now
-OLD_QUARTER_DAYS = 270  # even companies that report only twice a year have newer numbers than this
 
 # The order used in the report.
 RUNNERS = {

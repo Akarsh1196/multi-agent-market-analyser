@@ -12,6 +12,11 @@ export function stockPath(ticker: string): `/stock/${string}` {
   return `/stock/${encodeURIComponent(ticker)}`;
 }
 
+/** The address that compares these stocks. With fewer than two, the page asks for the missing ones. */
+export function comparePath(...tickers: string[]): `/compare${string}` {
+  return `/compare${tickers.map((ticker) => `/${encodeURIComponent(ticker)}`).join("")}`;
+}
+
 /** Reads the ticker back from the address, which anybody can type. */
 export function tickerFromPath(segment: string): string | null {
   try {

@@ -64,6 +64,40 @@ export type PastView = {
 /** The newest first. changes says what is different between the two newest. */
 export type PastViews = { views: PastView[]; changes: string[] };
 
+/** One of two stocks side by side. null means that there is not enough data. */
+export type ComparedStock = {
+  ticker: string;
+  name: string;
+  exchange: string | null;
+  price: { currency: string | null; change: number; volatility: number; max_drawdown: number; peak_date: string; low_date: string; trend: string | null };
+  company: {
+    latest_quarter: string | null;
+    made_loss: boolean; // in the last 12 months
+    yearly_loss: boolean;
+    pe_trailing: number | null;
+    price_to_book: number | null;
+    quarter_revenue_growth: number | null;
+    revenue_growth: number | null;
+    revenue_year_end: string | null;
+    profit_growth: number | null;
+    profit_year_end: string | null;
+    net_margin: number | null;
+    return_on_equity: number | null;
+    debt_to_equity: number | null;
+  } | null;
+  source: string;
+  prices_fetched_at: string;
+  company_fetched_at: string;
+};
+
+/** Both lines start at 100 on the first day. Only days that both have, at most a year. */
+export type ComparedStocks = {
+  rows: { date: string; first: number; second: number }[];
+  correlation: number | null;
+  stocks: [ComparedStock, ComparedStock];
+  notes: string[];
+};
+
 /** A report that runs in the background. Its messages come from messagesUrl(id). */
 export type StartedReport = {
   id: string;
@@ -109,6 +143,12 @@ export function getPrices(ticker: string, signal: AbortSignal) {
 
 export function getHistory(ticker: string, signal: AbortSignal) {
   return ask<PastViews>(`/api/stocks/${encodeURIComponent(ticker)}/history`, signal);
+}
+
+/** pair comes from comparePath(): "TCS.NS/AAPL", with each part encoded for an address. */
+export function getComparison(pair: string, signal: AbortSignal) {
+  const [first, second] = pair.split("/");
+  return ask<ComparedStocks>(`/api/compare?first=${first}&second=${second}`, signal);
 }
 
 export function startReport(ticker: string, signal: AbortSignal) {

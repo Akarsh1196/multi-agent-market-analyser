@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from api import main
 from api.jobs import Jobs
+from tests.test_compare import WAVE, make_prices
 from tools.result import make_error, make_ok
 
 SITE = "http://localhost:3000"
@@ -145,3 +146,41 @@ def test_missing_prices_are_a_clear_error(client, monkeypatch, error, status):
 def test_prices_are_not_fetched_for_weird_input(client, monkeypatch):
     monkeypatch.setattr(main, "get_prices", lambda ticker: pytest.fail("Yahoo was asked"))
     assert client.get("/api/stocks/^INDEX/prices").status_code == 400
+
+
+def fake_two(monkeypatch, broken=None):
+    def check(text):
+        if text == broken:
+            return make_error("not enough data: ticker not found", "Yahoo")
+        return make_ok({"ticker": text.upper(), "name": f"Name of {text.upper()}", "exchange": "NSI", "currency": "INR"}, "Yahoo")
+
+    monkeypatch.setattr(main, "validate_ticker", check)
+    monkeypatch.setattr(main, "get_prices", lambda ticker: make_prices([0.001] * 100 if ticker == "ONE" else WAVE))
+    monkeypatch.setattr(main, "get_fundamentals", lambda ticker: make_error("not enough data: no company numbers found", "Yahoo"))
+
+
+def test_two_stocks_keep_their_order_and_their_own_figures(client, monkeypatch):
+    fake_two(monkeypatch)
+    answer = client.get("/api/compare", params={"first": "one", "second": "two"})
+    assert answer.status_code == 200
+    swapped = client.get("/api/compare", params={"first": "two", "second": "one"}).json()
+    data = answer.json()
+    assert [stock["ticker"] for stock in data["stocks"]] == ["ONE", "TWO"] and data["stocks"][0]["name"] == "Name of ONE"
+    assert data["stocks"][0]["price"]["change"] == pytest.approx(10.51)  # 1.001 ** 100
+    assert data["stocks"] == [
+        {**stock, "prices_fetched_at": old["prices_fetched_at"], "company_fetched_at": old["company_fetched_at"]}
+        for stock, old in zip(swapped["stocks"][::-1], data["stocks"])]
+    assert data["rows"][-1]["first"] == swapped["rows"][-1]["second"]
+    assert len(data["rows"]) == 101 and data["stocks"][0]["company"] is None
+
+
+def test_a_comparison_says_which_stock_is_wrong(client, monkeypatch):
+    fake_two(monkeypatch, broken="two")
+    answer = client.get("/api/compare", params={"first": "one", "second": "two"})
+    assert (answer.status_code, answer.json()["detail"]) == (404, "the second stock: not enough data: ticker not found")
+    answer = client.get("/api/compare", params={"first": "one", "second": " ONE "})
+    assert (answer.status_code, answer.json()["detail"]) == (400, "choose two different stocks")
+    assert client.get("/api/compare", params={"first": "one"}).status_code == 422
+    monkeypatch.undo()
+    answer = client.get("/api/compare", params={"first": "<b>evil</b>", "second": "TWO"})
+    assert answer.status_code in (400, 503) and "evil" not in answer.text

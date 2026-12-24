@@ -51,11 +51,18 @@ def test_funds_other_exchanges_and_strange_symbols_are_left_out(monkeypatch):
     assert stock == {"ticker": "FAKE.NS", "exchange": "NSI", "name": "Fake Motors"}
 
 
-@pytest.mark.parametrize("typed", ["fkae motors", "fake motrs", "fakemotors", "fakemotorss"])
+@pytest.mark.parametrize("typed", ["fkae motors", "fake motrs", "fakemotorss"])
 def test_a_typing_mistake_gives_a_guess(monkeypatch, typed):
     stocks = [quote("OTHER.NS", "Other Motors Limited"), quote("FAKEMOTORS.NS", "Fake Motors Limited")]
     fake_yahoo(monkeypatch, {"motors": stocks, "fake": stocks, "fakem": stocks})
     assert find(typed) == (["FAKEMOTORS.NS"], True)
+
+
+@pytest.mark.parametrize("typed", ["fakemotors", "motors"])
+def test_the_right_name_is_no_guess_even_if_yahoo_only_finds_it_in_parts(monkeypatch, typed):
+    """Now and then Yahoo's answer to a full name is empty for no reason."""
+    fake_yahoo(monkeypatch, {typed[:-1]: [quote("FAKEMOTORS.NS", "Motors Fake" if typed == "motors" else "Fake Motors Limited")]})
+    assert find(typed) == (["FAKEMOTORS.NS"], False)
 
 
 def test_a_wrong_answer_of_yahoo_is_replaced_by_a_better_guess(monkeypatch):

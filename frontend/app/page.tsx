@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ExampleLink } from "@/components/example-link";
 import { SearchBox } from "@/components/search-box";
 import { Tags } from "@/components/tags";
@@ -34,6 +35,9 @@ export default function Home() {
               {EXAMPLES.map((ticker) => (
                 <ExampleLink key={ticker} ticker={ticker} />
               ))}
+              <Link href="/compare" className="flex min-h-11 items-center underline underline-offset-4">
+                Or compare two stocks
+              </Link>
             </p>
           </div>
         </section>

@@ -5,6 +5,8 @@ import pandas as pd
 from analysis.technical import percent_from
 
 MONTHS = (1, 3, 6, 12)
+OLD_PRICE_DAYS = 7  # longer than a weekend with holidays, so the stock is probably not traded now
+OLD_QUARTER_DAYS = 270  # even companies that report only twice a year have newer numbers than this
 
 
 def first_day(last_date, months):
