@@ -220,8 +220,10 @@ def test_a_live_report_is_in_the_history_as_soon_as_it_is_finished(monkeypatch):
         assert "SECRET" not in client.get("/api/stocks/FAKE.NS/history").text
 
 
-def test_a_replay_is_not_remembered(client):
-    listen(client, start(client)["id"])
+def test_a_replay_is_not_remembered(client, tmp_path):
+    report = {**REPORT, **make_report()}  # it has enough data to be saved
+    (tmp_path / "FAKE.NS.json").write_text(json.dumps({**report, "sources": dict.fromkeys(report["data"], SOURCE)}))
+    assert listen(client, start(client)["id"])[-1][1] == "report"
     assert client.get("/api/stocks/FAKE.NS/history").json()["views"] == []
 
 
