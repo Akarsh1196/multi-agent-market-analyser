@@ -71,7 +71,7 @@ def test_summary_counts_every_kind_of_end():
     result = {"date": "2026-01-01", "commit": "abc", "uncommitted_changes": False, "llm": "fake", "summary": summary,
               "reports": [good, bad]}
     text = page.make_page(dict.fromkeys(page.SECTIONS) | {"reports": result})
-    assert "| Agent answers accepted | 9 of 10 (90%) |" in text and text.count("Not run yet.") == 4
+    assert "| Agent answers accepted | 9 of 10 (90%) |" in text and text.count("Not run yet.") == 5
     assert "| First answers accepted | 8 of 10 (80%) |" in text and "| Agents with an unanswered LLM call that still finished | 1 of 2 (50%) |" in text
     assert "| FAKE | 3 of 6 | 0 | recommend | 25.8 |" in text
 
