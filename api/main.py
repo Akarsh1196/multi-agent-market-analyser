@@ -8,6 +8,7 @@ import os
 import re
 import sqlite3
 from collections.abc import AsyncIterable
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from typing import Annotated
 
@@ -20,12 +21,15 @@ from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel
 
+from analysis.compare import compare
+from analysis.fundamentals import get_analysis
 from analysis.periods import day_change, find_periods
 from analysis.technical import LONG_DAYS, SHORT_DAYS, average_line
 from api.jobs import Job, Jobs
 from api.limits import REQUESTS_PER_MINUTE, ReportLimits, SmallBodies, TooMany, Window, describe_wait, name_user
 from api.memory import Memory
 from api.replay import Replay
+from tools.fundamentals import get_fundamentals
 from tools.prices import get_prices
 from tools.search import search_stocks
 from tools.ticker import TICKER_PATTERN, validate_ticker
@@ -119,6 +123,57 @@ class History(BaseModel):
     changes: list[str]  # what is different between the two newest
 
 
+class ComparedPrice(BaseModel):
+    currency: str | None
+    change: float  # percent, on the shared days
+    volatility: float
+    max_drawdown: float
+    peak_date: str
+    low_date: str
+    trend: str | None  # positive, negative, mixed, or None if the stock is too young
+
+
+class ComparedCompany(BaseModel):
+    latest_quarter: str | None
+    is_financial: bool
+    made_loss: bool  # in the last 12 months
+    yearly_loss: bool  # in the last full year
+    pe_trailing: float | None
+    price_to_book: float | None
+    quarter_revenue_growth: float | None
+    revenue_growth: float | None
+    revenue_year_end: str | None
+    profit_growth: float | None
+    profit_year_end: str | None
+    net_margin: float | None
+    return_on_equity: float | None
+    debt_to_equity: float | None
+
+
+class ComparedStock(BaseModel):
+    ticker: str
+    name: str
+    exchange: str | None
+    price: ComparedPrice
+    company: ComparedCompany | None
+    source: str
+    prices_fetched_at: str
+    company_fetched_at: str
+
+
+class ComparedDay(BaseModel):
+    date: str
+    first: float  # 100 on the first day
+    second: float
+
+
+class Comparison(BaseModel):
+    rows: list[ComparedDay]  # at most a year, only days that both have, the oldest first
+    correlation: float | None  # None for two currencies: their markets are not open at the same time
+    stocks: list[ComparedStock]  # in the order of the request. There is no winner
+    notes: list[str]
+
+
 class ReportRequest(BaseModel):
     ticker: str
 
@@ -173,6 +228,28 @@ def find_prices(text):
         row.update({name: round(row[name], 4) for name in ("open", "high", "low", "close")})  # a smaller download
     return {"ticker": ticker, **prices, "average_50": average_line(rows, SHORT_DAYS),
             "average_200": average_line(rows, LONG_DAYS), "periods": find_periods(rows), **day_change(rows)}
+
+
+def compare_stocks(first, second):
+    """Everything for two stocks side by side, without the LLM."""
+    if first.strip().upper() == second.strip().upper():
+        raise HTTPException(400, "choose two different stocks")
+
+    def fetch(text, place):
+        try:
+            stock = find_stock(text)
+        except HTTPException as error:  # the visitor must know which of the two is wrong
+            raise HTTPException(error.status_code, f"the {place} stock: {error.detail}") from None
+        return stock, get_prices(stock["ticker"]), get_analysis(get_fundamentals(stock["ticker"]))
+
+    with ThreadPoolExecutor(2) as pool:
+        stocks, prices, analyses = zip(*pool.map(fetch, (first, second), ("first", "second")))
+    answer = open_answer(compare([stock["ticker"] for stock in stocks], prices, analyses))
+    answer["stocks"] = [
+        {**described, **{name: stock[name] for name in ("ticker", "name", "exchange", "source")},
+         "prices_fetched_at": price["fetched_at"], "company_fetched_at": analysis["fetched_at"]}
+        for described, stock, price, analysis in zip(answer["stocks"], stocks, prices, analyses)]
+    return answer
 
 
 def find_history(memory, text):
@@ -286,6 +363,11 @@ def create_app(origins, jobs, find, memory=None):
     def prices(ticker: str) -> PriceHistory:
         """Daily prices and two moving averages for the chart."""
         return find_prices(ticker)
+
+    @app.get("/api/compare", dependencies=counted)
+    def comparison(first: str, second: str) -> Comparison:
+        """Prices and company figures of two stocks side by side."""
+        return compare_stocks(first, second)
 
     @app.get("/api/stocks/{ticker}/history", dependencies=counted)
     def history(ticker: str) -> History:
