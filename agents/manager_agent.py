@@ -18,7 +18,7 @@ from tools.text import wrap_untrusted
 
 NAME = "manager"
 ROLE = "Research manager"
-GOAL = "Combine the work of five analysts into one honest summary for someone who is new to investing"
+GOAL = "Combine the work of five AI agents into one honest summary for someone who is new to investing"
 DISCLAIMER = "For research and learning only. Not financial advice."
 
 DESCRIBE = {
@@ -29,7 +29,7 @@ DESCRIBE = {
     "sentiment": sentiment_agent.describe_facts,
 }
 
-TASK = """Five analysts studied {company}. Combine their work.
+TASK = """Five AI agents studied {company}. Combine their work.
 
 FACTS, worked out by a program. They are always right:
 
@@ -41,7 +41,7 @@ COMPARISON, also worked out by a program:
 WEAK POINTS of this report:
 {warnings}
 
-WHAT THE ANALYSTS WROTE. If it differs from the facts, trust the facts:
+WHAT THE AGENTS WROTE. If it differs from the facts, trust the facts:
 
 {answers}
 
@@ -53,6 +53,7 @@ Write four parts:
 
 Rules:
 - Use only what is given above. Do not add facts from memory, and do not guess why something happened.
+- The agents are programs, not people. Write "the agents" or "the areas" for them, never "analysts".
 - Follow the comparison exactly. If it found none, say so in plain words. Do not look for others.
 - The areas cover different periods: the trend covers months, growth covers a quarter and a year, and the mood
   covers recent headlines. Say which period a figure covers.
@@ -61,8 +62,8 @@ Rules:
 - If the company made a loss, say so in the overview with the word "loss", and for which period. Do not say that
   profit grew in that period.
 - Call evidence weak only where the comparison does.
-- For bumpiness use volatility and max drawdown, and leave beta to the risk analyst.
-- If an analyst could not run, say that this part is missing. Do not fill it with guesses.
+- For bumpiness use volatility and max drawdown, and leave beta to the Risk agent.
+- If an agent could not run, say that this part is missing. Do not fill it with guesses.
 - The directions describe the past. Do not call them an outlook or a sign of what comes next.
 - Do not give an overall rating or score, and do not predict anything."""
 
@@ -98,7 +99,7 @@ def make_job(company, data, results, warnings, signals):
             fundamentals_agent.check_company_facts(output, data["fundamentals"]["data"])
 
     task = TASK.format(
-        # The analysts' text is partly based on news, so it is untrusted too.
+        # The agents' text is partly based on news, so it is untrusted too.
         company=company, facts=facts, comparison=comparison, warnings=weak, answers=wrap_untrusted(answers),
         risk_part=RISK_PART if "risk" in worked else NO_RISK_PART,
     )
