@@ -72,14 +72,17 @@ def _has_all_words(text, stock):
     return all(_squash(word) in _squash(stock["name"]) + " " + stock["ticker"].lower() for word in text.split())
 
 
+def _looks_right(text, stocks):
+    return any(_has_all_words(text, stock) or _similarity(text, stock) == 1 for stock in stocks)
+
+
 def _find(text):
     found = _ask_yahoo(text) or _ask_yahoo(text)  # now and then its answer is empty for no reason
-    looks_right = any(_has_all_words(text, stock) or _similarity(text, stock) == 1 for stock in found)
-    guesses = _guess(text) if not looks_right and len(_squash(text)) >= GUESS_LETTERS else []
+    guesses = _guess(text) if not _looks_right(text, found) and len(_squash(text)) >= GUESS_LETTERS else []
     if not guesses and not found:
         raise NotEnoughData("no company found")  # an error, so it is not saved for a day
     others = [stock for stock in found if stock not in guesses]
-    return {"matches": _sort(text, guesses + others)[:MOST], "is_guess": not looks_right}
+    return {"matches": _sort(text, guesses + others)[:MOST], "is_guess": not _looks_right(text, found + guesses)}
 
 
 def search_stocks(text):
