@@ -6,6 +6,7 @@ Run:  make api    then open http://127.0.0.1:8000/docs
 import asyncio
 import os
 import re
+import sqlite3
 from collections.abc import AsyncIterable
 from contextlib import asynccontextmanager
 from typing import Annotated
@@ -23,10 +24,11 @@ from analysis.periods import day_change, find_periods
 from analysis.technical import LONG_DAYS, SHORT_DAYS, average_line
 from api.jobs import Job, Jobs
 from api.limits import REQUESTS_PER_MINUTE, ReportLimits, SmallBodies, TooMany, Window, describe_wait, name_user
+from api.memory import Memory
 from api.replay import Replay
 from tools.prices import get_prices
 from tools.search import search_stocks
-from tools.ticker import validate_ticker
+from tools.ticker import TICKER_PATTERN, validate_ticker
 
 DEFAULT_ORIGIN = "http://localhost:3000"  # the website while we build it
 LOOK_SECONDS = 0.1  # how often a listener looks for new messages
@@ -95,6 +97,28 @@ class Matches(BaseModel):
     fetched_at: str
 
 
+class View(BaseModel):
+    day: str  # when the report was written (UTC)
+    trend: str | None  # positive, negative, mixed, neutral, or None if there was not enough data
+    growth: str | None
+    mood: str | None
+    mood_is_weak: bool
+    changed: list[str]  # the areas with another direction than in the report before
+    price: float | None  # as it was then, not corrected for later splits
+    price_date: str | None
+    currency: str | None
+    rsi: float | None
+    volatility: float | None
+    pe: float | None
+    mood_score: float | None
+
+
+class History(BaseModel):
+    ticker: str
+    views: list[View]  # one for each day with a live report, the newest first
+    changes: list[str]  # what is different between the two newest
+
+
 class ReportRequest(BaseModel):
     ticker: str
 
@@ -151,6 +175,17 @@ def find_prices(text):
             "average_200": average_line(rows, LONG_DAYS), "periods": find_periods(rows), **day_change(rows)}
 
 
+def find_history(memory, text):
+    """What we saved ourselves, so it needs no request to Yahoo."""
+    ticker = text.strip().upper()
+    if not TICKER_PATTERN.fullmatch(ticker):
+        raise HTTPException(400, "invalid ticker")
+    try:
+        return {"ticker": ticker, **memory.load(ticker)}
+    except sqlite3.Error:
+        raise HTTPException(500, "the past reports cannot be read") from None
+
+
 def make_live():
     """The real agents. Imported here, because loading them takes seconds and the replay does not need them."""
     from agents.llm import get_llm
@@ -167,7 +202,7 @@ def make_live():
         stock = find_stock(text)
         return stock["ticker"], stock["name"]
 
-    return Jobs(build, "live", ReportLimits()), find
+    return Jobs(build, "live", ReportLimits(), remember=Memory().save), find
 
 
 def make_replay(replay):
@@ -189,8 +224,9 @@ def choose_mode(text):
     return make_live() if mode == "live" else make_replay(Replay())
 
 
-def create_app(origins, jobs, find):
+def create_app(origins, jobs, find, memory=None):
     """find(text) checks what the user typed and returns (ticker, company), or raises an HTTP error."""
+    memory = memory or Memory()
 
     @asynccontextmanager
     async def lifespan(app):
@@ -250,6 +286,11 @@ def create_app(origins, jobs, find):
     def prices(ticker: str) -> PriceHistory:
         """Daily prices and two moving averages for the chart."""
         return find_prices(ticker)
+
+    @app.get("/api/stocks/{ticker}/history", dependencies=counted)
+    def history(ticker: str) -> History:
+        """What earlier live reports said about this stock, and what changed."""
+        return find_history(memory, ticker)
 
     @app.exception_handler(RequestValidationError)
     async def wrong_request(request, error):

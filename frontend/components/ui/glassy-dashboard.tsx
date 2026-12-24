@@ -86,7 +86,7 @@ export function Dock({ label, items, current }: DockProps) {
     <nav
       aria-label={label}
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
-      className="glass-bar fixed inset-x-3 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-136 rounded-full p-1 window:absolute window:-bottom-6.5"
+      className="glass-bar fixed inset-x-3 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-160 rounded-full p-1 window:absolute window:-bottom-6.5"
     >
       <span
         aria-hidden="true"
@@ -98,7 +98,7 @@ export function Dock({ label, items, current }: DockProps) {
           key={href}
           href={href}
           aria-current={href === current ? "page" : undefined}
-          className="relative flex h-12 items-center justify-center gap-0.5 rounded-full text-xs font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground max-lg:flex-col lg:h-11 lg:gap-2 lg:text-sm lg:font-semibold forced-colors:aria-[current]:outline-2"
+          className="relative flex h-12 items-center justify-center gap-0.5 rounded-full text-xs font-medium text-muted-foreground transition-colors hover:text-foreground max-[23rem]:text-[0.6875rem] max-[23rem]:tracking-tight aria-[current]:text-foreground max-lg:flex-col lg:h-11 lg:gap-2 lg:text-sm lg:font-semibold forced-colors:aria-[current]:outline-2"
         >
           <Icon aria-hidden="true" className="size-4" />
           {name}

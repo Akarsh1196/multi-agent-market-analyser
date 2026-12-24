@@ -5,7 +5,7 @@ The messages of one report, in this order:
     agent     one finished agent, six times (the Manager is the last one)
     report    the full report. It is the end
     failed    instead of "report", if something unexpected broke
-Everything is kept in memory: a restart of the server forgets it.
+The messages are kept in memory: a restart of the server forgets them. api/memory.py keeps a few figures for longer.
 """
 
 import json
@@ -50,8 +50,9 @@ class Jobs:
     It calls on_data(data, comparison) once and on_done(result) for each agent.
     """
 
-    def __init__(self, build, mode, limits=None, clock=time.monotonic):
+    def __init__(self, build, mode, limits=None, clock=time.monotonic, remember=None):
         self.mode = mode
+        self._remember = remember  # called with each finished report. None for the replay: its reports are old
         self._limits = limits  # None for the replay, which costs nothing
         self._clock = clock
         self._build = build
@@ -93,6 +94,13 @@ class Jobs:
         """The server stops: do not start the waiting reports."""
         self._pool.shutdown(wait=False, cancel_futures=True)
 
+    def _save(self, report):
+        if self._remember:
+            try:
+                self._remember(report)
+            except Exception:  # a full disk must not cost the visitor the report
+                log.exception("a report could not be remembered")
+
     def _run(self, job):
         try:
             report = self._build(
@@ -101,6 +109,7 @@ class Jobs:
                 lambda result: job.add("agent", result),
             )
             job.is_good = report["manager"]["ok"]
+            self._save(report)  # before the last message, so the website can ask for the history right after it
             job.add("report", {**report, "mode": self.mode})
         except Exception as error:  # the browser must always get an end
             log.exception("a report failed")
