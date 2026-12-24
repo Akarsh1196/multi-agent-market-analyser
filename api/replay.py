@@ -16,6 +16,7 @@ PAUSE_SECONDS = 1  # between two messages, so the live progress can be seen
 class Replay:
     def __init__(self, folder=REPORTS_FOLDER, pause=PAUSE_SECONDS):
         self._folder = folder
+        self._debates = folder.parent / "debates"
         self._pause = pause
 
     def tickers(self):
@@ -37,3 +38,15 @@ class Replay:
             time.sleep(self._pause)
             on_done(result)
         return report
+
+    def has_debate(self, ticker):
+        return ticker in self.tickers() and (self._debates / f"{ticker}.json").exists()
+
+    def argue(self, report, on_facts, on_done):
+        """A saved debate. It was held about the same saved report."""
+        debate = json.loads((self._debates / f"{report['ticker']}.json").read_text())
+        on_facts(debate["facts"])
+        for name in ("bull", "bear", "manager"):
+            time.sleep(self._pause)
+            on_done(debate[name])
+        return debate

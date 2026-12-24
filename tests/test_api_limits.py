@@ -4,6 +4,7 @@ from threading import Barrier, Event, Thread
 import pytest
 from fastapi.testclient import TestClient
 
+from agents import debate
 from agents.budget import MAX_CALLS
 from api import limits, main
 from api.jobs import RUNNING, Jobs
@@ -40,7 +41,8 @@ def start_and_wait(jobs, ticker, user="user"):
 
 
 def test_a_day_of_reports_fits_in_the_free_llm_limit():
-    assert limits.REPORTS_PER_DAY * MAX_CALLS <= 500
+    assert limits.REPORT_COST == MAX_CALLS and limits.DEBATE_COST == debate.MAX_CALLS
+    assert limits.REQUESTS_PER_DAY <= 500
 
 
 def test_window_slides_and_users_do_not_share_it():
@@ -82,13 +84,40 @@ def test_one_user_can_start_five_reports_an_hour():
 def test_all_users_together_can_start_forty_reports_until_gemini_starts_a_new_day():
     day = [datetime(2026, 12, 22, 20, tzinfo=GEMINI_ZONE)]
     jobs, _ = make_jobs(today=lambda: day[0])
-    for number in range(limits.REPORTS_PER_DAY):
+    for number in range(40):
         start_and_wait(jobs, f"F{number}", user=str(number))
     with pytest.raises(TooMany, match="try again in about 4 hours") as refused:
         jobs.start("NEW", "Fake", "new user")
     assert (refused.value.status, refused.value.seconds) == (503, 4 * HOUR)
     day[0] = datetime(2026, 12, 23, 0, 1, tzinfo=GEMINI_ZONE)
     start_and_wait(jobs, "NEW", "new user")
+
+
+def test_debates_and_reports_share_the_requests_of_a_day():
+    today = ReportLimits(Clock(), lambda: datetime(2026, 12, 22, 20, tzinfo=GEMINI_ZONE))
+    for number in range(30):
+        today.check(str(number))
+        today.add(str(number))
+    for number in range(19):
+        today.check(str(number), "debate")
+        today.add(str(number), "debate")
+    with pytest.raises(TooMany, match="all reports for today are used up"):  # 6 requests are left, a report needs 12
+        today.check("new user")
+    today.check("new user", "debate")
+    today.add("new user", "debate")
+    with pytest.raises(TooMany, match="all debates for today are used up, try again in about 4 hours"):
+        today.check("new user", "debate")
+
+
+def test_one_user_can_start_five_debates_an_hour_besides_the_reports():
+    today = ReportLimits(Clock(), lambda: datetime(2026, 12, 22, 12, tzinfo=GEMINI_ZONE))
+    for _ in range(5):
+        today.add("user")
+        today.check("user", "debate")
+        today.add("user", "debate")
+    with pytest.raises(TooMany, match="you started 5 debates in the last hour"):
+        today.check("user", "debate")
+    today.check("somebody else", "debate")
 
 
 def test_the_same_stock_is_reused_for_half_an_hour_and_is_not_counted():
