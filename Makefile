@@ -2,7 +2,7 @@
 PYTHON = .venv/bin/python
 EVAL_PYTHON = .venv-eval/bin/python
 
-.PHONY: test api web web-setup web-check eval eval-page eval-data eval-env backtest-data backtest grader-cases grader-dev grader-test
+.PHONY: test api web web-setup web-check eval eval-page eval-data eval-env debate backtest-data backtest grader-cases grader-dev grader-test
 
 test:
 	$(PYTHON) -m pytest -q
@@ -30,6 +30,11 @@ eval:
 
 # Only rewrites the page from the saved results. Free.
 eval-page:
+	$(PYTHON) -m evaluation.page
+
+# Only the Bull vs Bear debates about the saved reports, about 80 requests.
+debate:
+	$(PYTHON) -m evaluation.debate
 	$(PYTHON) -m evaluation.page
 
 # Downloads FinBERT and the two datasets for its test.

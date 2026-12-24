@@ -1,6 +1,6 @@
 """The exact structure each agent must return."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
@@ -84,3 +84,28 @@ class ManagerOutput(BaseModel):
     agreement: LongText
     disagreement: LongText
     risk: LongText
+
+
+class Argument(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    claim: LongText
+    facts: list[int] = Field(min_length=1, max_length=3, description="Numbers of the facts that this claim uses")
+
+
+class AdvocateOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    arguments: list[Argument] = Field(min_length=2, max_length=3)
+    weak_spot: Argument
+
+
+class VerdictOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # The two points come first, so the LLM looks at both sides before it decides.
+    bull_point: LongText
+    bear_point: LongText
+    stronger: Literal["bull", "bear", "even"]
+    reason: LongText
+    unknown: LongText

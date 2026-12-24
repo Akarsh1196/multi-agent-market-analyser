@@ -115,6 +115,12 @@ function Summary({ report, className }: Part) {
             Where the agents agree
             <ArrowRightIcon aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
           </HashLink>
+          {status === "done" && (
+            <HashLink href="#debate" className="group inline-flex min-h-6 items-center gap-1.5 rounded-md text-sm font-medium underline-offset-4 hover:underline">
+              Bull vs Bear
+              <ArrowRightIcon aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </HashLink>
+          )}
         </div>
       </div>
     </section>

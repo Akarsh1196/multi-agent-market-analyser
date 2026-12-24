@@ -1,11 +1,11 @@
 """Run every evaluation, one after the other, and write the results page.
 
-Run:  make eval      (about 125 of Gemini's 500 free requests a day, and about 20 minutes)
+Run:  make eval      (about 200 of Gemini's 500 free requests a day, and about 30 minutes)
 """
 
 import sys
 
-from evaluation import backtest, bad_news, finbert, injection, page, reports
+from evaluation import backtest, bad_news, debate, finbert, injection, page, reports
 from evaluation.stamp import make_stamp
 
 # The kept-aside half of each test. All parts share one program, so together they respect the limit per minute.
@@ -15,6 +15,7 @@ PARTS = {
     "reports": (reports.main, []),
     "bad news": (bad_news.main, ["--size", "full", "--split", "test"]),
     "injection": (injection.main, ["--split", "test"]),
+    "debate": (debate.main, []),  # after the reports, because it argues about them
 }
 
 

@@ -156,6 +156,11 @@ export function startReport(ticker: string, signal: AbortSignal) {
   return ask<StartedReport>("/api/reports", signal, { method: "POST", headers, body: JSON.stringify({ ticker }) });
 }
 
+/** Lets a Bull and a Bear argue about a finished report. Its messages come from messagesUrl() too. */
+export function startDebate(reportId: string, signal: AbortSignal) {
+  return ask<StartedReport>(`/api/reports/${encodeURIComponent(reportId)}/debate`, signal, { method: "POST" });
+}
+
 export function messagesUrl(reportId: string) {
   return `${API_URL}/api/reports/${encodeURIComponent(reportId)}/messages`;
 }

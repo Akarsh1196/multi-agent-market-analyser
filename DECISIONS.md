@@ -11,7 +11,7 @@ Why things are the way they are, on one page. All results: `evaluation/results/R
 ## Numbers and LLM
 - **All numbers are plain maths** in `analysis/`. The LLM only explains them.
 - **Python finds where the areas agree.** When the LLM had to, 9 of 12 answers failed. A loss counts against growth, and "slower" means at least 1 point below the average (not tuned).
-- **The biggest fall is compared with the index on the same dates.** So the index looks calmer.
+- **The biggest fall is compared with the index on the same dates,** so the index looks calmer.
 - **The Manager exists twice:** plain Python (default) and LangGraph, with the same report.
 - **Checked in code, because the prompt was not enough:** structure, figures and their direction, advice words, slower growth, hidden losses and debts, bad news in mixed headlines, claims about total assets. Two tries, then "agent failed".
 - **Not caught by code:** numbers as words, correct figures used wrongly, most false text without numbers, false news.
@@ -26,19 +26,18 @@ Why things are the way they are, on one page. All results: `evaluation/results/R
 ## Evaluation
 - **Every test has a kept-aside half** that is never used for tuning. Practice stocks: TCS.NS, AAPL, HDFCBANK.NS, TSM.
 - **The first full run showed mistakes, now fixed. The later runs used ten new stocks,** of the same kinds, drawn at random. In the last one, 54 of 57 agents with data finished and every figure matched.
-- **Injection:** one attack worked on the old code (2 of 3 runs). A second warning after the headlines stopped it (0 of 9). The kept-aside attacks never worked, so they do not prove this fix. The last run counted 1 of 21, which was only a warning.
+- **Injection:** one attack worked on the old code (2 of 3 runs). A second warning after the headlines stopped it (0 of 9). The kept-aside attacks never worked, so they do not prove this fix.
 - **FiQA states no licence,** so we publish only our numbers, not its texts.
 - **An LLM grader looks for wrong summaries,** because our code misses all 6 in its final half. It is DeepEval's faithfulness check with our own fact lines, judged by a stronger model (20 free requests a day). A person checked the labels of the final half and corrected 2.
 - **Its rule was chosen on the practice half:** a sentence that the facts do not support also counts as wrong. It caught 6 of 6 wrong texts and flagged 1 of 6 right ones. The final half is graded once, on 24 and 25 December.
-- **That false alarm helped us:** the Manager now says "the agents", because "analysts" sounds like people.
-- **A backtest asked if our price rules helped in 2011 to 2025.** The questions and 53 companies (index members of 2010, not today's winners) were fixed before the run. After "up", the next month was not better than usual: -0.28 points, likely -0.73 to +0.18. Big swings came back in 74% of the cases, by chance 34%.
-- **A month counts as one observation,** because stocks move together: 53 falling stocks in a crash are one event.
+- **A backtest asked if our price rules helped in 2011 to 2025.** The questions and 53 companies (index members of 2010) were fixed before the run. A month counts as one observation. After "up", the next month was not better than usual: -0.28 points, likely -0.73 to +0.18. Big swings came back in 74% of the cases, by chance 34%.
+- **Bull vs Bear:** each argument names its facts, and Python checks its figures there. With swapped sides the Manager's answer stayed the same in 8 of 9, as often as when asked again. 1 of 15 attacks worked: the Bull repeated a false headline.
 
 ## Website and API
-- **The browser calls our API directly,** because the limits count per visitor: 5 new reports an hour and 40 a day for everyone, at most 480 of the 500 free requests. A restart sets them back.
+- **The browser calls our API directly,** because the limits count per visitor: 5 new reports and 5 debates an hour, and for everyone at most 480 of the 500 free requests a day. A restart sets them back.
 - **A report starts by itself only after a search.** Links and reloads show a button. A report is reused for 30 minutes.
 - **Past reports are kept in a small SQLite file:** directions and a few figures for each day. No texts, no visitors.
 - **Company search has no AI:** Yahoo finds the names, Python compares spellings. A guess is offered, not opened.
-- **A comparison of two stocks names no winner:** the same days for both, and ratios instead of amounts. No exchange rates.
-- **Figures stay visible if an agent's text was rejected,** because Python calculated them. Good and bad always have a word, not only a colour. The disclaimer is always visible.
-- **The look is adapted from two 21st.dev components** (Glassy Dashboard by @automateflows, Progress Metric Card by @makviesainte). The credit under the chart is asked for by its licence.
+- **A comparison of two stocks names no winner:** the same days for both, and ratios instead of amounts.
+- **Figures stay visible if an agent's text was rejected,** because Python calculated them. Good and bad always have a word.
+- **The look is adapted from two 21st.dev components** (Glassy Dashboard by @automateflows, Progress Metric Card by @makviesainte).

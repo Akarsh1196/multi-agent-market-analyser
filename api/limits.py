@@ -11,7 +11,9 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 REPORTS_PER_HOUR = 5  # new reports for one user
-REPORTS_PER_DAY = 40  # for all users together: 40 x 12 LLM requests at most = 480, and Gemini's free limit is 500
+DEBATES_PER_HOUR = 5  # and new debates
+REPORT_REQUESTS, DEBATE_REQUESTS = 12, 6  # LLM requests at most
+REQUESTS_PER_DAY = 480  # for all users together: 40 reports, or 30 reports and 20 debates. Gemini's free limit is 500
 REQUESTS_PER_MINUTE = 60  # any request of one user, because a ticker check or a chart asks Yahoo
 REUSE_SECONDS = 30 * 60  # the same stock again: show the report that is already there
 WAITING = 5  # reports in the queue
@@ -72,29 +74,30 @@ class Window:
 
 
 class ReportLimits:
-    """The limits for reports that use the LLM. Jobs calls both functions while it holds its lock."""
+    """The limits for everything that uses the LLM. Jobs calls both functions while it holds its lock."""
 
     def __init__(self, clock=time.monotonic, today=lambda: datetime.now(GEMINI_ZONE)):
-        self._users = Window(REPORTS_PER_HOUR, 3600, clock)
+        self._users = {"report": Window(REPORTS_PER_HOUR, 3600, clock), "debate": Window(DEBATES_PER_HOUR, 3600, clock)}
+        self._costs = {"report": REPORT_REQUESTS, "debate": DEBATE_REQUESTS}
         self._today = today
         self._day = None
-        self._count = 0
+        self._used = 0  # LLM requests, counted as if each report and debate needed all of its tries
 
-    def check(self, user):
+    def check(self, user, kind="report"):
         now = self._today()
         if now.date() != self._day:
-            self._day, self._count = now.date(), 0
-        if self._count >= REPORTS_PER_DAY:
+            self._day, self._used = now.date(), 0
+        if self._used + self._costs[kind] > REQUESTS_PER_DAY:
             midnight = datetime.combine(now.date() + timedelta(days=1), datetime.min.time(), GEMINI_ZONE)
             seconds = midnight.timestamp() - now.timestamp()
-            raise TooMany(f"all reports for today are used up, try again in {describe_wait(seconds)}", seconds, 503)
-        if seconds := self._users.seconds_to_wait(user):
-            raise TooMany(f"you started {REPORTS_PER_HOUR} reports in the last hour, "
-                          f"try again in {describe_wait(seconds)}", seconds)
+            raise TooMany(f"all {kind}s for today are used up, try again in {describe_wait(seconds)}", seconds, 503)
+        if seconds := self._users[kind].seconds_to_wait(user):
+            count = REPORTS_PER_HOUR if kind == "report" else DEBATES_PER_HOUR
+            raise TooMany(f"you started {count} {kind}s in the last hour, try again in {describe_wait(seconds)}", seconds)
 
-    def add(self, user):
-        self._count += 1
-        self._users.add(user)
+    def add(self, user, kind="report"):
+        self._used += self._costs[kind]
+        self._users[kind].add(user)
 
 
 class SmallBodies:

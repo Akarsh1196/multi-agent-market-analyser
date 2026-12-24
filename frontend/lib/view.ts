@@ -6,11 +6,11 @@ export type View = "overview" | "price" | "agents" | "agreement" | "history";
 
 const VIEWS: readonly string[] = ["overview", "price", "agents", "agreement", "history"] satisfies View[];
 
-/** "#risk" opens the agents and there the Risk agent. Anything unknown opens the overview. */
+/** "#risk" opens the agents and there the Risk agent, "#debate" the part with the debate. Anything unknown opens the overview. */
 export function readHash(hash: string): { view: View; agent: AnalystId } {
   const name = hash.slice(1);
   const agent = ANALYSTS.find((item) => item.id === name)?.id;
-  const view = agent ? "agents" : VIEWS.includes(name) ? (name as View) : "overview";
+  const view = agent ? "agents" : name === "debate" ? "agreement" : VIEWS.includes(name) ? (name as View) : "overview";
   return { view, agent: agent ?? ANALYSTS[0].id };
 }
 

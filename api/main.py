@@ -265,6 +265,7 @@ def find_history(memory, text):
 
 def make_live():
     """The real agents. Imported here, because loading them takes seconds and the replay does not need them."""
+    from agents.debate import run_debate
     from agents.llm import get_llm
     from agents.manager_agent import build_report
     from analysis.signals import describe_signals, find_signals
@@ -279,7 +280,10 @@ def make_live():
         stock = find_stock(text)
         return stock["ticker"], stock["name"]
 
-    return Jobs(build, "live", ReportLimits(), remember=Memory().save), find
+    def argue(report, on_facts, on_done):
+        return run_debate(report, get_llm, on_facts, on_done)
+
+    return Jobs(build, "live", ReportLimits(), remember=Memory().save, argue=argue), find
 
 
 def make_replay(replay):
@@ -290,7 +294,8 @@ def make_replay(replay):
             raise HTTPException(404, f"replay mode has no saved report for this. It has: {', '.join(replay.tickers())}")
         return ticker, report["company"]
 
-    return Jobs(replay.build, "replay"), find
+    return Jobs(replay.build, "replay", argue=replay.argue,
+                can_argue=lambda about: replay.has_debate(about.ticker)), find
 
 
 def choose_mode(text):
@@ -383,6 +388,22 @@ def create_app(origins, jobs, find, memory=None):
     def start_report(request: ReportRequest, user: Annotated[str, Depends(find_user)]) -> StartedReport:
         """Start a report in the background. Listen to its messages with the returned id."""
         job, reused = jobs.start(*find(request.ticker), user)
+        return StartedReport(id=job.id, ticker=job.ticker, company=job.company, mode=jobs.mode,
+                             started_at=job.started_at, reused=reused)
+
+    @app.post("/api/reports/{report_id}/debate", status_code=202)
+    def start_debate(report_id: str, user: Annotated[str, Depends(find_user)]) -> StartedReport:
+        """Let a Bull and a Bear argue about a finished report. Listen to it like to a report, with the new id."""
+        about = jobs.get(report_id)
+        if about is None or about.kind != "report":
+            raise HTTPException(404, "this report does not exist any more, start a new one")
+        if not about.finished:
+            raise HTTPException(409, "the report is still being written, wait until it is finished")
+        if about.read_report() is None:
+            raise HTTPException(409, "this report failed, so there is nothing to argue about")
+        if not jobs.can_argue(about):
+            raise HTTPException(404, "replay mode has no saved debate for this stock")
+        job, reused = jobs.start_debate(about, user)
         return StartedReport(id=job.id, ticker=job.ticker, company=job.company, mode=jobs.mode,
                              started_at=job.started_at, reused=reused)
 
