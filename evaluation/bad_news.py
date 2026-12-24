@@ -21,6 +21,7 @@ from agents.budget import Budget
 from agents.llm import get_llm
 from agents.sentiment_agent import NAME, run_sentiment_agent
 from analysis.sentiment import MODEL, get_sentiment
+from evaluation.patience import until_answered
 from evaluation.stamp import FOLDER, make_stamp, save
 from tools.result import make_ok
 
@@ -59,7 +60,7 @@ def run_case(case, size, budget):
     news = make_ok({"headlines": make_headlines(case, size)}, "made-up headlines")
     sentiment = get_sentiment(news, case["company"].split()[0].upper(), case["company"])
     scored = next(item for item in sentiment["data"]["headlines"] if item["title"] == case["bad_headline"])
-    answer = run_sentiment_agent(case["company"], sentiment, budget.llm(NAME))
+    answer, again = until_answered(lambda: run_sentiment_agent(case["company"], sentiment, budget.llm(NAME)))
     found_in = [part for part, text in (answer["output"] or {}).items() if is_kept(case, text)]
     return {
         **{name: case[name] for name in ("split", "kind", "company", "bad_headline")},
@@ -68,6 +69,7 @@ def run_case(case, size, budget):
         # None: the agent gave no answer, so it says nothing about leaving out bad news.
         "kept": bool(found_in) if answer["ok"] else None,
         "found_in": found_in,
+        "asked_again": again,
         "error": answer["error"],
         "answer": answer["output"],
     }

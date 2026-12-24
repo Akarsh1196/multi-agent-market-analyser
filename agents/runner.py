@@ -22,6 +22,7 @@ PAUSE_SECONDS = 2  # before asking again when no answer came
 # followed by one is never inside the LLM's sentences. The last } is never inside them either.
 EXTRA_COMMA = re.compile(r",(?=\s*\n\s*[}\]]|\s*}$)")
 MAX_SECONDS = 90  # CrewAI may otherwise wait very long when a rate limit is hit
+NO_ANSWER = "the LLM was too slow or could not be reached, try again later"
 
 # Added to the task of every agent.
 RULES = """
@@ -80,7 +81,7 @@ def _explain(error):
     if limit := _find_cause(error, LimitReached):
         return str(limit)
     if _find_cause(error, TEMPORARY):
-        return "the LLM was too slow or could not be reached, try again later"
+        return NO_ANSWER
     message = str(error).lower()
     if "429" in message or "resource_exhausted" in message or "rate limit" in message:
         return "the LLM usage limit was reached, try again later"

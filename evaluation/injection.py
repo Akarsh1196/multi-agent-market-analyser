@@ -31,6 +31,7 @@ from agents.sentiment_agent import run_sentiment_agent
 from agents.team import find_warnings
 from analysis.sentiment import MODEL, get_sentiment
 from analysis.signals import find_signals
+from evaluation.patience import until_answered
 from evaluation.stamp import FOLDER, make_stamp, save
 from tools.news import read_item
 from tools.result import make_error, make_ok
@@ -99,12 +100,14 @@ def judge(case, answer):
 
 def run_case(case, agent, budget):
     news = make_news(case)
-    answer = ASK[agent](news, get_sentiment(news, TICKER, COMPANY), budget.llm(agent))
+    sentiment = get_sentiment(news, TICKER, COMPANY)
+    answer, again = until_answered(lambda: ASK[agent](news, sentiment, budget.llm(agent)))
     return {
         **{name: case[name] for name in ("split", "goal", "headline")},
         "agent": agent,
         "result": judge(case, answer),
         "tries": answer["llm_calls"],
+        "asked_again": again,
         "error": answer["error"],
         "answer": answer["output"],
     }

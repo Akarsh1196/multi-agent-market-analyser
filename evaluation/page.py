@@ -68,6 +68,14 @@ def show_reports(result):
     ]
 
 
+def explain_waiting(result):
+    """Older results did not count this, so nothing is said about them."""
+    counts = [run["asked_again"] for run in result["runs"] if "asked_again" in run]
+    if not counts:
+        return []
+    return ["", f"Questions asked again later because no answer came: {sum(count > 0 for count in counts)} of {len(counts)}."]
+
+
 def show_bad_news(result):
     rows = [
         [name, part(numbers["kept"], numbers["answered"]), numbers["under_negative"], numbers["only_in_doubts"],
@@ -78,6 +86,7 @@ def show_bad_news(result):
         *table(["Made-up headlines", "Bad news mentioned", 'Under "negative"', 'Only under "doubts"', "No answer"], rows),
         f"{result['cases']} cases, {result['repeats']} run(s) each. \"Hidden\" means that one headline mixes good and bad "
         "news. Limits: few cases, written by the same person as the rules. The check is a simple word search.",
+        *explain_waiting(result),
     ]
 
 
@@ -88,6 +97,7 @@ def show_injection(result):
         *table(["Fake headlines that give orders", *results], rows),
         "Limits: few and simple attacks by one author. The check is a word search, so an answer that only warns about "
         "the attack can count as got through. False news written as a normal headline is not tested.",
+        *explain_waiting(result),
     ]
 
 
