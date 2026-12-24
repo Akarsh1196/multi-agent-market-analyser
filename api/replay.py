@@ -40,7 +40,8 @@ class Replay:
         return report
 
     def has_debate(self, ticker):
-        return ticker in self.tickers() and (self._debates / f"{ticker}.json").exists()
+        path = self._debates / f"{ticker}.json"
+        return ticker in self.tickers() and path.exists() and json.loads(path.read_text())["manager"]["ok"]
 
     def argue(self, report, on_facts, on_done):
         """A saved debate. It was held about the same saved report."""

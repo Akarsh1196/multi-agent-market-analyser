@@ -28,16 +28,17 @@ MAX_HEADLINES = 8
 # Lines that say nothing for or against a company. P/E and price-to-book need a comparison, and we have none.
 LEFT_OUT = ("Last closing price", "Period", "Latest company report", "P/E", "Price-to-book", "Beta", "Correlation",
             "Headlines skipped", "Average score", "Support", "Resistance", "Important")
+BANK_LEFT_OUT = ("Total debt", "Total cash", "Cash compared with debt")  # borrowing is the normal business of a bank
 # An advocate wants to talk about the future, but the facts are only about the past.
 FORECAST = re.compile(
     r"\b(?:will|would|could|might|may|(?:is|are) (?:likely|set|poised|going) to)\s+(?:\w+\s+)?"
-    r"(?:rise|fall|grow|drop|climb|decline|increase|decrease|improve|worsen|recover|rebound|continue|double|crash)\b",
+    r"(?:rise|fall|grow|drop|climb|decline|increase|decrease|improve|worsen|recover|rebound|continue|double|crash|limit|hurt|harm)\b",
     re.IGNORECASE)
 
 # "Steady growth" is wrong after a slowdown or a year without a rise. "A steady decline" can be right.
 _STEADY, _GROWTH = r"(?:consistent|steady|steadi)(?:ly)?", r"(?:growth|grow\w*|grew|ris\w+|rose|increas\w+|expan\w+)"
 STEADY_GROWTH = re.compile(
-    rf"\b(?:{_STEADY}\s+(?:\w+\s+){{0,3}}{_GROWTH}|{_GROWTH}\s+(?:\w+\s+){{0,3}}{_STEADY})\b", re.IGNORECASE)
+    rf"\b(?:{_STEADY}\s+(?:[\w-]+\s+){{0,4}}{_GROWTH}|{_GROWTH}\s+(?:\w+\s+){{0,3}}{_STEADY})\b", re.IGNORECASE)
 
 ROLES = {"bull": "Bull in a debate", "bear": "Bear in a debate"}
 GOALS = {
@@ -119,8 +120,9 @@ def list_facts(report):
     facts = []
     for area in ("technical", "fundamentals", "risk", "sentiment"):
         if data := report["data"].get(area):
+            left_out = LEFT_OUT + (BANK_LEFT_OUT if data.get("is_financial") else ())
             facts += [{"area": area, "text": line} for line in DESCRIBE[area](data).splitlines()
-                      if ": " in line and MISSING not in line and not line.startswith(LEFT_OUT)]
+                      if ": " in line and MISSING not in line and not line.startswith(left_out)]
     scored = report["data"].get("sentiment") or report["data"].get("news") or {"headlines": []}
     facts += [{"area": "headline", "text": item["title"], "date": item["date"], "url": item.get("url"),
                "publisher": item.get("publisher")} for item in scored["headlines"][:MAX_HEADLINES]]

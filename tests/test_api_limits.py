@@ -41,7 +41,7 @@ def start_and_wait(jobs, ticker, user="user"):
 
 
 def test_a_day_of_reports_fits_in_the_free_llm_limit():
-    assert limits.REPORT_COST == MAX_CALLS and limits.DEBATE_COST == debate.MAX_CALLS
+    assert limits.REPORT_REQUESTS == MAX_CALLS and limits.DEBATE_REQUESTS == debate.MAX_CALLS
     assert limits.REQUESTS_PER_DAY <= 500
 
 

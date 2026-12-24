@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 REPORTS_PER_HOUR = 5  # new reports for one user
 DEBATES_PER_HOUR = 5  # and new debates
-REPORT_COST, DEBATE_COST = 12, 6  # LLM requests at most
+REPORT_REQUESTS, DEBATE_REQUESTS = 12, 6  # LLM requests at most
 REQUESTS_PER_DAY = 480  # for all users together: 40 reports, or 30 reports and 20 debates. Gemini's free limit is 500
 REQUESTS_PER_MINUTE = 60  # any request of one user, because a ticker check or a chart asks Yahoo
 REUSE_SECONDS = 30 * 60  # the same stock again: show the report that is already there
@@ -78,7 +78,7 @@ class ReportLimits:
 
     def __init__(self, clock=time.monotonic, today=lambda: datetime.now(GEMINI_ZONE)):
         self._users = {"report": Window(REPORTS_PER_HOUR, 3600, clock), "debate": Window(DEBATES_PER_HOUR, 3600, clock)}
-        self._costs = {"report": REPORT_COST, "debate": DEBATE_COST}
+        self._costs = {"report": REPORT_REQUESTS, "debate": DEBATE_REQUESTS}
         self._today = today
         self._day = None
         self._used = 0  # LLM requests, counted as if each report and debate needed all of its tries

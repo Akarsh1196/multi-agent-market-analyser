@@ -157,11 +157,17 @@ def test_bad_verdicts_are_rejected(answer, problem):
 
 
 @pytest.mark.parametrize("text, is_steady", [
-    ("It shows consistent revenue growth.", True), ("Profit rose steadily.", True), ("A steady expansion of the business.", True),
+    ("It shows consistent revenue growth.", True), ("Profit rose steadily.", True), ("a consistent 3-year net profit growth", True), ("A steady expansion of the business.", True),
     ("Revenue showed a consistent decline.", False), ("The cash position is steady.", False), ("Growth was slower.", False),
 ])
 def test_only_steady_growth_is_a_problem(text, is_steady):
     assert bool(debate.STEADY_GROWTH.search(text)) is is_steady
+
+
+def test_the_debt_of_a_bank_is_not_a_fact_for_a_side():
+    for sector, is_there in (("Industrials", True), ("Financial Services", False)):
+        texts = [fact["text"] for fact in debate.list_facts(make_report(get_analysis(make_fundamentals(sector=sector, total_debt=9e9, total_cash=1e9))))]
+        assert any(text.startswith(("Total debt", "Total cash", "Cash compared")) for text in texts) is is_there
 
 
 def test_the_agents_are_told_about_a_loss_only_if_there_is_one():
