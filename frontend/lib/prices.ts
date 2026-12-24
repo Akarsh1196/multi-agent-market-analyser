@@ -36,6 +36,6 @@ export function joinDays(prices: PriceHistory): DayValues[] {
 }
 
 /** The last trading day of each month, the newest first. */
-export function monthEnds(days: DayValues[]): DayValues[] {
+export function monthEnds<T extends { date: string }>(days: T[]): T[] {
   return days.filter((day, index) => day.date.slice(0, 7) !== days[index + 1]?.date.slice(0, 7)).reverse();
 }
