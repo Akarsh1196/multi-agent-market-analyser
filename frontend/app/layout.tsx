@@ -7,6 +7,7 @@ import { Logo } from "@/components/logo";
 import { Scene } from "@/components/scene";
 import { SkipLink } from "@/components/skip-link";
 import { ThemeToggle } from "@/components/theme";
+import { WakeNotice } from "@/components/wake-notice";
 import { IS_DEMO } from "@/lib/demo";
 import "./globals.css";
 
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <ThemeToggle />
           </div>
         </header>
+        {IS_DEMO && <WakeNotice />}
         <main id="content" tabIndex={-1} className="mx-auto mt-3 w-full max-w-345 grow pb-32 outline-none window:pb-0">
           {children}
         </main>

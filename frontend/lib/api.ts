@@ -1,6 +1,12 @@
+import { IS_DEMO } from "./demo";
+import { watchRequest } from "./server-wait";
+
 /** Talks to our own API (the api/ folder). The browser calls it directly, because the limits count per visitor. */
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 const TIMEOUT_MS = 20_000;
+// The free server of the demo sleeps after 15 minutes without visitors and needs about a minute to wake up.
+const WAKE_MS = 100_000;
+const PAUSE_MS = 2_000;
 
 export type Stock = {
   ticker: string;
@@ -111,13 +117,30 @@ export type StartedReport = {
 /** status 0 means that there was no answer at all. */
 export type Answer<T> = { ok: true; data: T } | { ok: false; status: number; message: string };
 
+/** One request. In the demo it is repeated while the server wakes up. It throws when signal stops it. */
 async function ask<T>(path: string, signal: AbortSignal, options: RequestInit = {}): Promise<Answer<T>> {
+  if (!IS_DEMO) return askOnce(path, signal, options, TIMEOUT_MS);
+  const end = Date.now() + WAKE_MS;
+  const stopWatching = watchRequest();
+  try {
+    while (true) {
+      const answer = await askOnce<T>(path, signal, options, end - Date.now());
+      if (answer.ok || answer.status !== 0 || Date.now() + PAUSE_MS >= end) return answer;
+      await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
+      signal.throwIfAborted();
+    }
+  } finally {
+    stopWatching();
+  }
+}
+
+async function askOnce<T>(path: string, signal: AbortSignal, options: RequestInit, timeout: number): Promise<Answer<T>> {
   let response: Response;
   let body: unknown;
   try {
     response = await fetch(API_URL + path, {
       ...options,
-      signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(timeout)]),
     });
     body = await response.json();
   } catch (error) {
@@ -127,6 +150,11 @@ async function ask<T>(path: string, signal: AbortSignal, options: RequestInit = 
   if (response.ok) return { ok: true, data: body as T };
   const detail = (body as { detail?: unknown } | null)?.detail;
   return { ok: false, status: response.status, message: typeof detail === "string" ? detail : "Something went wrong." };
+}
+
+/** Asks for nothing. It only makes a sleeping server start. */
+export function wakeServer(signal: AbortSignal) {
+  return ask<{ status: string }>("/api/health", signal);
 }
 
 export function getStock(ticker: string, signal: AbortSignal) {
