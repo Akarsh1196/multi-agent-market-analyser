@@ -115,13 +115,14 @@ def run_manager_agent(company, data, results, warnings, signals, llm):
     return run_job(job, llm) if job else too_few_agents()
 
 
-def build_report(ticker, company, make_llm, on_done=None, on_data=None):
+def build_report(ticker, company, make_llm, on_done=None, on_data=None, collect=None):
     """The whole flow: data, five agents at the same time, then the Manager.
 
     on_data(data) is called when all data is fetched, on_done(result) after each agent.
+    collect(ticker, company) gets the data. The public demo gives its own one, for its made-up companies.
     """
     budget = Budget(make_llm)
-    data = collect_data(ticker, company)
+    data = (collect or collect_data)(ticker, company)
     if on_data:
         on_data(data)
     results = run_team(company, data, budget, on_done)

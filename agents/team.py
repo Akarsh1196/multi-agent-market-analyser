@@ -29,10 +29,14 @@ def collect_data(ticker, company):
     prices = get_prices(ticker)
     market_ticker, market_name = find_market(ticker) or (None, None)
     market = get_prices(market_ticker) if market_ticker else None
-    news = get_news(ticker, company)
+    return analyse(ticker, company, prices, market, market_name, get_fundamentals(ticker), get_news(ticker, company))
+
+
+def analyse(ticker, company, prices, market, market_name, fundamentals, news):
+    """All calculations on fetched data. The public demo uses them too, with its made-up companies."""
     return {
         "technical": get_technical(prices),
-        "fundamentals": get_analysis(get_fundamentals(ticker)),
+        "fundamentals": get_analysis(fundamentals),
         "risk": get_risk(prices, market, market_name),
         "news": news,
         "sentiment": get_sentiment(news, ticker, company),
