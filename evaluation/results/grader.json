@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-26T08:06:06+00:00",
+  "commit": "010086f",
+  "uncommitted_changes": false,
+  "judge": "gemini-3-flash-preview",
+  "deepeval": "4.3.7",
+  "half": "test",
+  "cases": 12,
+  "graded": 12,
+  "stopped": null,
+  "parts": 4,
+  "requests": 37,
+  "reused_answers": 0,
+  "tokens": 114991,
+  "minutes": 14.2,
+  "summary": [
+    {
+      "rule": "contradictions",
+      "not_graded": 0,
+      "wrong_caught": "3 of 6",
+      "right_flagged": "0 of 6",
+      "caught_by_kind": {
+        "contradicts": "1 of 2",
+        "invented": "0 of 2",
+        "swapped": "2 of 2"
+      },
+      "flagged_right_with_unsure_sentences": 0
+    },
+    {
+      "rule": "strict",
+      "not_graded": 0,
+      "wrong_caught": "4 of 6",
+      "right_flagged": "1 of 6",
+      "caught_by_kind": {
+        "contradicts": "1 of 2",
+        "invented": "1 of 2",
+        "swapped": "2 of 2"
+      },
+      "flagged_right_with_unsure_sentences": 0
+    }
+  ],
+  "rule": "strict",
+  "passes": false
+}

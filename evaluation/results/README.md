@@ -169,4 +169,14 @@ Limits: only big companies from two markets. One of the missing companies went b
 
 ## Can an LLM find wrong summaries?
 
-Not run yet.
+2026-12-26, commit `010086f`, gemini-3-flash-preview
+
+| Check | Result |
+| --- | --- |
+| Wrong summaries caught | 4 of 6 (contradicts 1 of 2, invented 1 of 2, swapped 2 of 2) |
+| Right summaries flagged by mistake | 1 of 6 |
+| Of these, with a sentence the person was unsure about | 0 |
+| Good enough for us: at most one missed and one flagged | no |
+| LLM requests and tokens | 37 and 114,991 |
+
+Made by `make grader-test`, not by `make eval`, because the judge's free limit is 20 requests a day. Limits: only 12 summaries of 6 companies, so a single text changes the result a lot. In each pair, one text was changed by hand. A person checked every sentence of the other one. Measured once, with a rule chosen on 12 other summaries.
