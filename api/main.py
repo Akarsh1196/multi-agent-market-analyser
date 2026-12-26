@@ -337,8 +337,11 @@ def choose_mode(text):
     return make_live() if mode == "live" else make_replay(Replay())
 
 
-def create_app(origins, jobs, find, memory=None, source=YAHOO):
-    """find(text) checks what the user typed and returns (ticker, company), or raises an HTTP error."""
+def create_app(origins, jobs, find, memory=None, source=YAHOO, ip_header=None):
+    """find(text) checks what the user typed and returns (ticker, company), or raises an HTTP error.
+
+    ip_header: where the host's proxy writes the visitor's address. Only for a proxy that always sets it itself.
+    """
     memory = memory or Memory()
 
     @asynccontextmanager
@@ -362,7 +365,8 @@ def create_app(origins, jobs, find, memory=None, source=YAHOO):
         return JSONResponse({"detail": str(error)}, error.status, {"Retry-After": str(error.seconds)})
 
     def count(request, window):
-        user = name_user(request.client.host if request.client else None)
+        written = request.headers.get(ip_header) if ip_header else None
+        user = name_user(written or (request.client.host if request.client else None))
         if seconds := window.seconds_to_wait(user):
             raise TooMany(f"too many requests, try again in {describe_wait(seconds)}", seconds)
         window.add(user)
@@ -374,8 +378,8 @@ def create_app(origins, jobs, find, memory=None, source=YAHOO):
     async def find_user(request: Request) -> str:
         """Counts every request. The address comes from the connection: a header could be made up by the visitor.
 
-        Run uvicorn with --no-proxy-headers. Behind a host's proxy, all visitors then look like one user, so there
-        it must trust exactly that proxy instead (--forwarded-allow-ips), and never "*".
+        Run uvicorn with --no-proxy-headers. Behind a host's proxy all visitors would then look like one user, so
+        there CLIENT_IP_HEADER names the header in which exactly that proxy writes the address (see render.yaml).
         """
         return count(request, speed)
 
@@ -465,4 +469,5 @@ def create_app(origins, jobs, find, memory=None, source=YAHOO):
 
 
 load_dotenv()
-app = create_app(read_origins(os.getenv("FRONTEND_ORIGIN")), *choose_mode(os.getenv("API_MODE")))
+app = create_app(read_origins(os.getenv("FRONTEND_ORIGIN")), *choose_mode(os.getenv("API_MODE")),
+                 ip_header=os.getenv("CLIENT_IP_HEADER"))
