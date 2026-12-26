@@ -28,8 +28,12 @@ def test_the_demo_uses_the_same_versions_as_the_app():
 
 def test_render_starts_the_demo_without_a_key_and_for_free():
     assert (SERVICE["plan"], SETTINGS["API_MODE"], SERVICE["healthCheckPath"]) == ("free", "demo", "/api/health")
-    assert set(SETTINGS) == {"PYTHON_VERSION", "API_MODE", "CLIENT_IP_HEADER"}  # no key, because this file is in git
+    assert set(SETTINGS) == {"PYTHON_VERSION", "API_MODE", "CLIENT_IP_HEADER", "FRONTEND_ORIGIN"}  # no key, because this file is in git
     assert "--no-proxy-headers" in SERVICE["startCommand"]
+
+
+def test_only_our_website_may_use_the_demo():
+    assert main.read_origins(SETTINGS["FRONTEND_ORIGIN"]) == ["https://multi-agent-market-analyser.vercel.app"]
 
 
 def make_client(ip_header):
