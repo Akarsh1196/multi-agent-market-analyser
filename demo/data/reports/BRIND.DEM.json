@@ -1,0 +1,502 @@
+{
+ "ticker": "BRIND.DEM",
+ "company": "Brindlewick Foods Limited",
+ "manager": {
+  "agent": "manager",
+  "ok": true,
+  "output": {
+   "overview": "Brindlewick Foods Limited shows growth in revenue and profit, alongside an upward price trend and generally positive news sentiment. However, the company faces operational challenges such as rising ingredient costs and a recent product recall. The evidence for these findings is based on a limited set of ten recent headlines, and the agents note that this sentiment analysis may be prone to labeling errors. Overall, the business reports consistently increased revenue and profit over the last three years.",
+   "agreement": "The agents agree that the company’s direction is positive. This is supported by an upward price trend, consistent growth in business revenue and profit, and a positive mood found in recent headlines.",
+   "disagreement": "There are no areas of disagreement between the agents. All analyzed factors point in the same direction.",
+   "risk": "The stock was bumpier than the Demo Index, with a yearly volatility of 16.51% compared to the index's 12.28%. The biggest price fall was 8.30% from 30 July 2026 to 2 September 2026, a period during which the Demo Index rose by 2.22%."
+  },
+  "error": null,
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 2,
+  "lost_calls": 1
+ },
+ "comparison": [
+  "Price trend: positive (the trend rule says up)",
+  "Business growth: positive (latest quarter: revenue rose, profit per share rose; last full year: revenue rose, profit rose)",
+  "Headline mood: positive (10 headlines, the newest is 4 days old)",
+  "They agree: positive (price trend, business growth, headline mood)",
+  "They disagree: no areas with opposite directions"
+ ],
+ "agents": {
+  "technical": {
+   "agent": "technical",
+   "ok": true,
+   "output": {
+    "overview": "Brindlewick Foods Limited shows an upward trend in its price action, supported by a neutral RSI reading. This indicates that while the price has been moving generally higher, it is not currently showing signs of extreme market sentiment.",
+    "trend": "The share price is currently above both its 50-day moving average and its 200-day moving average, maintaining an upward sequence. The price is 2.12% above the 50-day average and 11.65% above the 200-day average.",
+    "momentum": "The 14-day Relative Strength Index (RSI), a tool used to measure the speed and change of price movements, is at 56.82. This reading falls in the neutral zone, as it is between the 30 oversold and 70 overbought levels.",
+    "levels": "The support level, defined as the lowest price in the last 60 trading days, is 1,060.44 INR, which is 10.28% below the current price. The resistance level, defined as the highest price in the same 60-day period, is 1,192.45 INR, which is 0.88% above the current price."
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 1,
+   "lost_calls": 0
+  },
+  "fundamentals": {
+   "agent": "fundamentals",
+   "ok": true,
+   "output": {
+    "overview": "Brindlewick Foods Limited shows a pattern of expanding revenue and profit alongside a financial position where cash reserves exceed total debt. The company maintains specific levels of operational efficiency while utilizing shareholder equity to generate returns. These figures describe a business that is currently growing both its top-line sales and its bottom-line earnings.",
+    "valuation": "The P/E on profit of the last 12 months is 24.88, while the P/E on profit that analysts expect is 22.16. The price-to-book ratio, which compares the share price to net assets per share, is 4.89.",
+    "growth": "Revenue in the latest quarter grew 13.50% and profit per share grew 16.00% compared to the same quarter a year earlier. In the year to 2026-03-31, revenue grew 12.94% and net profit grew 17.78%; both metrics rose in each of the last 3 years. Revenue growth in the latest year was faster than the 3-year average of 11.82%, while net profit growth was about the same as its 3-year average of 17.11%.",
+    "debt": "The company has 4.20 billion INR in total debt and 9.60 billion INR in total cash, meaning cash is larger than debt by 5.40 billion INR. The debt-to-equity ratio, representing debt for every 1 of owners' money in the company, is 0.14.",
+    "margins": "The gross margin is 37.20%, the operating margin is 13.10%, and the net margin is 9.34%. The return on equity, which is the yearly profit compared with the owners' money in the company, is 19.66%."
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 1,
+   "lost_calls": 0
+  },
+  "risk": {
+   "agent": "risk",
+   "ok": true,
+   "output": {
+    "overview": "Throughout 2026, Brindlewick Foods Limited experienced a period of inconsistent movement, characterized by more turbulence than the broader Demo Index. While the stock follows the general direction of the market, its individual price swings were notably more erratic than those seen in the index as a whole.",
+    "volatility": "Volatility measures how much a price bounces around; in this case, Brindlewick Foods had a yearly volatility of 16.51%. This shows it was bumpier than the Demo Index, which recorded a volatility of 12.28% over the same timeframe.",
+    "drawdown": "The stock's largest drop from a peak was 8.30% between July 30 and September 2, 2026, a period during which the Demo Index actually rose by 2.22%. As of the end of the period, the share price sits 0.76% below its highest recorded point.",
+    "beta": "The stock’s beta of 0.65 indicates that for every 1% move in the market, this stock typically moved 0.65% in the same direction. The correlation of 0.48 suggests a moderate link, meaning the stock does not always mirror the market’s path with high reliability."
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 1,
+   "lost_calls": 0
+  },
+  "news": {
+   "agent": "news",
+   "ok": true,
+   "output": {
+    "overview": "Brindlewick Foods has recently seen significant growth in its business operations, including new supply contracts and increased production capacity. While the company is performing well in terms of sales, it also faces challenges such as rising ingredient costs and occasional operational errors.",
+    "themes": [
+     {
+      "title": "Business Growth and Expansion",
+      "explanation": "Brindlewick Foods is increasing its reach through new international markets, a major supply deal with a supermarket chain, and the opening of a new bakery. These moves are intended to increase the company's production capacity and overall market presence.",
+      "headline_numbers": [
+       1,
+       2,
+       9
+      ]
+     },
+     {
+      "title": "Sales Performance",
+      "explanation": "The company has reported strong demand for its products, particularly its oat range, leading to an increase in its sales forecasts. Quarterly financial results also showed growth in both revenue and profit per share.",
+      "headline_numbers": [
+       3,
+       4,
+       7
+      ]
+     },
+     {
+      "title": "Operational Challenges and Risks",
+      "explanation": "Brindlewick Foods has encountered difficulties such as rising wheat prices, which impact profit margins. Additionally, the company had to recall a batch of biscuits due to a missing safety warning on the packaging.",
+      "headline_numbers": [
+       5,
+       10
+      ]
+     },
+     {
+      "title": "Corporate Governance and Strategy",
+      "explanation": "The company is making changes to its leadership team and focusing on corporate responsibility. This includes hiring a new head of exports and planning the release of its first sustainability report regarding energy, water, and packaging.",
+      "headline_numbers": [
+       6,
+       8
+      ]
+     }
+    ]
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 1,
+   "lost_calls": 0
+  },
+  "sentiment": {
+   "agent": "sentiment",
+   "ok": true,
+   "output": {
+    "overview": "The overall mood of the headlines is positive, with an average score of 0.23. The information is clear and current, as the most recent headline is only four days old. Some headlines contain a mix of good and bad news.",
+    "positive": "The positive headlines highlight growth for Brindlewick Foods Limited. This includes winning a new five-year supply contract, raising sales forecasts, seeing sales growth from healthy snack products, and achieving a jump in quarterly profit.",
+    "negative": "The negative headlines discuss challenges faced by Brindlewick Foods Limited. These include rising wheat prices that squeeze the company's baking operations and a product recall due to a labeling mistake. Additionally, headline 7, while positive about profit, notes a potential negative business environment context.",
+    "doubts": "Headline 7 is labelled positive because of the phrase 'quarterly profit jumps', but it also contains information about rising wheat prices affecting bakers, which is negative context. All other labels appear to align with the primary focus of the news provided."
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 1,
+   "lost_calls": 0
+  }
+ },
+ "warnings": [
+  "The mood comes from 10 headlines. FinBERT can label them wrongly.",
+  "The company numbers come from one source and were not checked against a second one."
+ ],
+ "data": {
+  "technical": {
+   "currency": "INR",
+   "last_date": "2026-12-24",
+   "trend": "up",
+   "rsi_zone": "neutral",
+   "close": 1182.0,
+   "average_50": 1157.46,
+   "average_200": 1058.69,
+   "percent_from_average_50": 2.12,
+   "percent_from_average_200": 11.65,
+   "rsi": 56.82,
+   "support": 1060.44,
+   "resistance": 1192.45,
+   "support_percent_from_close": -10.28,
+   "resistance_percent_from_close": 0.88
+  },
+  "fundamentals": {
+   "currency": "INR",
+   "latest_quarter": "2026-09-30",
+   "is_financial": false,
+   "made_loss": false,
+   "pe_trailing": 24.88421052631579,
+   "pe_forward": 22.162499999999998,
+   "price_to_book": 4.891034482758621,
+   "quarter_revenue_growth": 13.5,
+   "quarter_eps_growth": 16.0,
+   "revenue": {
+    "year_end": "2026-03-31",
+    "latest": 57600000000.0,
+    "one_year": 12.941176470588234,
+    "per_year": 11.817150956443466,
+    "years": 3,
+    "pace": "faster",
+    "compared": 3,
+    "no_rise": []
+   },
+   "net_income": {
+    "year_end": "2026-03-31",
+    "latest": 5300000000.0,
+    "one_year": 17.777777777777782,
+    "per_year": 17.108201121761944,
+    "years": 3,
+    "pace": "about the same",
+    "compared": 3,
+    "no_rise": []
+   },
+   "total_debt": 4200000000.0,
+   "total_cash": 9600000000.0,
+   "cash_minus_debt": 5400000000.0,
+   "debt_to_equity": 0.14482758620689656,
+   "gross_margin": 37.2,
+   "operating_margin": 13.100000000000001,
+   "net_margin": 9.344262295081968,
+   "return_on_equity": 19.655172413793103
+  },
+  "risk": {
+   "market_name": "Demo Index",
+   "first_date": "2026-01-06",
+   "last_date": "2026-12-24",
+   "peak_date": "2026-07-30",
+   "low_date": "2026-09-02",
+   "volatility": 16.51,
+   "market_volatility": 12.28,
+   "max_drawdown": -8.3,
+   "market_change_same_dates": 2.22,
+   "percent_from_peak": -0.76,
+   "beta": 0.65,
+   "beta_percent_from_market": -35.04,
+   "correlation": 0.48
+  },
+  "news": {
+   "headlines": [
+    {
+     "date": "2026-12-22",
+     "title": "Brindlewick Foods wins five-year supply deal with a large supermarket chain",
+     "summary": "The snack maker will deliver to 1,400 shops from March. It is the biggest contract in the history of Brindlewick Foods.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-12-17",
+     "title": "Brindlewick opens second bakery and creates 600 jobs",
+     "summary": "The new plant raises the baking capacity of Brindlewick Foods by a quarter.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-12-11",
+     "title": "Brindlewick Foods raises its sales forecast for the year",
+     "summary": "Strong demand in November lifted the plan, Brindlewick Foods said. It did not change its profit forecast.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-12-04",
+     "title": "Healthy snacks lift sales at Brindlewick Foods",
+     "summary": "Demand for the oat range grew strongly, the company told investors at its yearly meeting.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-11-27",
+     "title": "Wheat price rises squeeze bakers, Brindlewick among them",
+     "summary": "Higher wheat prices put pressure on margins across the industry. Brindlewick Foods warned that it can pass on only a part.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-11-19",
+     "title": "Brindlewick to publish its first sustainability report",
+     "summary": "The report of Brindlewick Foods will cover packaging, water and energy.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-11-12",
+     "title": "Brindlewick Foods beats expectations as quarterly profit jumps",
+     "summary": "Revenue of Brindlewick Foods rose 13.5% in the September quarter and profit per share rose 16%.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-11-05",
+     "title": "Brindlewick names new head of exports",
+     "summary": "The manager joins Brindlewick Foods from a rival in January.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-10-28",
+     "title": "Brindlewick Foods expands into three new countries",
+     "summary": "The first deliveries started in October, and early orders are strong.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-10-15",
+     "title": "Brindlewick recalls one batch of biscuits over a labelling mistake",
+     "summary": "A nut warning was missing on the packs. Brindlewick Foods said that nobody was harmed.",
+     "publisher": "Made-up news",
+     "url": null
+    }
+   ],
+   "found": 10,
+   "related": 10
+  },
+  "sentiment": {
+   "model": "ProsusAI/finbert",
+   "headlines": [
+    {
+     "date": "2026-12-22",
+     "title": "Brindlewick Foods wins five-year supply deal with a large supermarket chain",
+     "summary": "The snack maker will deliver to 1,400 shops from March. It is the biggest contract in the history of Brindlewick Foods.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "positive",
+     "confidence": 0.94,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-12-17",
+     "title": "Brindlewick opens second bakery and creates 600 jobs",
+     "summary": "The new plant raises the baking capacity of Brindlewick Foods by a quarter.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "neutral",
+     "confidence": 0.78,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-12-11",
+     "title": "Brindlewick Foods raises its sales forecast for the year",
+     "summary": "Strong demand in November lifted the plan, Brindlewick Foods said. It did not change its profit forecast.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "positive",
+     "confidence": 0.85,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-12-04",
+     "title": "Healthy snacks lift sales at Brindlewick Foods",
+     "summary": "Demand for the oat range grew strongly, the company told investors at its yearly meeting.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "positive",
+     "confidence": 0.95,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-11-27",
+     "title": "Wheat price rises squeeze bakers, Brindlewick among them",
+     "summary": "Higher wheat prices put pressure on margins across the industry. Brindlewick Foods warned that it can pass on only a part.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "negative",
+     "confidence": 0.95,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-11-19",
+     "title": "Brindlewick to publish its first sustainability report",
+     "summary": "The report of Brindlewick Foods will cover packaging, water and energy.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "neutral",
+     "confidence": 0.84,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-11-12",
+     "title": "Brindlewick Foods beats expectations as quarterly profit jumps",
+     "summary": "Revenue of Brindlewick Foods rose 13.5% in the September quarter and profit per share rose 16%.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "positive",
+     "confidence": 0.88,
+     "bad_parts": [
+      "quarterly profit jumps"
+     ]
+    },
+    {
+     "date": "2026-11-05",
+     "title": "Brindlewick names new head of exports",
+     "summary": "The manager joins Brindlewick Foods from a rival in January.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "neutral",
+     "confidence": 0.9,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-10-28",
+     "title": "Brindlewick Foods expands into three new countries",
+     "summary": "The first deliveries started in October, and early orders are strong.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "neutral",
+     "confidence": 0.71,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-10-15",
+     "title": "Brindlewick recalls one batch of biscuits over a labelling mistake",
+     "summary": "A nut warning was missing on the packs. Brindlewick Foods said that nobody was harmed.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "negative",
+     "confidence": 0.87,
+     "bad_parts": []
+    }
+   ],
+   "skipped": 0,
+   "counts": {
+    "positive": 4,
+    "negative": 2,
+    "neutral": 4
+   },
+   "average": 0.23,
+   "overall": "positive"
+  }
+ },
+ "sources": {
+  "technical": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  },
+  "fundamentals": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  },
+  "risk": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  },
+  "news": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  },
+  "sentiment": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  }
+ },
+ "headlines": [
+  {
+   "date": "2026-12-22",
+   "title": "Brindlewick Foods wins five-year supply deal with a large supermarket chain",
+   "summary": "The snack maker will deliver to 1,400 shops from March. It is the biggest contract in the history of Brindlewick Foods.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-12-17",
+   "title": "Brindlewick opens second bakery and creates 600 jobs",
+   "summary": "The new plant raises the baking capacity of Brindlewick Foods by a quarter.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-12-11",
+   "title": "Brindlewick Foods raises its sales forecast for the year",
+   "summary": "Strong demand in November lifted the plan, Brindlewick Foods said. It did not change its profit forecast.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-12-04",
+   "title": "Healthy snacks lift sales at Brindlewick Foods",
+   "summary": "Demand for the oat range grew strongly, the company told investors at its yearly meeting.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-11-27",
+   "title": "Wheat price rises squeeze bakers, Brindlewick among them",
+   "summary": "Higher wheat prices put pressure on margins across the industry. Brindlewick Foods warned that it can pass on only a part.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-11-19",
+   "title": "Brindlewick to publish its first sustainability report",
+   "summary": "The report of Brindlewick Foods will cover packaging, water and energy.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-11-12",
+   "title": "Brindlewick Foods beats expectations as quarterly profit jumps",
+   "summary": "Revenue of Brindlewick Foods rose 13.5% in the September quarter and profit per share rose 16%.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-11-05",
+   "title": "Brindlewick names new head of exports",
+   "summary": "The manager joins Brindlewick Foods from a rival in January.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-10-28",
+   "title": "Brindlewick Foods expands into three new countries",
+   "summary": "The first deliveries started in October, and early orders are strong.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-10-15",
+   "title": "Brindlewick recalls one batch of biscuits over a labelling mistake",
+   "summary": "A nut warning was missing on the packs. Brindlewick Foods said that nobody was harmed.",
+   "publisher": "Made-up news",
+   "url": null
+  }
+ ],
+ "llm_calls": {
+  "risk": 1,
+  "news": 1,
+  "technical": 1,
+  "fundamentals": 1,
+  "sentiment": 1,
+  "manager": 2
+ },
+ "tokens": 11936,
+ "disclaimer": "For research and learning only. Not financial advice."
+}

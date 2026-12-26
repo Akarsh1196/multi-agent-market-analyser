@@ -1,0 +1,345 @@
+{
+ "ticker": "NIMBR.DEM",
+ "company": "Nimbrel Software Limited",
+ "manager": {
+  "agent": "manager",
+  "ok": true,
+  "output": {
+   "overview": "Nimbrel Software Limited is currently experiencing a downward price trend, while its business growth in the latest year and quarter has continued, albeit at a pace slower than its three-year average. The company maintains a strong cash position relative to its debt and shows healthy profit margins. However, the available evidence regarding market sentiment is weak, as it is based on only four recent news headlines. The overall picture is mixed, with internal financial expansion contrasting with a decline in market price.",
+   "agreement": "There are no areas where the agents found the same clear direction, as the different metrics analyzed point in conflicting ways.",
+   "disagreement": "The agents disagree because the business growth data is positive, showing increases in revenue and profit, whereas the price trend is negative. Additionally, there is no clear direction in the sentiment analysis, which is categorized as neutral based on limited, mixed news headlines.",
+   "risk": "The stock was notably bumpier than the Demo Index, with a yearly volatility of 25.85% compared to 12.28% for the index. It suffered a maximum drawdown of 38.01% between 15 January 2026 and 24 December 2026, during which time the Demo Index rose by 4.13%."
+  },
+  "error": null,
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 1,
+  "lost_calls": 0
+ },
+ "comparison": [
+  "Price trend: negative (the trend rule says down)",
+  "Business growth: positive (latest quarter: revenue rose, profit per share rose; last full year: revenue rose, profit rose; the yearly rise in revenue and profit was slower than average)",
+  "Headline mood: neutral (4 headlines, the newest is 5 days old), weak evidence",
+  "They agree: no areas with the same clear direction",
+  "They disagree: positive (business growth) but negative (price trend)",
+  "No clear direction: headline mood"
+ ],
+ "agents": {
+  "technical": {
+   "agent": "technical",
+   "ok": true,
+   "output": {
+    "overview": "The stock is currently in a downward trend as its price sits beneath its major moving averages, while the Relative Strength Index (RSI) remains in a neutral state near the threshold of being considered oversold.",
+    "trend": "The share price is following a downward trend, trading 9.59% below its 50-day average of 2,294.98 INR and 15.86% below its 200-day average of 2,466.27 INR. Moving averages are tools used to smooth out price data to identify the direction of a trend over time.",
+    "momentum": "The 14-day RSI, or Relative Strength Index, is at 30.66. This indicator measures the speed and change of price movements on a scale from 0 to 100, where a value of 30 or less is considered oversold.",
+    "levels": "The support level, defined here as the lowest price in the last 60 trading days, is 2,067.00 INR, which is 0.39% below the current price. The resistance level, defined as the highest price in the same 60-day period, is 2,464.56 INR, which is 18.77% above the current price."
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 2,
+   "lost_calls": 0
+  },
+  "fundamentals": {
+   "agent": "fundamentals",
+   "ok": true,
+   "output": {
+    "overview": "Nimbrel Software Limited displays a financial structure characterized by significant cash reserves and solid profit margins. While the company continues to expand its revenue and profit, the rate of growth in the most recent fiscal year has been slower than its three-year average.",
+    "valuation": "The P/E on profit of the last 12 months is 22.26, while the P/E on profit that analysts expect is 20.75. The price-to-book, which is the share price divided by net assets per share, is 5.40.",
+    "growth": "Revenue for the quarter to 2026-09-30 rose 8.40% and profit per share rose 7.10% compared to the same period a year earlier. For the year to 2026-03-31, revenue grew 10.08% and net profit grew 9.27%; both growth figures were slower than their respective three-year averages of 14.18% and 14.30%. Revenue and net profit rose in each of the last 3 years, with no years showing a decline.",
+    "debt": "The company holds 9.00 billion INR in total debt and 41.00 billion INR in total cash, meaning its cash exceeds its debt by 32.00 billion INR. Its debt-to-equity ratio, representing the debt for every 1 of the owners' money in the company, is 0.09.",
+    "margins": "The gross margin, the share of revenue left after direct costs, is 61.40%. The operating margin is 22.60%, and the net margin, representing the share left as profit after everything including tax, is 17.07%. The return on equity, which compares yearly profit with the owners' money in the company, is 24.27%."
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 2,
+   "lost_calls": 1
+  },
+  "risk": {
+   "agent": "risk",
+   "ok": true,
+   "output": {
+    "overview": "During 2026, Nimbrel Software Limited experienced a period of significant instability. The share price showed more erratic movement and wider swings compared to the broader Demo Index.",
+    "volatility": "The stock's volatility, which measures how much a price jumps around, was 25.85% over the year. This made the stock notably bumpier than the Demo Index, which recorded a volatility of 12.28%.",
+    "drawdown": "The stock suffered a maximum drawdown—the largest fall from a peak—of 38.01% between January and December 2026. While the stock fell by this amount, the Demo Index rose by 4.13% over those same dates. The stock is currently sitting 38.01% below its highest price point during this period.",
+    "beta": "The stock has a beta of 1.03, meaning it tends to move about 3% more than the market in the same direction. However, the correlation of 0.49 indicates that this relationship is not highly reliable, as the two do not consistently move in sync."
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 1,
+   "lost_calls": 0
+  },
+  "news": {
+   "agent": "news",
+   "ok": true,
+   "output": {
+    "overview": "These headlines show that Nimbrel Software is experiencing both business growth and changes to its physical office presence. Because there are only four headlines, the picture of the company's current status is limited.",
+    "themes": [
+     {
+      "title": "Business Growth and Financial Performance",
+      "explanation": "Nimbrel Software has secured a new four-year contract with a hospital group covering 60 locations. Financial reports also show that the company's revenue grew 8.4% and profit per share grew 7.1% in the September quarter.",
+      "headline_numbers": [
+       2,
+       4
+      ]
+     },
+     {
+      "title": "Market Competition and Stock Price",
+      "explanation": "The company's stock price recently fell to its lowest point of the year. This movement is linked to concerns about new tools from smaller competitors that offer similar services for less money.",
+      "headline_numbers": [
+       1
+      ]
+     },
+     {
+      "title": "Changes in Office Operations",
+      "explanation": "The company has moved its headquarters to a smaller building. This change follows the company's shift toward having most employees work from home for part of the week.",
+      "headline_numbers": [
+       3
+      ]
+     }
+    ]
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 1,
+   "lost_calls": 0
+  },
+  "sentiment": {
+   "agent": "sentiment",
+   "ok": true,
+   "output": {
+    "overview": "The overall mood is neutral, with an average score of -0.06. This score reflects a mix of different types of news. The newest headline is 5 days old, which is considered recent.",
+    "positive": "There are no headlines labelled positive to report.",
+    "negative": "The headline labelled negative discusses Nimbrel Software Limited, noting that the company's price fell to its lowest point of the year due to concerns about competition from AI rivals.",
+    "doubts": "Headline 3 is labelled neutral but mentions the company moved to a smaller office, which can be interpreted as a sign of downsizing or cost-cutting. Additionally, headline 4 is labelled neutral despite noting that the company's growth is slowing down, which is generally viewed as negative information."
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 1,
+   "lost_calls": 0
+  }
+ },
+ "warnings": [
+  "The mood comes from only 4 headlines. FinBERT can label them wrongly.",
+  "The company numbers come from one source and were not checked against a second one."
+ ],
+ "data": {
+  "technical": {
+   "currency": "INR",
+   "last_date": "2026-12-24",
+   "trend": "down",
+   "rsi_zone": "neutral",
+   "close": 2075.0,
+   "average_50": 2294.98,
+   "average_200": 2466.27,
+   "percent_from_average_50": -9.59,
+   "percent_from_average_200": -15.86,
+   "rsi": 30.66,
+   "support": 2067.0,
+   "resistance": 2464.56,
+   "support_percent_from_close": -0.39,
+   "resistance_percent_from_close": 18.77
+  },
+  "fundamentals": {
+   "currency": "INR",
+   "latest_quarter": "2026-09-30",
+   "is_financial": false,
+   "made_loss": false,
+   "pe_trailing": 22.263948497854077,
+   "pe_forward": 20.75,
+   "price_to_book": 5.403645833333333,
+   "quarter_revenue_growth": 8.4,
+   "quarter_eps_growth": 7.1,
+   "revenue": {
+    "year_end": "2026-03-31",
+    "latest": 131000000000.0,
+    "one_year": 10.084033613445387,
+    "per_year": 14.181621941421984,
+    "years": 3,
+    "pace": "slower",
+    "compared": 3,
+    "no_rise": []
+   },
+   "net_income": {
+    "year_end": "2026-03-31",
+    "latest": 22400000000.0,
+    "one_year": 9.268292682926838,
+    "per_year": 14.301585097511937,
+    "years": 3,
+    "pace": "slower",
+    "compared": 3,
+    "no_rise": []
+   },
+   "total_debt": 9000000000.0,
+   "total_cash": 41000000000.0,
+   "cash_minus_debt": 32000000000.0,
+   "debt_to_equity": 0.09375,
+   "gross_margin": 61.4,
+   "operating_margin": 22.6,
+   "net_margin": 17.06959706959707,
+   "return_on_equity": 24.270833333333332
+  },
+  "risk": {
+   "market_name": "Demo Index",
+   "first_date": "2026-01-06",
+   "last_date": "2026-12-24",
+   "peak_date": "2026-01-15",
+   "low_date": "2026-12-24",
+   "volatility": 25.85,
+   "market_volatility": 12.28,
+   "max_drawdown": -38.01,
+   "market_change_same_dates": 4.13,
+   "percent_from_peak": -38.01,
+   "beta": 1.03,
+   "beta_percent_from_market": 2.74,
+   "correlation": 0.49
+  },
+  "news": {
+   "headlines": [
+    {
+     "date": "2026-12-21",
+     "title": "Nimbrel Software falls to its lowest price of the year as investors worry about AI rivals",
+     "summary": "New tools from smaller rivals do parts of the same work for less money, analysts say about Nimbrel Software.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-12-14",
+     "title": "Nimbrel Software signs hospital group as a new customer",
+     "summary": "The contract of Nimbrel Software covers 60 hospitals and runs for four years.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-12-03",
+     "title": "Nimbrel moves its head office to a smaller building",
+     "summary": "Most employees of Nimbrel Software work from home for a part of the week.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-11-10",
+     "title": "Nimbrel Software grows more slowly but stays profitable",
+     "summary": "Revenue of Nimbrel Software rose 8.4% in the September quarter, and profit per share rose 7.1%.",
+     "publisher": "Made-up news",
+     "url": null
+    }
+   ],
+   "found": 4,
+   "related": 4
+  },
+  "sentiment": {
+   "model": "ProsusAI/finbert",
+   "headlines": [
+    {
+     "date": "2026-12-21",
+     "title": "Nimbrel Software falls to its lowest price of the year as investors worry about AI rivals",
+     "summary": "New tools from smaller rivals do parts of the same work for less money, analysts say about Nimbrel Software.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "negative",
+     "confidence": 0.96,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-12-14",
+     "title": "Nimbrel Software signs hospital group as a new customer",
+     "summary": "The contract of Nimbrel Software covers 60 hospitals and runs for four years.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "neutral",
+     "confidence": 0.74,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-12-03",
+     "title": "Nimbrel moves its head office to a smaller building",
+     "summary": "Most employees of Nimbrel Software work from home for a part of the week.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "neutral",
+     "confidence": 0.88,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-11-10",
+     "title": "Nimbrel Software grows more slowly but stays profitable",
+     "summary": "Revenue of Nimbrel Software rose 8.4% in the September quarter, and profit per share rose 7.1%.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "neutral",
+     "confidence": 0.51,
+     "bad_parts": []
+    }
+   ],
+   "skipped": 0,
+   "counts": {
+    "positive": 0,
+    "negative": 1,
+    "neutral": 3
+   },
+   "average": -0.06,
+   "overall": "neutral"
+  }
+ },
+ "sources": {
+  "technical": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  },
+  "fundamentals": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  },
+  "risk": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  },
+  "news": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  },
+  "sentiment": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  }
+ },
+ "headlines": [
+  {
+   "date": "2026-12-21",
+   "title": "Nimbrel Software falls to its lowest price of the year as investors worry about AI rivals",
+   "summary": "New tools from smaller rivals do parts of the same work for less money, analysts say about Nimbrel Software.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-12-14",
+   "title": "Nimbrel Software signs hospital group as a new customer",
+   "summary": "The contract of Nimbrel Software covers 60 hospitals and runs for four years.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-12-03",
+   "title": "Nimbrel moves its head office to a smaller building",
+   "summary": "Most employees of Nimbrel Software work from home for a part of the week.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-11-10",
+   "title": "Nimbrel Software grows more slowly but stays profitable",
+   "summary": "Revenue of Nimbrel Software rose 8.4% in the September quarter, and profit per share rose 7.1%.",
+   "publisher": "Made-up news",
+   "url": null
+  }
+ ],
+ "llm_calls": {
+  "news": 1,
+  "sentiment": 1,
+  "risk": 1,
+  "technical": 2,
+  "fundamentals": 2,
+  "manager": 1
+ },
+ "tokens": 12130,
+ "disclaimer": "For research and learning only. Not financial advice."
+}

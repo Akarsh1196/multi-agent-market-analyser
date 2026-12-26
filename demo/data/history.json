@@ -1,0 +1,212 @@
+{
+ "BRIND.DEM": {
+  "views": [
+   {
+    "trend": "positive",
+    "growth": "positive",
+    "mood": "positive",
+    "mood_is_weak": false,
+    "price": 1182.0,
+    "price_date": "2026-12-24",
+    "currency": "INR",
+    "rsi": 56.82,
+    "volatility": 16.51,
+    "pe": 24.88421052631579,
+    "mood_score": 0.23,
+    "day": "2026-12-24",
+    "changed": [
+     "headline mood"
+    ]
+   },
+   {
+    "trend": "positive",
+    "growth": "positive",
+    "mood": "mixed",
+    "mood_is_weak": true,
+    "price": 1179.02,
+    "price_date": "2026-12-11",
+    "currency": "INR",
+    "rsi": 60.02,
+    "volatility": 16.45,
+    "pe": 24.821473684210527,
+    "mood_score": 0.15,
+    "day": "2026-12-11",
+    "changed": []
+   },
+   {
+    "trend": "positive",
+    "growth": "positive",
+    "mood": "mixed",
+    "mood_is_weak": true,
+    "price": 1136.61,
+    "price_date": "2026-11-27",
+    "currency": "INR",
+    "rsi": 46.31,
+    "volatility": 16.64,
+    "pe": 23.928631578947368,
+    "mood_score": -0.09,
+    "day": "2026-11-27",
+    "changed": []
+   },
+   {
+    "trend": "positive",
+    "growth": "positive",
+    "mood": "mixed",
+    "mood_is_weak": true,
+    "price": 1158.5,
+    "price_date": "2026-11-13",
+    "currency": "INR",
+    "rsi": 62.38,
+    "volatility": 16.47,
+    "pe": 24.389473684210525,
+    "mood_score": 0.06,
+    "day": "2026-11-13",
+    "changed": []
+   }
+  ],
+  "changes": [
+   "Headline mood went from mixed to positive",
+   "The same as before: price trend, business growth"
+  ]
+ },
+ "QUORV.DEM": {
+  "views": [
+   {
+    "trend": "negative",
+    "growth": "mixed",
+    "mood": "negative",
+    "mood_is_weak": true,
+    "price": 181.0,
+    "price_date": "2026-12-24",
+    "currency": "INR",
+    "rsi": 37.73,
+    "volatility": 45.52,
+    "pe": null,
+    "mood_score": -0.4,
+    "day": "2026-12-24",
+    "changed": [
+     "headline mood"
+    ]
+   },
+   {
+    "trend": "negative",
+    "growth": "mixed",
+    "mood": "neutral",
+    "mood_is_weak": true,
+    "price": 190.14,
+    "price_date": "2026-12-11",
+    "currency": "INR",
+    "rsi": 36.57,
+    "volatility": 45.64,
+    "pe": null,
+    "mood_score": -0.17,
+    "day": "2026-12-11",
+    "changed": [
+     "headline mood"
+    ]
+   },
+   {
+    "trend": "negative",
+    "growth": "mixed",
+    "mood": "negative",
+    "mood_is_weak": true,
+    "price": 208.27,
+    "price_date": "2026-11-27",
+    "currency": "INR",
+    "rsi": 43.56,
+    "volatility": 45.01,
+    "pe": null,
+    "mood_score": -0.56,
+    "day": "2026-11-27",
+    "changed": []
+   },
+   {
+    "trend": "negative",
+    "growth": "mixed",
+    "mood": null,
+    "mood_is_weak": true,
+    "price": 218.25,
+    "price_date": "2026-11-13",
+    "currency": "INR",
+    "rsi": 51.82,
+    "volatility": 45.5,
+    "pe": null,
+    "mood_score": -0.36,
+    "day": "2026-11-13",
+    "changed": []
+   }
+  ],
+  "changes": [
+   "Headline mood went from neutral to negative",
+   "The same as before: price trend, business growth"
+  ]
+ },
+ "NIMBR.DEM": {
+  "views": [
+   {
+    "trend": "negative",
+    "growth": "positive",
+    "mood": "neutral",
+    "mood_is_weak": true,
+    "price": 2075.0,
+    "price_date": "2026-12-24",
+    "currency": "INR",
+    "rsi": 30.66,
+    "volatility": 25.85,
+    "pe": 22.263948497854077,
+    "mood_score": -0.06,
+    "day": "2026-12-24",
+    "changed": []
+   },
+   {
+    "trend": "negative",
+    "growth": "positive",
+    "mood": null,
+    "mood_is_weak": true,
+    "price": 2170.73,
+    "price_date": "2026-12-11",
+    "currency": "INR",
+    "rsi": 34.88,
+    "volatility": 25.68,
+    "pe": 23.291094420600857,
+    "mood_score": 0.23,
+    "day": "2026-12-11",
+    "changed": []
+   },
+   {
+    "trend": "negative",
+    "growth": "positive",
+    "mood": null,
+    "mood_is_weak": true,
+    "price": 2281.23,
+    "price_date": "2026-11-27",
+    "currency": "INR",
+    "rsi": 41.11,
+    "volatility": 25.52,
+    "pe": 24.476716738197425,
+    "mood_score": 0.46,
+    "day": "2026-11-27",
+    "changed": []
+   },
+   {
+    "trend": "negative",
+    "growth": "positive",
+    "mood": null,
+    "mood_is_weak": true,
+    "price": 2344.01,
+    "price_date": "2026-11-13",
+    "currency": "INR",
+    "rsi": 47.64,
+    "volatility": 26.2,
+    "pe": 25.15032188841202,
+    "mood_score": 0.46,
+    "day": "2026-11-13",
+    "changed": []
+   }
+  ],
+  "changes": [
+   "The same as before: price trend, business growth",
+   "Not enough data to compare: headline mood"
+  ]
+ }
+}
