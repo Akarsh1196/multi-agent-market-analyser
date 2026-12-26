@@ -2,7 +2,7 @@
 PYTHON = .venv/bin/python
 EVAL_PYTHON = .venv-eval/bin/python
 
-.PHONY: test api web web-setup web-check eval eval-page eval-data eval-env debate backtest-data backtest grader-cases grader-dev grader-test
+.PHONY: test api web web-setup web-check eval eval-page eval-data eval-env debate backtest-data backtest grader-cases grader-dev grader-test demo-data
 
 test:
 	$(PYTHON) -m pytest -q
@@ -10,6 +10,7 @@ test:
 # Starts the web API on this computer: http://127.0.0.1:8000/docs
 # --no-proxy-headers: otherwise a made-up X-Forwarded-For address gets around the limits per user.
 # It plays back saved reports. For real ones, which use the LLM: API_MODE=live make api
+# For the public demo with its made-up companies: API_MODE=demo make api
 api:
 	$(PYTHON) -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --timeout-graceful-shutdown 3 --no-proxy-headers
 
@@ -67,3 +68,7 @@ grader-dev:
 # Measures the grader on the other half. Only once, after its rule was chosen and committed. It also takes two days.
 grader-test:
 	$(EVAL_PYTHON) -m evaluation.grader --half test $(ARGS)
+
+# Makes the made-up companies of the public demo. The real agents write the reports, about 30 LLM requests.
+demo-data:
+	$(PYTHON) -m demo.build $(ARGS)
