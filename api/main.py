@@ -10,7 +10,8 @@ import sqlite3
 from collections.abc import AsyncIterable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
-from typing import Annotated
+from dataclasses import dataclass
+from typing import Annotated, Callable
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -29,6 +30,7 @@ from api.jobs import Job, Jobs
 from api.limits import REQUESTS_PER_MINUTE, ReportLimits, SmallBodies, TooMany, Window, describe_wait, name_user
 from api.memory import Memory
 from api.replay import Replay
+from demo import source as demo
 from tools.fundamentals import get_fundamentals
 from tools.prices import get_prices
 from tools.search import search_stocks
@@ -37,6 +39,22 @@ from tools.ticker import TICKER_PATTERN, validate_ticker
 DEFAULT_ORIGIN = "http://localhost:3000"  # the website while we build it
 LOOK_SECONDS = 0.1  # how often a listener looks for new messages
 ORIGIN_PATTERN = re.compile(r"https?://[A-Za-z0-9.-]+(:\d+)?")
+
+
+@dataclass
+class Source:
+    """Where the data comes from: Yahoo, or the files with the made-up companies of the public demo."""
+
+    validate_ticker: Callable
+    search_stocks: Callable
+    get_prices: Callable
+    get_fundamentals: Callable
+
+
+# The functions are looked up at every call, so that a test can replace them.
+YAHOO = Source(lambda text: validate_ticker(text), lambda text: search_stocks(text),
+               lambda ticker: get_prices(ticker), lambda ticker: get_fundamentals(ticker))
+DEMO = Source(demo.validate_ticker, demo.search_stocks, demo.get_prices, demo.get_fundamentals)
 
 
 class Stock(BaseModel):
@@ -182,7 +200,7 @@ class StartedReport(BaseModel):
     id: str
     ticker: str
     company: str
-    mode: str  # "live" or "replay"
+    mode: str  # "live", "replay" or "demo"
     started_at: str
     reused: bool  # True if somebody asked for the same stock in the last half hour
 
@@ -209,20 +227,20 @@ def open_answer(answer):
     raise HTTPException(status, answer["error"])
 
 
-def find_stock(text):
-    return open_answer(validate_ticker(text))
+def find_stock(text, source=YAHOO):
+    return open_answer(source.validate_ticker(text))
 
 
-def find_matches(text):
-    answer = search_stocks(text)
+def find_matches(text, source=YAHOO):
+    answer = source.search_stocks(text)
     if not answer["ok"] and answer["error"].startswith("not enough data"):  # an empty list is a normal answer here
         return {"matches": [], "is_guess": False, "source": answer["source"], "fetched_at": answer["fetched_at"]}
     return open_answer(answer)
 
 
-def find_prices(text):
-    ticker = find_stock(text)["ticker"]
-    prices = open_answer(get_prices(ticker))  # the same saved prices the agents use
+def find_prices(text, source=YAHOO):
+    ticker = find_stock(text, source)["ticker"]
+    prices = open_answer(source.get_prices(ticker))  # the same saved prices the agents use
     rows = prices["rows"]
     for row in rows:
         row.update({name: round(row[name], 4) for name in ("open", "high", "low", "close")})  # a smaller download
@@ -230,17 +248,17 @@ def find_prices(text):
             "average_200": average_line(rows, LONG_DAYS), "periods": find_periods(rows), **day_change(rows)}
 
 
-def compare_stocks(first, second):
+def compare_stocks(first, second, source=YAHOO):
     """Everything for two stocks side by side, without the LLM."""
     if first.strip().upper() == second.strip().upper():
         raise HTTPException(400, "choose two different stocks")
 
     def fetch(text, place):
         try:
-            stock = find_stock(text)
+            stock = find_stock(text, source)
         except HTTPException as error:  # the visitor must know which of the two is wrong
             raise HTTPException(error.status_code, f"the {place} stock: {error.detail}") from None
-        return stock, get_prices(stock["ticker"]), get_analysis(get_fundamentals(stock["ticker"]))
+        return stock, source.get_prices(stock["ticker"]), get_analysis(source.get_fundamentals(stock["ticker"]))
 
     with ThreadPoolExecutor(2) as pool:
         stocks, prices, analyses = zip(*pool.map(fetch, (first, second), ("first", "second")))
@@ -298,15 +316,28 @@ def make_replay(replay):
                 can_argue=lambda about: replay.has_debate(about.ticker)), find
 
 
+def make_demo():
+    """The public demo: only made-up companies, and reports that the real agents wrote about them. No LLM, no internet."""
+    replay = Replay(demo.REPORTS)
+
+    def find(text):
+        stock = find_stock(text, DEMO)
+        return stock["ticker"], stock["name"]
+
+    return Jobs(replay.build, "demo", argue=replay.argue), find, demo.SavedViews(), DEMO
+
+
 def choose_mode(text):
     """Replay is the default, so nobody uses up the free LLM requests by accident."""
     mode = text or "replay"
-    if mode not in ("live", "replay"):
-        raise ValueError("API_MODE must be live or replay")
+    if mode not in ("live", "replay", "demo"):
+        raise ValueError("API_MODE must be live, replay or demo")
+    if mode == "demo":
+        return make_demo()
     return make_live() if mode == "live" else make_replay(Replay())
 
 
-def create_app(origins, jobs, find, memory=None):
+def create_app(origins, jobs, find, memory=None, source=YAHOO):
     """find(text) checks what the user typed and returns (ticker, company), or raises an HTTP error."""
     memory = memory or Memory()
 
@@ -357,22 +388,22 @@ def create_app(origins, jobs, find, memory=None):
     @app.get("/api/search", dependencies=[Depends(count_typing)])
     def search(q: str) -> Matches:
         """Company stocks on NSE, BSE and the US exchanges for a name or a part of it, also with a typing mistake."""
-        return find_matches(q)
+        return find_matches(q, source)
 
     # A normal function, not "async": FastAPI then runs it in a thread, so a slow Yahoo does not block other users.
     @app.get("/api/stocks/{ticker}", dependencies=counted)
     def stock(ticker: str) -> Stock:
-        return find_stock(ticker)
+        return find_stock(ticker, source)
 
     @app.get("/api/stocks/{ticker}/prices", dependencies=counted)
     def prices(ticker: str) -> PriceHistory:
         """Daily prices and two moving averages for the chart."""
-        return find_prices(ticker)
+        return find_prices(ticker, source)
 
     @app.get("/api/compare", dependencies=counted)
     def comparison(first: str, second: str) -> Comparison:
         """Prices and company figures of two stocks side by side."""
-        return compare_stocks(first, second)
+        return compare_stocks(first, second, source)
 
     @app.get("/api/stocks/{ticker}/history", dependencies=counted)
     def history(ticker: str) -> History:

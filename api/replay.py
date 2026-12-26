@@ -1,6 +1,6 @@
 """Plays back reports that the real agents wrote earlier, with the same messages. No LLM and no internet.
 
-For building the website and for tests. The report says "mode": "replay" and keeps its old data times.
+For building the website, for tests and for the public demo. The report says "mode": "replay" and keeps its old data times.
 """
 
 import json
