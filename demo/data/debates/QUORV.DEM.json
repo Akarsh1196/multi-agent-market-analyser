@@ -1,0 +1,272 @@
+{
+ "ticker": "QUORV.DEM",
+ "company": "Quorvane Motors Limited",
+ "facts": [
+  {
+   "number": 1,
+   "area": "technical",
+   "text": "Trend by a simple rule (price, 50-day and 200-day average in order): down"
+  },
+  {
+   "number": 2,
+   "area": "technical",
+   "text": "50-day average: 205.69 INR. Price compared with it: 12.01% below"
+  },
+  {
+   "number": 3,
+   "area": "technical",
+   "text": "200-day average: 268.55 INR. Price compared with it: 32.60% below"
+  },
+  {
+   "number": 4,
+   "area": "technical",
+   "text": "RSI over 14 days (scale 0 to 100, 70 or more is overbought, 30 or less is oversold): 37.73, neutral"
+  },
+  {
+   "number": 5,
+   "area": "fundamentals",
+   "text": "Revenue in the latest quarter: 3.10% higher than in the same quarter a year earlier"
+  },
+  {
+   "number": 6,
+   "area": "fundamentals",
+   "text": "Revenue in the year to 2026-03-31: 35.50 billion INR. This is 7.58% higher than the year before. Over 3 years it was on average 25.41% higher than the previous year. It rose in 3 of the last 3 years. Growth in the latest year was slower than the average over 3 years"
+  },
+  {
+   "number": 7,
+   "area": "fundamentals",
+   "text": "Net profit in the year to 2026-03-31: -8.20 billion INR, which is a loss. The result was better than in the year before in 1 of the last 3 years, but not in the year to 2024-03-31 and the year to 2026-03-31"
+  },
+  {
+   "number": 8,
+   "area": "fundamentals",
+   "text": "Total debt: 48.00 billion INR"
+  },
+  {
+   "number": 9,
+   "area": "fundamentals",
+   "text": "Total cash: 11.00 billion INR"
+  },
+  {
+   "number": 10,
+   "area": "fundamentals",
+   "text": "Cash compared with debt: debt is larger by 37.00 billion INR"
+  },
+  {
+   "number": 11,
+   "area": "fundamentals",
+   "text": "Debt-to-equity, the debt for every 1 of the owners' money in the company: 3.43"
+  },
+  {
+   "number": 12,
+   "area": "fundamentals",
+   "text": "Gross margin, the share of revenue left after direct costs: 5.80%"
+  },
+  {
+   "number": 13,
+   "area": "fundamentals",
+   "text": "Operating margin, the share left after all running costs: -21.20%"
+  },
+  {
+   "number": 14,
+   "area": "fundamentals",
+   "text": "Net margin, the share left as profit after everything, including tax: -24.59%"
+  },
+  {
+   "number": 15,
+   "area": "fundamentals",
+   "text": "Return on equity, yearly profit compared with the owners' money in the company (it can be high because profit is large, or because that money is small): -63.57%"
+  },
+  {
+   "number": 16,
+   "area": "risk",
+   "text": "Volatility of the stock, as a yearly figure: 45.52%"
+  },
+  {
+   "number": 17,
+   "area": "risk",
+   "text": "Volatility of Demo Index, as a yearly figure: 12.28%"
+  },
+  {
+   "number": 18,
+   "area": "risk",
+   "text": "Overall bumpiness: the stock was more volatile than Demo Index"
+  },
+  {
+   "number": 19,
+   "area": "risk",
+   "text": "Max drawdown, the biggest fall from a peak: 69.08%, from the close on 2026-03-03 to the close on 2026-12-17"
+  },
+  {
+   "number": 20,
+   "area": "risk",
+   "text": "Demo Index on these same dates, from the close on 2026-03-03 to the close on 2026-12-17: 7.37% higher than at the start"
+  },
+  {
+   "number": 21,
+   "area": "risk",
+   "text": "Latest close compared with the highest close of the period: 67.74% below"
+  },
+  {
+   "number": 22,
+   "area": "sentiment",
+   "text": "Headlines scored: 7. The newest headline is 3 days old."
+  },
+  {
+   "number": 23,
+   "area": "sentiment",
+   "text": "Labels: 0 positive, 4 negative, 3 neutral"
+  },
+  {
+   "number": 24,
+   "area": "sentiment",
+   "text": "Overall mood by a simple rule (above 0.2 is positive, below -0.2 is negative, in between is mixed or neutral): negative"
+  },
+  {
+   "number": 25,
+   "area": "headline",
+   "text": "Quorvane Motors shares slump after delay of its new electric van",
+   "date": "2026-12-23",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 26,
+   "area": "headline",
+   "text": "Quorvane Motors cuts 900 jobs to save cash",
+   "date": "2026-12-18",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 27,
+   "area": "headline",
+   "text": "Quorvane in talks with its banks about later repayments",
+   "date": "2026-12-10",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 28,
+   "area": "headline",
+   "text": "City of Quillhaven orders 120 electric buses from Quorvane Motors",
+   "date": "2026-12-02",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 29,
+   "area": "headline",
+   "text": "Quorvane Motors recalls 8,000 cars because of a brake fault",
+   "date": "2026-11-24",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 30,
+   "area": "headline",
+   "text": "Quorvane Motors posts wider loss as sales growth stalls",
+   "date": "2026-11-13",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 31,
+   "area": "headline",
+   "text": "Quorvane shows a prototype with a longer range at a trade fair",
+   "date": "2026-11-03",
+   "url": null,
+   "publisher": "Made-up news"
+  }
+ ],
+ "bull": {
+  "agent": "bull",
+  "ok": true,
+  "output": {
+   "arguments": [
+    {
+     "claim": "Quorvane Motors continues to grow its total revenue, which increased by 7.58% in the year to 2026-03-31. This shows the company maintains demand for its vehicles, including receiving an order for 120 electric buses from the City of Quillhaven.",
+     "facts": [
+      6,
+      28
+     ]
+    },
+    {
+     "claim": "The company is actively developing new technology, as shown by a recent prototype for an electric vehicle with a longer range. This focus on product innovation is a core part of its operations.",
+     "facts": [
+      31
+     ]
+    }
+   ],
+   "weak_spot": {
+    "claim": "Quorvane Motors recorded a net loss of 8.20 billion INR in the year to 2026-03-31. This is compounded by a high debt-to-equity ratio of 3.43, indicating significant financial pressure on the business.",
+    "facts": [
+     7,
+     11
+    ]
+   }
+  },
+  "error": null,
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 1,
+  "lost_calls": 0
+ },
+ "bear": {
+  "agent": "bear",
+  "ok": true,
+  "output": {
+   "arguments": [
+    {
+     "claim": "The company faces severe financial distress with a significant loss of 8.20 billion INR for the year ending March 2026. This is compounded by a high debt-to-equity ratio of 3.43 and a net margin of -24.59%, indicating that the company is struggling to manage its obligations and operational costs.",
+     "facts": [
+      7,
+      11,
+      14
+     ]
+    },
+    {
+     "claim": "Operational challenges are mounting as seen in the recent headlines reporting a brake fault recall and a delay in the new electric van. Furthermore, the stock has shown extreme instability with a max drawdown of 69.08%, significantly underperforming compared to the Demo Index during the same timeframe.",
+     "facts": [
+      19,
+      20,
+      29
+     ]
+    }
+   ],
+   "weak_spot": {
+    "claim": "Despite the overall negative performance, the company did secure an order for 120 electric buses from the City of Quillhaven and maintained some revenue growth in the latest quarter.",
+    "facts": [
+     5,
+     28
+    ]
+   }
+  },
+  "error": null,
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 2,
+  "lost_calls": 0
+ },
+ "manager": {
+  "agent": "manager",
+  "ok": true,
+  "output": {
+   "bull_point": "The Bull correctly highlights that the company maintains demand with revenue rising 7.58% in the year to 2026-03-31 and secured a contract for 120 electric buses. However, this growth is limited by the fact that it is slower than the three-year average.",
+   "bear_point": "The Bear emphasizes that the company reported a net loss of 8.20 billion INR for the year to 2026-03-31, while facing high debt levels and operational setbacks like product recalls. Its argument is supported by significant financial data, though the firm maintains some revenue streams.",
+   "stronger": "bear",
+   "reason": "The Bear provides a more comprehensive view of the company's financial health, supported by multiple negative indicators like high debt-to-equity and poor margins. While the Bull identifies revenue growth, the Bear's focus on the bottom-line loss and operational instability is better supported by the overall data set.",
+   "unknown": "The facts do not show if the company will successfully manage its bank negotiations or if future innovations will eventually lead to a profit."
+  },
+  "error": null,
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 2,
+  "lost_calls": 0
+ },
+ "first": "bull",
+ "llm_calls": {
+  "bear": 2,
+  "bull": 1,
+  "manager": 2
+ },
+ "tokens": 12532,
+ "disclaimer": "For research and learning only. Not financial advice."
+}

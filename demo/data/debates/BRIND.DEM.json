@@ -1,0 +1,291 @@
+{
+ "ticker": "BRIND.DEM",
+ "company": "Brindlewick Foods Limited",
+ "facts": [
+  {
+   "number": 1,
+   "area": "technical",
+   "text": "Trend by a simple rule (price, 50-day and 200-day average in order): up"
+  },
+  {
+   "number": 2,
+   "area": "technical",
+   "text": "50-day average: 1,157.46 INR. Price compared with it: 2.12% above"
+  },
+  {
+   "number": 3,
+   "area": "technical",
+   "text": "200-day average: 1,058.69 INR. Price compared with it: 11.65% above"
+  },
+  {
+   "number": 4,
+   "area": "technical",
+   "text": "RSI over 14 days (scale 0 to 100, 70 or more is overbought, 30 or less is oversold): 56.82, neutral"
+  },
+  {
+   "number": 5,
+   "area": "fundamentals",
+   "text": "Revenue in the latest quarter: 13.50% higher than in the same quarter a year earlier"
+  },
+  {
+   "number": 6,
+   "area": "fundamentals",
+   "text": "Profit per share in the latest quarter: 16.00% higher than in the same quarter a year earlier"
+  },
+  {
+   "number": 7,
+   "area": "fundamentals",
+   "text": "Revenue in the year to 2026-03-31: 57.60 billion INR. This is 12.94% higher than the year before. Over 3 years it was on average 11.82% higher than the previous year. It rose in 3 of the last 3 years. Growth in the latest year was faster than the average over 3 years"
+  },
+  {
+   "number": 8,
+   "area": "fundamentals",
+   "text": "Net profit in the year to 2026-03-31: 5.30 billion INR. This is 17.78% higher than the year before. Over 3 years it was on average 17.11% higher than the previous year. It rose in 3 of the last 3 years. Growth in the latest year was about the same as the average over 3 years"
+  },
+  {
+   "number": 9,
+   "area": "fundamentals",
+   "text": "Total debt: 4.20 billion INR"
+  },
+  {
+   "number": 10,
+   "area": "fundamentals",
+   "text": "Total cash: 9.60 billion INR"
+  },
+  {
+   "number": 11,
+   "area": "fundamentals",
+   "text": "Cash compared with debt: cash is larger by 5.40 billion INR"
+  },
+  {
+   "number": 12,
+   "area": "fundamentals",
+   "text": "Debt-to-equity, the debt for every 1 of the owners' money in the company: 0.14"
+  },
+  {
+   "number": 13,
+   "area": "fundamentals",
+   "text": "Gross margin, the share of revenue left after direct costs: 37.20%"
+  },
+  {
+   "number": 14,
+   "area": "fundamentals",
+   "text": "Operating margin, the share left after all running costs: 13.10%"
+  },
+  {
+   "number": 15,
+   "area": "fundamentals",
+   "text": "Net margin, the share left as profit after everything, including tax: 9.34%"
+  },
+  {
+   "number": 16,
+   "area": "fundamentals",
+   "text": "Return on equity, yearly profit compared with the owners' money in the company (it can be high because profit is large, or because that money is small): 19.66%"
+  },
+  {
+   "number": 17,
+   "area": "risk",
+   "text": "Volatility of the stock, as a yearly figure: 16.51%"
+  },
+  {
+   "number": 18,
+   "area": "risk",
+   "text": "Volatility of Demo Index, as a yearly figure: 12.28%"
+  },
+  {
+   "number": 19,
+   "area": "risk",
+   "text": "Overall bumpiness: the stock was more volatile than Demo Index"
+  },
+  {
+   "number": 20,
+   "area": "risk",
+   "text": "Max drawdown, the biggest fall from a peak: 8.30%, from the close on 2026-07-30 to the close on 2026-09-02"
+  },
+  {
+   "number": 21,
+   "area": "risk",
+   "text": "Demo Index on these same dates, from the close on 2026-07-30 to the close on 2026-09-02: 2.22% higher than at the start"
+  },
+  {
+   "number": 22,
+   "area": "risk",
+   "text": "Latest close compared with the highest close of the period: 0.76% below"
+  },
+  {
+   "number": 23,
+   "area": "sentiment",
+   "text": "Headlines scored: 10. The newest headline is 4 days old."
+  },
+  {
+   "number": 24,
+   "area": "sentiment",
+   "text": "Labels: 4 positive, 2 negative, 4 neutral"
+  },
+  {
+   "number": 25,
+   "area": "sentiment",
+   "text": "Negative parts inside headlines with another label: 1"
+  },
+  {
+   "number": 26,
+   "area": "sentiment",
+   "text": "Overall mood by a simple rule (above 0.2 is positive, below -0.2 is negative, in between is mixed or neutral): positive"
+  },
+  {
+   "number": 27,
+   "area": "headline",
+   "text": "Brindlewick Foods wins five-year supply deal with a large supermarket chain",
+   "date": "2026-12-22",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 28,
+   "area": "headline",
+   "text": "Brindlewick opens second bakery and creates 600 jobs",
+   "date": "2026-12-17",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 29,
+   "area": "headline",
+   "text": "Brindlewick Foods raises its sales forecast for the year",
+   "date": "2026-12-11",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 30,
+   "area": "headline",
+   "text": "Healthy snacks lift sales at Brindlewick Foods",
+   "date": "2026-12-04",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 31,
+   "area": "headline",
+   "text": "Wheat price rises squeeze bakers, Brindlewick among them",
+   "date": "2026-11-27",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 32,
+   "area": "headline",
+   "text": "Brindlewick to publish its first sustainability report",
+   "date": "2026-11-19",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 33,
+   "area": "headline",
+   "text": "Brindlewick Foods beats expectations as quarterly profit jumps",
+   "date": "2026-11-12",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 34,
+   "area": "headline",
+   "text": "Brindlewick names new head of exports",
+   "date": "2026-11-05",
+   "url": null,
+   "publisher": "Made-up news"
+  }
+ ],
+ "bull": {
+  "agent": "bull",
+  "ok": true,
+  "output": {
+   "arguments": [
+    {
+     "claim": "Brindlewick Foods shows consistent financial growth. Annual revenue and net profit have risen for three straight years, with the latest profit growth of 17.78 percent outpacing the long-term average.",
+     "facts": [
+      7,
+      8
+     ]
+    },
+    {
+     "claim": "The company maintains a very strong balance sheet with significantly more cash than debt. With total cash of 9.60 billion INR against total debt of 4.20 billion INR, the debt-to-equity ratio is low at 0.14.",
+     "facts": [
+      9,
+      10,
+      12
+     ]
+    }
+   ],
+   "weak_spot": {
+    "claim": "The stock has experienced higher volatility than the Demo Index, and a headline mentions that rising wheat prices are currently creating cost pressures for the business.",
+    "facts": [
+     19,
+     31
+    ]
+   }
+  },
+  "error": null,
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 1,
+  "lost_calls": 0
+ },
+ "bear": {
+  "agent": "bear",
+  "ok": true,
+  "output": {
+   "arguments": [
+    {
+     "claim": "The company's stock is more volatile than the wider market, and it experienced a significant drop between July and September 2026. While the general market index rose during that period, this stock fell, suggesting it may be prone to sharp downward movements.",
+     "facts": [
+      19,
+      20,
+      21
+     ]
+    },
+    {
+     "claim": "A headline reports that rising wheat prices are creating a squeeze for the company. As a bakery business, this reliance on commodity inputs creates a vulnerability in their operating costs.",
+     "facts": [
+      31
+     ]
+    }
+   ],
+   "weak_spot": {
+    "claim": "The company maintains a strong cash position, holding more cash than total debt. This indicates a solid liquidity profile that helps cover its existing debt obligations.",
+    "facts": [
+     9,
+     10,
+     11
+    ]
+   }
+  },
+  "error": null,
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 1,
+  "lost_calls": 0
+ },
+ "manager": {
+  "agent": "manager",
+  "ok": true,
+  "output": {
+   "bull_point": "The Bull highlights strong, consistent financial growth and a healthy balance sheet, evidenced by rising annual revenues and a low debt-to-equity ratio of 0.14. This is limited by the fact that higher input costs, such as wheat prices, could challenge future margins.",
+   "bear_point": "The Bear notes that the stock is more volatile than the market index and experienced a drawdown while the broader market rose, signaling potential risk. This argument is tempered by the company’s solid liquidity, as its cash holdings exceed its total debt.",
+   "stronger": "bull",
+   "reason": "The Bull’s argument is supported by objective, multi-year financial performance data showing sustained growth in both revenue and profit. While the Bear identifies valid risks regarding volatility and commodity costs, these are secondary to the company's strong underlying financial health and positive growth trends.",
+   "unknown": "These facts cannot determine how effectively the company will manage rising supply costs in the long term or whether the recent stock volatility will persist."
+  },
+  "error": null,
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 1,
+  "lost_calls": 0
+ },
+ "first": "bull",
+ "llm_calls": {
+  "bull": 1,
+  "bear": 1,
+  "manager": 1
+ },
+ "tokens": 7229,
+ "disclaimer": "For research and learning only. Not financial advice."
+}

@@ -2,7 +2,7 @@
 Why things are the way they are, on one page. All results: `evaluation/results/README.md`.
 
 ## Data (terms checked 2026-12-20)
-- **Yahoo (yfinance) is the only source.** Its API is for personal use, so **review this before the public demo (Phase 8)**.
+- **Yahoo (yfinance) is the only source.** Its API is for personal use, so **the public demo shows three made-up companies**. The real agents wrote their reports once, and the demo plays them back.
 - **Not used because of their terms:** Google News RSS, Economic Times, Moneycontrol, Finnhub, Screener.in, NSE.
 - **Left out as not reliable:** price-to-book with two currencies, and quarterly growth without yearly revenue to check it.
 - **3 tries for each source,** none after a rate limit. Errors are never cached.

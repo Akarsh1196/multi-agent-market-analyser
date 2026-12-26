@@ -80,7 +80,7 @@ export function updateDebate(debate: Debate, change: Change): Debate {
     case "refused":
       return stop(debate, change.status, change.message);
     case "started":
-      return { ...debate, step: "running", isReplay: change.started.mode === "replay" };
+      return { ...debate, step: "running", isReplay: change.started.mode !== "live" };
     case "gone":
       return stop(debate, null, "The connection ended before the debate was finished.");
     case "connected":

@@ -67,13 +67,13 @@ def _sort(text, stocks):
         stock["ticker"].lower() != text, places[_squash(stock["name"])], EXCHANGES.index(stock["exchange"])))
 
 
-def _has_all_words(text, stock):
+def has_all_words(text, stock):
     """Yahoo sometimes answers with something else, such as MP Materials for "m&m"."""
     return all(_squash(word) in _squash(stock["name"]) + " " + stock["ticker"].lower() for word in text.split())
 
 
 def _looks_right(text, stocks):
-    return any(_has_all_words(text, stock) or _similarity(text, stock) == 1 for stock in stocks)
+    return any(has_all_words(text, stock) or _similarity(text, stock) == 1 for stock in stocks)
 
 
 def _find(text):
@@ -85,9 +85,19 @@ def _find(text):
     return {"matches": _sort(text, guesses + others)[:MOST], "is_guess": not _looks_right(text, found + guesses)}
 
 
+def clean_search(text):
+    """The typed text in small letters and without strange signs, or None if nothing can be searched with it."""
+    text = " ".join(re.sub(r"[^\w&.-]", " ", text.lower()).split()) if isinstance(text, str) else ""
+    return text if MIN_LETTERS <= len(text) <= MAX_LETTERS and _squash(text) else None
+
+
+def refuse_search():
+    return make_error(f"invalid search, type {MIN_LETTERS} to {MAX_LETTERS} letters of a company name", "input check")
+
+
 def search_stocks(text):
     """Up to six stocks for a name or a part of it. is_guess is True if none of them has the typed words."""
-    text = " ".join(re.sub(r"[^\w&.-]", " ", text.lower()).split()) if isinstance(text, str) else ""
-    if not MIN_LETTERS <= len(text) <= MAX_LETTERS or not _squash(text):
-        return make_error(f"invalid search, type {MIN_LETTERS} to {MAX_LETTERS} letters of a company name", "input check")
+    text = clean_search(text)
+    if text is None:
+        return refuse_search()
     return cached_fetch(f"search-{text}", CACHE_SECONDS, SOURCE, _find, text)

@@ -103,7 +103,7 @@ export type StartedReport = {
   id: string;
   ticker: string;
   company: string;
-  mode: "live" | "replay";
+  mode: "live" | "replay" | "demo";
   started_at: string;
   reused: boolean;
 };

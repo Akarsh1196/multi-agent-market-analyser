@@ -1,0 +1,257 @@
+{
+ "ticker": "NIMBR.DEM",
+ "company": "Nimbrel Software Limited",
+ "facts": [
+  {
+   "number": 1,
+   "area": "technical",
+   "text": "Trend by a simple rule (price, 50-day and 200-day average in order): down"
+  },
+  {
+   "number": 2,
+   "area": "technical",
+   "text": "50-day average: 2,294.98 INR. Price compared with it: 9.59% below"
+  },
+  {
+   "number": 3,
+   "area": "technical",
+   "text": "200-day average: 2,466.27 INR. Price compared with it: 15.86% below"
+  },
+  {
+   "number": 4,
+   "area": "technical",
+   "text": "RSI over 14 days (scale 0 to 100, 70 or more is overbought, 30 or less is oversold): 30.66, neutral"
+  },
+  {
+   "number": 5,
+   "area": "fundamentals",
+   "text": "Revenue in the latest quarter: 8.40% higher than in the same quarter a year earlier"
+  },
+  {
+   "number": 6,
+   "area": "fundamentals",
+   "text": "Profit per share in the latest quarter: 7.10% higher than in the same quarter a year earlier"
+  },
+  {
+   "number": 7,
+   "area": "fundamentals",
+   "text": "Revenue in the year to 2026-03-31: 131.00 billion INR. This is 10.08% higher than the year before. Over 3 years it was on average 14.18% higher than the previous year. It rose in 3 of the last 3 years. Growth in the latest year was slower than the average over 3 years"
+  },
+  {
+   "number": 8,
+   "area": "fundamentals",
+   "text": "Net profit in the year to 2026-03-31: 22.40 billion INR. This is 9.27% higher than the year before. Over 3 years it was on average 14.30% higher than the previous year. It rose in 3 of the last 3 years. Growth in the latest year was slower than the average over 3 years"
+  },
+  {
+   "number": 9,
+   "area": "fundamentals",
+   "text": "Total debt: 9.00 billion INR"
+  },
+  {
+   "number": 10,
+   "area": "fundamentals",
+   "text": "Total cash: 41.00 billion INR"
+  },
+  {
+   "number": 11,
+   "area": "fundamentals",
+   "text": "Cash compared with debt: cash is larger by 32.00 billion INR"
+  },
+  {
+   "number": 12,
+   "area": "fundamentals",
+   "text": "Debt-to-equity, the debt for every 1 of the owners' money in the company: 0.09"
+  },
+  {
+   "number": 13,
+   "area": "fundamentals",
+   "text": "Gross margin, the share of revenue left after direct costs: 61.40%"
+  },
+  {
+   "number": 14,
+   "area": "fundamentals",
+   "text": "Operating margin, the share left after all running costs: 22.60%"
+  },
+  {
+   "number": 15,
+   "area": "fundamentals",
+   "text": "Net margin, the share left as profit after everything, including tax: 17.07%"
+  },
+  {
+   "number": 16,
+   "area": "fundamentals",
+   "text": "Return on equity, yearly profit compared with the owners' money in the company (it can be high because profit is large, or because that money is small): 24.27%"
+  },
+  {
+   "number": 17,
+   "area": "risk",
+   "text": "Volatility of the stock, as a yearly figure: 25.85%"
+  },
+  {
+   "number": 18,
+   "area": "risk",
+   "text": "Volatility of Demo Index, as a yearly figure: 12.28%"
+  },
+  {
+   "number": 19,
+   "area": "risk",
+   "text": "Overall bumpiness: the stock was more volatile than Demo Index"
+  },
+  {
+   "number": 20,
+   "area": "risk",
+   "text": "Max drawdown, the biggest fall from a peak: 38.01%, from the close on 2026-01-15 to the close on 2026-12-24"
+  },
+  {
+   "number": 21,
+   "area": "risk",
+   "text": "Demo Index on these same dates, from the close on 2026-01-15 to the close on 2026-12-24: 4.13% higher than at the start"
+  },
+  {
+   "number": 22,
+   "area": "risk",
+   "text": "Latest close compared with the highest close of the period: 38.01% below"
+  },
+  {
+   "number": 23,
+   "area": "sentiment",
+   "text": "Headlines scored: 4. The newest headline is 5 days old."
+  },
+  {
+   "number": 24,
+   "area": "sentiment",
+   "text": "Labels: 0 positive, 1 negative, 3 neutral"
+  },
+  {
+   "number": 25,
+   "area": "sentiment",
+   "text": "Overall mood by a simple rule (above 0.2 is positive, below -0.2 is negative, in between is mixed or neutral): neutral"
+  },
+  {
+   "number": 26,
+   "area": "headline",
+   "text": "Nimbrel Software falls to its lowest price of the year as investors worry about AI rivals",
+   "date": "2026-12-21",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 27,
+   "area": "headline",
+   "text": "Nimbrel Software signs hospital group as a new customer",
+   "date": "2026-12-14",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 28,
+   "area": "headline",
+   "text": "Nimbrel moves its head office to a smaller building",
+   "date": "2026-12-03",
+   "url": null,
+   "publisher": "Made-up news"
+  },
+  {
+   "number": 29,
+   "area": "headline",
+   "text": "Nimbrel Software grows more slowly but stays profitable",
+   "date": "2026-11-10",
+   "url": null,
+   "publisher": "Made-up news"
+  }
+ ],
+ "bull": {
+  "agent": "bull",
+  "ok": true,
+  "output": {
+   "arguments": [
+    {
+     "claim": "Nimbrel Software maintains a strong balance sheet with significantly more cash than debt. This financial position provides the company with a substantial cushion, as cash exceeds total debt by 32.00 billion INR.",
+     "facts": [
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "claim": "The company continues to generate profit, showing a return on equity of 24.27 percent. Additionally, it maintains healthy margins, with a gross margin of 61.40 percent and an operating margin of 22.60 percent.",
+     "facts": [
+      13,
+      14,
+      16
+     ]
+    }
+   ],
+   "weak_spot": {
+    "claim": "The stock has experienced a significant decline, falling 38.01 percent from its peak. Furthermore, a headline says that investors are worried about competition from artificial intelligence rivals.",
+    "facts": [
+     20,
+     22,
+     26
+    ]
+   }
+  },
+  "error": null,
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 2,
+  "lost_calls": 0
+ },
+ "bear": {
+  "agent": "bear",
+  "ok": true,
+  "output": {
+   "arguments": [
+    {
+     "claim": "The company's growth is clearly slowing down. Both revenue and net profit growth for the latest year failed to match their three-year averages.",
+     "facts": [
+      7,
+      8
+     ]
+    },
+    {
+     "claim": "The stock has performed poorly compared to the broader market. It suffered a major drop of 38.01% from its peak, while the index managed to stay positive over the same period.",
+     "facts": [
+      20,
+      21,
+      22
+     ]
+    }
+   ],
+   "weak_spot": {
+    "claim": "The company maintains a strong financial position with significantly more cash than debt, as evidenced by its healthy balance sheet.",
+    "facts": [
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  "error": null,
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 1,
+  "lost_calls": 0
+ },
+ "manager": {
+  "agent": "manager",
+  "ok": true,
+  "output": {
+   "bull_point": "The Bull highlights the company's strong balance sheet, noting that cash exceeds debt by 32.00 billion INR and the debt-to-equity ratio is 0.09. However, this financial stability exists alongside a stock price that has fallen significantly from its peak.",
+   "bear_point": "The Bear points to slowing growth, as revenue and profit increases for the year were lower than their three-year averages. This is limited by the fact that the company remains profitable with a 24.27% return on equity.",
+   "stronger": "bear",
+   "reason": "The Bear's argument is supported by the clear, factual downward trend in both price and growth momentum compared to historical averages. While the Bull provides valid financial health metrics, the current negative price trend and decelerating growth rates present a more immediate narrative based on the provided data.",
+   "unknown": "The facts do not explain why growth slowed or if the market worries about AI competition will affect future profitability. We also do not know how the move to a smaller office will impact future operating costs."
+  },
+  "error": null,
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 1,
+  "lost_calls": 0
+ },
+ "first": "bear",
+ "llm_calls": {
+  "bull": 2,
+  "bear": 1,
+  "manager": 1
+ },
+ "tokens": 9104,
+ "disclaimer": "For research and learning only. Not financial advice."
+}

@@ -6,6 +6,7 @@ import { Lines } from "@/components/status";
 import { Tags } from "@/components/tags";
 import { Panel } from "@/components/ui/glassy-dashboard";
 import { getHistory, type PastView } from "@/lib/api";
+import { IS_DEMO } from "@/lib/demo";
 import { asSentence, formatDay, NO_DATA } from "@/lib/format";
 import { areasOf, pastFiguresOf } from "@/lib/history";
 import { useAnswer } from "@/lib/use-answer";
@@ -42,7 +43,11 @@ export function History({ ticker }: { ticker: string }) {
       </Panel>
       <Panel
         title="Past reports"
-        note="The last live report of each day (UTC). Prices are as they were then, not corrected for later splits."
+        note={
+          IS_DEMO
+            ? "Worked out once by the same rules, from the made-up data up to each day. No agent wrote a report then."
+            : "The last live report of each day (UTC). Prices are as they were then, not corrected for later splits."
+        }
         aside={<Tags names={["Maths", "FinBERT"]} />}
         className="sm:p-6"
       >

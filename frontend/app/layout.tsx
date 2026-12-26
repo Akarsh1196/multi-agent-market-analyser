@@ -7,6 +7,7 @@ import { Logo } from "@/components/logo";
 import { Scene } from "@/components/scene";
 import { SkipLink } from "@/components/skip-link";
 import { ThemeToggle } from "@/components/theme";
+import { IS_DEMO } from "@/lib/demo";
 import "./globals.css";
 
 // next/font copies the fonts to our own server when the site is built, so visitors never contact Google.
@@ -60,7 +61,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         {/* On the screen at all times, always under the dock. */}
         <footer className="fixed inset-x-0 bottom-0 z-20 flex justify-center bg-(--surface) pb-[env(safe-area-inset-bottom)] text-xs font-medium window:bottom-3.5 window:bg-transparent">
-          <p className="py-2 window:glass-bar window:rounded-full window:px-3.5 window:py-1">For research and learning only. Not financial advice.</p>
+          <p className="py-2 window:glass-bar window:rounded-full window:px-3.5 window:py-1">
+            {IS_DEMO ? "Made-up data, for learning only." : "For research and learning only."} Not financial advice.
+          </p>
         </footer>
       </body>
     </html>

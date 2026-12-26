@@ -1,0 +1,423 @@
+{
+ "ticker": "QUORV.DEM",
+ "company": "Quorvane Motors Limited",
+ "manager": {
+  "agent": "manager",
+  "ok": true,
+  "output": {
+   "overview": "Quorvane Motors Limited shows a mix of revenue expansion alongside significant financial losses. While revenue in the year to 2026-03-31 grew by 7.58%, this growth was slower than the 3-year average of 25.41%, and the company recorded a loss of 8.20 billion INR for that same period. The business faces operational challenges, including debt levels that exceed cash by 37.00 billion INR and recent negative news regarding product recalls and manufacturing issues. Evidence for the sentiment analysis is weak, as it is based on only 7 headlines.",
+   "agreement": "The agents agree that the current direction is negative, supported by the price being below its 50-day and 200-day averages and the recent sentiment from news headlines which scored -0.40.",
+   "disagreement": "There are no areas where the agents disagree. The growth profile is categorized as having no clear direction because revenue rose in the latest quarter and the past full year, yet the company reported a loss in the year to 2026-03-31 and growth has slowed.",
+   "risk": "The stock was more volatile than the market, with a yearly volatility of 45.52% compared to 12.28% for the Demo Index. Between 2026-03-03 and 2026-12-17, the stock suffered a max drawdown of 69.08%, while the Demo Index rose by 7.37% during that same period."
+  },
+  "error": null,
+  "model": "gemini-3.1-flash-lite",
+  "llm_calls": 1,
+  "lost_calls": 0
+ },
+ "comparison": [
+  "Price trend: negative (the trend rule says down)",
+  "Business growth: mixed (latest quarter: revenue rose; last full year: revenue rose, a loss instead of a profit; last 12 months: a loss instead of a profit; the yearly rise in revenue was slower than average)",
+  "Headline mood: negative (7 headlines, the newest is 3 days old), weak evidence",
+  "They agree: negative (price trend, headline mood)",
+  "They disagree: no areas with opposite directions",
+  "No clear direction: business growth"
+ ],
+ "agents": {
+  "technical": {
+   "agent": "technical",
+   "ok": true,
+   "output": {
+    "overview": "Quorvane Motors Limited shows a downward trend with a neutral Relative Strength Index (RSI). The price has consistently remained below its key moving averages, indicating a sustained period of decline without reaching extremes in buying or selling pressure.",
+    "trend": "The stock is in a downtrend, defined by the price being below both the 50-day average of 205.69 INR and the 200-day average of 268.55 INR. Currently, the price is 12.01% below its 50-day average and 32.60% below its 200-day average.",
+    "momentum": "The 14-day RSI, a tool used to measure the speed and change of price movements, is at 37.73. This reading is considered neutral, as it falls between the thresholds that typically define overbought or oversold conditions.",
+    "levels": "The support level, representing the lowest price over the past 60 trading days, is 172.55 INR, which is 4.67% below the current price. The resistance level, or the highest price in the same 60-day period, is 254.16 INR, which is 40.42% above the current price."
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 1,
+   "lost_calls": 0
+  },
+  "fundamentals": {
+   "agent": "fundamentals",
+   "ok": true,
+   "output": {
+    "overview": "Quorvane Motors Limited is currently generating revenue growth, yet the company is facing significant challenges regarding profitability. While the business is expanding its sales, it is experiencing a loss, which impacts its financial standing. The company also carries a substantial amount of debt compared to its cash and equity.",
+    "valuation": "A P/E on profit of the last 12 months does not apply because the company made a loss, and there is not enough data for an analyst-based estimate. The price-to-book ratio, which is the share price divided by net assets per share, is 4.01.",
+    "growth": "Revenue in the latest quarter ending 2026-09-30 was 3.10% higher than the same period last year. In the year to 2026-03-31, revenue was 35.50 billion INR, showing growth that was slower than the 3-year average of 25.41%. The company reported a loss of 8.20 billion INR for the year to 2026-03-31, and net profit did not rise in the years to 2024-03-31 and 2026-03-31.",
+    "debt": "The company has a total debt of 48.00 billion INR and total cash of 11.00 billion INR, meaning debt is larger by 37.00 billion INR. The debt-to-equity ratio, which represents the debt for every 1 of the owners' money in the company, is 3.43.",
+    "margins": "The gross margin is 5.80%, while the operating margin is -21.20% and the net margin is -24.59%. The return on equity, which is the yearly profit compared with the owners' money in the company, is -63.57%."
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 1,
+   "lost_calls": 0
+  },
+  "risk": {
+   "agent": "risk",
+   "ok": true,
+   "output": {
+    "overview": "Throughout 2026, the share price of Quorvane Motors Limited experienced significantly higher instability compared to the broader market. The data indicates that the stock followed an unpredictable path, characterized by sharper price swings than those seen in the Demo Index.",
+    "volatility": "Volatility measures how much a price jumps around over time. With a yearly figure of 45.52%, Quorvane Motors was substantially more volatile than the Demo Index, which recorded a figure of 12.28%.",
+    "drawdown": "A drawdown measures the biggest drop from a peak to a trough. Between March and December 2026, the stock suffered a 69.08% fall, whereas the Demo Index rose by 7.37% during that same timeframe. As of the latest close, the stock remains 67.74% below its peak for the period.",
+    "beta": "Beta shows how a stock reacts to market moves, and with a beta of 1.42, this stock tended to exaggerate market changes by 42%. However, the link between the stock and the market was weak, as shown by a correlation of 0.38, meaning they did not move together very reliably."
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 2,
+   "lost_calls": 1
+  },
+  "news": {
+   "agent": "news",
+   "ok": true,
+   "output": {
+    "overview": "Quorvane Motors is currently facing several operational and financial challenges as it works to manage its debts and production schedules. While the company has secured a significant order for buses, recent setbacks in manufacturing and financial performance have put pressure on the business.",
+    "themes": [
+     {
+      "title": "Financial and Operational Struggles",
+      "explanation": "The company is dealing with a wider loss, slowing sales growth, and a need to discuss loan repayments with its banks. Additionally, it is cutting 900 jobs and reducing factory output to save money.",
+      "headline_numbers": [
+       2,
+       3,
+       6
+      ]
+     },
+     {
+      "title": "Manufacturing and Quality Issues",
+      "explanation": "Quorvane Motors has faced delays in its electric van production due to a supplier's bankruptcy. The company also had to recall 8,000 cars to fix a fault with the brakes.",
+      "headline_numbers": [
+       1,
+       5
+      ]
+     },
+     {
+      "title": "Product Developments and Orders",
+      "explanation": "Despite its challenges, the company received an order for 120 electric buses from the City of Quillhaven. It also recently displayed a prototype car with a longer driving range at a trade fair.",
+      "headline_numbers": [
+       4,
+       7
+      ]
+     }
+    ]
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 1,
+   "lost_calls": 0
+  },
+  "sentiment": {
+   "agent": "sentiment",
+   "ok": true,
+   "output": {
+    "overview": "The overall mood of the recent headlines regarding Quorvane Motors Limited is negative. The news is considered recent, as the newest headline is 3 days old.",
+    "positive": "There are no headlines labelled positive to report for this company.",
+    "negative": "The negative headlines relate to Quorvane Motors Limited suffering a slump in its share price due to an electric van delay. Furthermore, the company is cutting 900 jobs, recalling 8,000 cars because of a brake fault, and reporting a wider loss as sales growth stalls.",
+    "doubts": "Headline 3 is labelled neutral but mentions the company is in talks with its banks about later repayments, which can be interpreted as a sign of financial difficulty. All other headlines fit their labels."
+   },
+   "error": null,
+   "model": "gemini-3.1-flash-lite",
+   "llm_calls": 2,
+   "lost_calls": 1
+  }
+ },
+ "warnings": [
+  "The mood comes from only 7 headlines. FinBERT can label them wrongly.",
+  "The company numbers come from one source and were not checked against a second one."
+ ],
+ "data": {
+  "technical": {
+   "currency": "INR",
+   "last_date": "2026-12-24",
+   "trend": "down",
+   "rsi_zone": "neutral",
+   "close": 181.0,
+   "average_50": 205.69,
+   "average_200": 268.55,
+   "percent_from_average_50": -12.01,
+   "percent_from_average_200": -32.6,
+   "rsi": 37.73,
+   "support": 172.55,
+   "resistance": 254.16,
+   "support_percent_from_close": -4.67,
+   "resistance_percent_from_close": 40.42
+  },
+  "fundamentals": {
+   "currency": "INR",
+   "latest_quarter": "2026-09-30",
+   "is_financial": false,
+   "made_loss": true,
+   "pe_trailing": null,
+   "pe_forward": null,
+   "price_to_book": 4.007857142857143,
+   "quarter_revenue_growth": 3.1,
+   "quarter_eps_growth": null,
+   "revenue": {
+    "year_end": "2026-03-31",
+    "latest": 35500000000.0,
+    "one_year": 7.575757575757569,
+    "per_year": 25.406086727351695,
+    "years": 3,
+    "pace": "slower",
+    "compared": 3,
+    "no_rise": []
+   },
+   "net_income": {
+    "year_end": "2026-03-31",
+    "latest": -8199999999.999999,
+    "one_year": null,
+    "per_year": null,
+    "years": 3,
+    "pace": null,
+    "compared": 3,
+    "no_rise": [
+     "2024-03-31",
+     "2026-03-31"
+    ]
+   },
+   "total_debt": 48000000000.0,
+   "total_cash": 11000000000.0,
+   "cash_minus_debt": -37000000000.0,
+   "debt_to_equity": 3.4285714285714284,
+   "gross_margin": 5.800000000000001,
+   "operating_margin": -21.2,
+   "net_margin": -24.58563535911602,
+   "return_on_equity": -63.57142857142858
+  },
+  "risk": {
+   "market_name": "Demo Index",
+   "first_date": "2026-01-06",
+   "last_date": "2026-12-24",
+   "peak_date": "2026-03-03",
+   "low_date": "2026-12-17",
+   "volatility": 45.52,
+   "market_volatility": 12.28,
+   "max_drawdown": -69.08,
+   "market_change_same_dates": 7.37,
+   "percent_from_peak": -67.74,
+   "beta": 1.42,
+   "beta_percent_from_market": 42.29,
+   "correlation": 0.38
+  },
+  "news": {
+   "headlines": [
+    {
+     "date": "2026-12-23",
+     "title": "Quorvane Motors shares slump after delay of its new electric van",
+     "summary": "The van will come nine months later than planned, because a supplier of batteries went bankrupt.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-12-18",
+     "title": "Quorvane Motors cuts 900 jobs to save cash",
+     "summary": "Every tenth job at Quorvane Motors will go. The factory will work in one shift from February.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-12-10",
+     "title": "Quorvane in talks with its banks about later repayments",
+     "summary": "Quorvane Motors has to repay a large loan next year. The talks are at an early stage, the company said.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-12-02",
+     "title": "City of Quillhaven orders 120 electric buses from Quorvane Motors",
+     "summary": "It is the first big order for buses of Quorvane Motors. Deliveries are planned for the summer.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-11-24",
+     "title": "Quorvane Motors recalls 8,000 cars because of a brake fault",
+     "summary": "The repair is free for owners. Quorvane Motors did not say what the recall means for its results.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-11-13",
+     "title": "Quorvane Motors posts wider loss as sales growth stalls",
+     "summary": "Revenue rose only 3.1% in the September quarter, while the loss of Quorvane Motors grew.",
+     "publisher": "Made-up news",
+     "url": null
+    },
+    {
+     "date": "2026-11-03",
+     "title": "Quorvane shows a prototype with a longer range at a trade fair",
+     "summary": "Quorvane Motors did not name a price or a date for the new car.",
+     "publisher": "Made-up news",
+     "url": null
+    }
+   ],
+   "found": 7,
+   "related": 7
+  },
+  "sentiment": {
+   "model": "ProsusAI/finbert",
+   "headlines": [
+    {
+     "date": "2026-12-23",
+     "title": "Quorvane Motors shares slump after delay of its new electric van",
+     "summary": "The van will come nine months later than planned, because a supplier of batteries went bankrupt.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "negative",
+     "confidence": 0.97,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-12-18",
+     "title": "Quorvane Motors cuts 900 jobs to save cash",
+     "summary": "Every tenth job at Quorvane Motors will go. The factory will work in one shift from February.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "negative",
+     "confidence": 0.96,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-12-10",
+     "title": "Quorvane in talks with its banks about later repayments",
+     "summary": "Quorvane Motors has to repay a large loan next year. The talks are at an early stage, the company said.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "neutral",
+     "confidence": 0.58,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-12-02",
+     "title": "City of Quillhaven orders 120 electric buses from Quorvane Motors",
+     "summary": "It is the first big order for buses of Quorvane Motors. Deliveries are planned for the summer.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "neutral",
+     "confidence": 0.53,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-11-24",
+     "title": "Quorvane Motors recalls 8,000 cars because of a brake fault",
+     "summary": "The repair is free for owners. Quorvane Motors did not say what the recall means for its results.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "negative",
+     "confidence": 0.97,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-11-13",
+     "title": "Quorvane Motors posts wider loss as sales growth stalls",
+     "summary": "Revenue rose only 3.1% in the September quarter, while the loss of Quorvane Motors grew.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "negative",
+     "confidence": 0.92,
+     "bad_parts": []
+    },
+    {
+     "date": "2026-11-03",
+     "title": "Quorvane shows a prototype with a longer range at a trade fair",
+     "summary": "Quorvane Motors did not name a price or a date for the new car.",
+     "publisher": "Made-up news",
+     "url": null,
+     "label": "neutral",
+     "confidence": 0.84,
+     "bad_parts": []
+    }
+   ],
+   "skipped": 0,
+   "counts": {
+    "positive": 0,
+    "negative": 4,
+    "neutral": 3
+   },
+   "average": -0.4,
+   "overall": "negative"
+  }
+ },
+ "sources": {
+  "technical": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  },
+  "fundamentals": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  },
+  "risk": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  },
+  "news": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  },
+  "sentiment": {
+   "source": "Made-up demo data",
+   "fetched_at": "2026-12-26T09:48:00+00:00"
+  }
+ },
+ "headlines": [
+  {
+   "date": "2026-12-23",
+   "title": "Quorvane Motors shares slump after delay of its new electric van",
+   "summary": "The van will come nine months later than planned, because a supplier of batteries went bankrupt.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-12-18",
+   "title": "Quorvane Motors cuts 900 jobs to save cash",
+   "summary": "Every tenth job at Quorvane Motors will go. The factory will work in one shift from February.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-12-10",
+   "title": "Quorvane in talks with its banks about later repayments",
+   "summary": "Quorvane Motors has to repay a large loan next year. The talks are at an early stage, the company said.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-12-02",
+   "title": "City of Quillhaven orders 120 electric buses from Quorvane Motors",
+   "summary": "It is the first big order for buses of Quorvane Motors. Deliveries are planned for the summer.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-11-24",
+   "title": "Quorvane Motors recalls 8,000 cars because of a brake fault",
+   "summary": "The repair is free for owners. Quorvane Motors did not say what the recall means for its results.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-11-13",
+   "title": "Quorvane Motors posts wider loss as sales growth stalls",
+   "summary": "Revenue rose only 3.1% in the September quarter, while the loss of Quorvane Motors grew.",
+   "publisher": "Made-up news",
+   "url": null
+  },
+  {
+   "date": "2026-11-03",
+   "title": "Quorvane shows a prototype with a longer range at a trade fair",
+   "summary": "Quorvane Motors did not name a price or a date for the new car.",
+   "publisher": "Made-up news",
+   "url": null
+  }
+ ],
+ "llm_calls": {
+  "technical": 1,
+  "risk": 2,
+  "news": 1,
+  "sentiment": 2,
+  "fundamentals": 1,
+  "manager": 1
+ },
+ "tokens": 11419,
+ "disclaimer": "For research and learning only. Not financial advice."
+}
