@@ -30,3 +30,5 @@ services:
         value: demo
       - key: CLIENT_IP_HEADER # Render's servers are behind Cloudflare, which writes the visitor's address here
         value: CF-Connecting-IP
+      - key: FRONTEND_ORIGIN # the only website whose pages may use this API in a browser
+        value: https://multi-agent-market-analyser.vercel.app
