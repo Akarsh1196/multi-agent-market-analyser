@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getStock, type Matches, searchStocks } from "@/lib/api";
+import { IS_DEMO, SEARCH_WORDS } from "@/lib/demo";
 import { asSentence, exchangeName } from "@/lib/format";
 import { wantReport } from "@/lib/report";
 import { bestMatch, cleanQuery, fullTicker, MAX_LETTERS, MIN_LETTERS } from "@/lib/search";
@@ -13,7 +14,9 @@ import { parseTicker, stockPath } from "@/lib/ticker";
 import { cn } from "@/lib/utils";
 
 const PAUSE_MS = 250; // it searches when the typing pauses, not for every letter
-const HELP = "Type a name like Asian Paints, or a ticker like AAPL. Enter opens the best match.";
+const HELP = IS_DEMO
+  ? "Type any name to see the three companies of this demo."
+  : `Type a name like ${SEARCH_WORDS.name}, or a ticker like ${SEARCH_WORDS.ticker}. Enter opens the best match.`;
 
 type Found = Matches & { query: string };
 type SearchBoxProps = {
@@ -96,7 +99,7 @@ export function SearchBox({ isSmall = false, label = "Company name or ticker", o
     if (isShown && active >= 0) return open(matches[active].ticker);
     const ticker = fullTicker(text);
     if (ticker) return open(ticker);
-    if (query.length < MIN_LETTERS) return complain("Type the name of a company first, like Asian Paints or Apple.");
+    if (query.length < MIN_LETTERS) return complain(`Type the name of a company first, like ${SEARCH_WORDS.name} or ${SEARCH_WORDS.other}.`);
 
     submitted.current?.abort();
     const { signal } = (submitted.current = new AbortController());
@@ -158,7 +161,7 @@ export function SearchBox({ isSmall = false, label = "Company name or ticker", o
           aria-invalid={error !== null}
           aria-describedby={`${id}-help`}
           value={text}
-          placeholder={isSmall ? "Look up another stock" : "Asian Paints"}
+          placeholder={isSmall ? "Look up another stock" : SEARCH_WORDS.name}
           maxLength={MAX_LETTERS}
           autoComplete="off"
           autoCorrect="off"

@@ -208,6 +208,7 @@ function describeProgress(report: LiveReport) {
 
 /** Is this report new? */
 function describeOrigin({ mode, reused }: StartedReport) {
+  if (mode === "demo") return "A made-up company. The real agents wrote this report earlier, and it is played again.";
   if (mode === "replay") return "This is a saved report, played again. Nothing in it was written or fetched just now.";
   if (reused) return "Somebody asked for this stock less than half an hour ago, so you see that report.";
   return "Written for this request. Every source says how old its data is.";

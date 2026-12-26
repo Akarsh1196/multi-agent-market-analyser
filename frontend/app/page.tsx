@@ -4,9 +4,7 @@ import { SearchBox } from "@/components/search-box";
 import { Tags } from "@/components/tags";
 import { Team } from "@/components/team";
 import { Stage } from "@/components/ui/glassy-dashboard";
-
-// All three have a saved report, so they also work in replay mode.
-const EXAMPLES = ["TCS.NS", "HDFCBANK.NS", "JPM"];
+import { EXAMPLES, IS_DEMO } from "@/lib/demo";
 
 /** The same labels stand next to every figure and text of a report. */
 const LABELS = [
@@ -25,8 +23,17 @@ export default function Home() {
             Five AI agents study a stock. <span className="block">A&nbsp;sixth sums it up.</span>
           </h1>
           <p className="mt-5 max-w-[54ch] text-lg text-muted-foreground">
-            You get one report on the company&apos;s news, numbers, price trend and risk. It shows where the agents agree, where
-            they don&apos;t, and how old the data is.
+            {IS_DEMO ? (
+              <>
+                <strong className="font-semibold text-foreground">The three companies of this demo are made up.</strong> The agents
+                are real: they wrote the reports earlier, and you see them played again.
+              </>
+            ) : (
+              <>
+                You get one report on the company&apos;s news, numbers, price trend and risk. It shows where the agents agree, where
+                they don&apos;t, and how old the data is.
+              </>
+            )}
           </p>
           <div className="mt-8 max-w-2xl">
             <SearchBox />
