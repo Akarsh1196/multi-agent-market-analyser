@@ -1,0 +1,32 @@
+# The public demo of the API on Render (https://render.com). It holds no secrets: the demo needs no key.
+# In the Render dashboard: New > Blueprint, then choose this repository.
+services:
+  - type: web
+    name: market-analyst-demo
+    runtime: python
+    plan: free # 512 MB. It sleeps after 15 minutes without visitors, and waking up takes about a minute
+    region: singapore # the nearest one to India
+    branch: main
+    autoDeployTrigger: commit
+    buildFilter: # the website, the notes and the evaluation change nothing here
+      paths:
+        - agents/__init__.py
+        - analysis/**
+        - api/**
+        - demo/**
+        - evaluation/*.py
+        - evaluation/stocks.json
+        - tools/**
+        - requirements-demo.txt
+        - render.yaml
+    buildCommand: pip install -r requirements-demo.txt
+    # --no-proxy-headers: X-Forwarded-For can be made up by a visitor. CLIENT_IP_HEADER below is used instead.
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT --timeout-graceful-shutdown 3 --no-proxy-headers
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.13
+      - key: API_MODE
+        value: demo
+      - key: CLIENT_IP_HEADER # Render's servers are behind Cloudflare, which writes the visitor's address here
+        value: CF-Connecting-IP

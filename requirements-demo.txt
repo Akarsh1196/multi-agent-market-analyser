@@ -1,0 +1,8 @@
+# Only what the public demo needs (API_MODE=demo): no LLM, no agents and no FinBERT, so it fits on a small free server.
+# The versions must be the same as in requirements.txt. A test compares them.
+yfinance==1.9.0                  # loaded with the tools, but the demo never asks Yahoo
+pandas==3.1.2                    # tables and maths
+fastapi==0.168.4                 # the web API
+uvicorn==0.58.0                  # the server that runs it
+pydantic==2.14.4                 # checks what goes in and out
+python-dotenv==1.2.4             # reads settings

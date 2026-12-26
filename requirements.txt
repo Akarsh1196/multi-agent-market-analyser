@@ -11,3 +11,4 @@ python-dotenv==1.2.4             # reads keys from .env
 torch==2.16.0                    # runs FinBERT on this computer
 transformers==5.27.1             # loads FinBERT
 pytest==9.2.0                    # runs the tests
+pyyaml==6.0.5                    # the tests read render.yaml
