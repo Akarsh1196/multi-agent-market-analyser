@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,6 +10,7 @@ from api.replay import Replay
 from demo import build, source
 from demo.companies import COMPANIES, LAST_DAY, SOURCE, make_all_prices, make_fundamentals, make_news
 from evaluation.reports import check_report
+from tools import news
 from tools.news import is_relevant
 from tools.ticker import TICKER_PATTERN
 
@@ -69,8 +71,17 @@ def test_a_company_with_a_loss_has_no_pe():
 
 
 @pytest.mark.parametrize("ticker", TICKERS)
-def test_the_saved_reports_belong_to_this_data_and_pass_our_checks(ticker):
+def test_the_saved_reports_belong_to_this_data_and_pass_our_checks(monkeypatch, ticker):
     report = json.loads((source.REPORTS / f"{ticker}.json").read_text())
+
+    class ReportDay(datetime):
+        """The texts say how old the news was when they were written, not how old it is today."""
+
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromisoformat(report["sources"]["news"]["fetched_at"])
+
+    monkeypatch.setattr(news, "datetime", ReportDay)
     fresh = json.loads(json.dumps(build.collect(ticker, COMPANIES[ticker]["name"])["technical"]["data"]))
     assert report["data"]["technical"] == fresh
     assert {item["source"] for item in report["sources"].values()} == {SOURCE}
