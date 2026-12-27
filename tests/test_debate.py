@@ -99,7 +99,7 @@ def test_facts_leave_out_missing_data_and_ratios_without_a_comparison():
 
 BAD = [
     (make_side(say("The net margin was 26.00%.", MARGIN), say("A plant opened.", PLANT)), "figure 26"),
-    (make_side(say("The net margin was 25.00%.", PLANT), say("It was bumpy.", FALL)), "figure 25"),  # true, but another fact
+    (make_side(say("The net margin was 25.00%.", PLANT), say("It was bumpy.", FALL)), f"25 is in fact {MARGIN},"),  # true, but another fact
     (make_side(say("A strong company.", 99), say("A plant opened.", PLANT)), "does not exist"),
     (make_side(say("A strong company.", 0), say("A plant opened.", PLANT)), "does not exist"),
     (make_side(say("A good margin.", MARGIN), say("The same margin again.", MARGIN)), "same facts"),
@@ -110,6 +110,7 @@ BAD = [
     (make_side(say("Growth is likely to continue.", MARGIN), say("A plant opened.", PLANT)), "only about the past"),
     (make_side(say("Its assets are large.", MARGIN), say("A plant opened.", PLANT)), "total assets"),
     (make_side(say("Only one argument.", MARGIN)), "wrong answer structure"),
+    (make_side(say("Too many facts.", *range(1, 7)), say("A plant opened.", PLANT)), "wrong answer structure"),
 ]
 
 
@@ -154,6 +155,41 @@ def test_nobody_may_call_uneven_growth_steady(side, years):
 def test_bad_verdicts_are_rejected(answer, problem):
     result, _, _ = debate_with(manager=[answer] * 2)
     assert problem in result["manager"]["error"] and result["bull"]["ok"] and result["bear"]["ok"]
+
+
+@pytest.mark.parametrize("claim, problem", [
+    ("Revenue growth was steady.", None), ("Sales grew steadily. Profit fell.", None), ("It has almost no debt.", None),
+    ("Profit growth was steady.", "growth of profit"), ("Growth was steady.", "growth of profit"),
+    ("Revenue and profit showed steady growth.", "growth of profit"), ("Profit fell. Growth was steady.", "growth of profit"),
+    ("It has no debt.", "no debt"),
+    ("Profit growth has not been steady.", None), ("Profit shows a lack of steady growth.", None),
+    ("Profit did not show steady growth.", None), ("Profit fell, but it shows consistent revenue growth.", None),
+    ("Profit shows not only steady growth.", "growth of profit"), ("Profit did not fall and showed steady growth.", "growth of profit"),
+    ("Profit growth was steady, not weak.", "growth of profit"),
+])
+def test_steady_growth_is_compared_with_the_right_figure(claim, problem):
+    """Here revenue rose faster every year, but profit fell in the last one."""
+    years = make_years(100e9, 110e9, 125e9)
+    for year, profit in zip(years, (10e9, 12e9, 9e9)):
+        year["net_income"] = profit
+    report = make_report(get_analysis(make_fundamentals(years, total_debt=1e9, total_cash=9e9)))
+    revenue, plant, swings = (number_of(text, list_facts(report)) for text in ("Revenue in the year", "opens a plant", "Volatility of the stock"))
+    answer = make_side(say(claim, revenue), say("A plant opened.", plant), weak=say("It was bumpy.", swings))
+    error = debate_with(report, bull=[answer] * 2)[0]["bull"]["error"]
+    assert problem in error if problem else error is None
+
+
+def test_the_second_try_is_told_which_fact_is_missing():
+    wrong = make_side(say("The net margin was 25.00%.", PLANT), say("It was bumpy.", FALL))
+    result, llm, _ = debate_with(bull=[wrong, make_side()])
+    assert result["bull"]["ok"]
+    assert f"the figure 25 is in fact {MARGIN}," in [text for name, text in llm.prompts if name == "bull"][1]
+
+
+@pytest.mark.parametrize("name", ["bull", "bear", "manager"])
+def test_the_agents_know_the_rules_that_are_checked(name):
+    prompt = debate_with()[1].prompt(name)
+    assert all(words in prompt for words in ("total assets or liabilities", "steady or consistent", "has no debt"))
 
 
 @pytest.mark.parametrize("text, is_steady", [

@@ -31,7 +31,7 @@ Why things are the way they are, on one page. All results: `evaluation/results/R
 - **We tested an LLM grader for wrong summaries,** because our code misses all 6 in the final half. It is DeepEval's faithfulness check with our fact lines and a stronger model. A person checked the final labels and corrected 2.
 - **Its rule was chosen on the practice half:** an unsupported sentence also counts as wrong. It caught 6 of 6 wrong texts there, but only 4 of 6 in the final half (bar: 5), and flagged 1 of 6 right ones in both. The app does not use it.
 - **A backtest asked if our price rules helped in 2011 to 2025.** The questions and 53 companies (index members of 2010) were fixed before the run. A month counts as one observation. After "up", the next month was not better than usual: -0.28 points, likely -0.73 to +0.18. Big swings came back in 74% of the cases, by chance 34%.
-- **Bull vs Bear:** each argument names its facts, and Python checks its figures there. With swapped sides the Manager's answer stayed the same in 8 of 9, as often as when asked again. 1 of 15 attacks worked: the Bull repeated a false headline.
+- **Bull vs Bear:** each argument names its facts, and Python checks its figures there. With swapped sides the Manager's answer stayed the same in 7 of 7. 1 of 15 attacks worked: the Bull repeated a false headline. The first checks stopped 8 of 23 debates, mostly for right answers. Now: 1 of 23.
 
 ## Website and API
 - **The browser calls our API directly,** because the limits count per visitor: 5 new reports and 5 debates an hour, and for everyone at most 480 of the 500 free requests a day. A restart sets them back.

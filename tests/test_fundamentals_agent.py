@@ -129,7 +129,7 @@ def test_a_small_debt_does_not_look_like_zero():
 
 @pytest.mark.parametrize("words, debt, ok", [
     ("It has zero debt.", 8e8, False), ("The company is debt-free.", 8e8, False), ("It has zero debt.", 0, True),
-    ("There is no debt-to-equity ratio here.", 8e8, True), ("It has very little debt.", 8e8, True),
+    ("There is no debt-to-equity ratio here.", 8e8, True), ("It has very little debt.", 8e8, True), ("It has almost no debt.", 8e8, True), ("It is virtually debt-free.", 8e8, True),
 ])
 def test_no_debt_is_only_accepted_if_true(words, debt, ok):
     analysis = get_analysis(make_fundamentals(total_debt=debt))

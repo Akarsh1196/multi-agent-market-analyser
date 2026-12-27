@@ -14,7 +14,7 @@ You type a stock. Five agents (News, Fundamentals, Technical, Sentiment, Risk) s
 
 - **The live demo shows three made-up companies,** because Yahoo's data may not be redistributed. The real agents wrote those reports once, and the demo plays them back. No LLM runs there.
 - **The video shows the same app on my computer** with a real company and live agents, recorded on 27 December 2026 at real speed. Yahoo's figures, the charts, the headlines and the texts that repeat them are blurred.
-- **It is the fourth take.** All six agents finished each time, but in the first three takes our checks rejected one side of the Bull vs Bear debate.
+- **It is the fourth take.** All six agents finished each time, but in the first three takes our checks rejected one side of the Bull vs Bear debate. Most of these rejections were false alarms, and I have fixed the checks since (see below).
 - **The free server sleeps without visitors,** so the first page can take about a minute.
 
 ## How it works
@@ -75,6 +75,8 @@ All numbers come from saved test runs, with dates and commits in the [full resul
 
 ### What did not work
 
+- **My own checks rejected right answers in the debate.** I repeated 23 debates on 6 stocks: the checks had stopped 8 of them, mostly for true figures whose source was not named. After the fix it was 1 of 23, and 0 of 12 on 6 other stocks. The checks still noticed 1,323 of 1,344 planted wrong figures.
+- **The free LLM is sometimes too slow.** In the last test of 10 debates, 2 did not finish for this reason.
 - **The price rules did not predict anything I can prove.** In a look back at 53 companies from 2011 to 2025, the month after an "up" trend was 0.28 points worse than usual, and the likely range (-0.73 to +0.18) includes zero. Stocks with big swings did often have big swings again: 74%, by chance 34%.
 - **An LLM as a grader for wrong summaries missed its bar.** It caught 4 of 6, and I had set at least 5 before the test. The app does not use it.
 - **FinBERT's mood score is only a hint,** as the table shows.
@@ -128,7 +130,7 @@ Put the key into `.env`, then start `API_MODE=live make api` and `make web`. Yah
 
 | Command | What it does |
 | --- | --- |
-| `make test` | 693 Python tests, no LLM |
+| `make test` | 716 Python tests, no LLM |
 | `make web-check` | Types, lint and 60 website tests |
 | `make eval` | All evaluations except the LLM grader, then the results page. About 30 minutes and 200 of the 500 free LLM requests a day. First run `make eval-data` and `make backtest-data` |
 | `make backtest` | The look back at the price rules, no LLM. Also needs `make backtest-data` |

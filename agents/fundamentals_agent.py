@@ -12,8 +12,9 @@ GOAL = "Explain the numbers of a company's business to someone who is new to inv
 
 SAME_PRICE = ". Both figures use the same share price"
 LOSS = re.compile(r"\b(loss|losses|lost)\b", re.IGNORECASE)
+# "Almost no debt" is true for a small debt, so it is not a problem.
 NO_DEBT = re.compile(
-    r"\b(?:(?:zero|no|without|without any) (?:total |outstanding )?debt(?!-| data| figure)|debt[- ]free|free of debt)\b",
+    r"(?<!almost )(?<!nearly )(?<!virtually )(?<!practically )(?<!next to )\b(?:(?:zero|no|without|without any) (?:total |outstanding )?debt(?!-| data| figure)|debt[- ]free|free of debt)\b",
     re.IGNORECASE)
 # We never give these totals, so any sentence about them is invented. "Net assets" is part of price-to-book.
 TOTALS = re.compile(
