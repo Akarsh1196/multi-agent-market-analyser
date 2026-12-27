@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PRACTICE = {"TCS.NS", "AAPL", "HDFCBANK.NS", "TSM"}
 # Kept aside for the run of 2026-12-20. We read those reports and fixed the agents, so they are not unseen any more.
 SEEN = {"MARUTI.NS", "SUNPHARMA.BO", "AXISBANK.NS", "IDEA.NS", "VGUARD.NS", "CAT", "JPM", "SONY", "RIVN", "WDFC"}
-MEDIA = (".jpg", ".mp4")  # not text: short symbols turn up in their bytes by chance. Look at these files instead
+MEDIA = (".gif", ".mp4")  # not text: short symbols turn up in their bytes by chance. Look at these files instead
 ALLOWED = ("evaluation/stocks.json", "evaluation/results/")  # the list itself, and results made from it
 
 
