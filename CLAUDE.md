@@ -73,7 +73,7 @@ All numbers are calculated in Python. The LLM never does maths. Be honest in the
 - [x] Phase 5: FastAPI backend with streaming
 - [x] Phase 6: Next.js frontend (foundation, dashboard, polish)
 - [x] Phase 7: Stretch ideas
-- [ ] Phase 8: Deploy frontend and backend, README with diagram, results and live links at the top
+- [x] Phase 8: Deploy frontend and backend, README with diagram, results and live links at the top
 
 # GIT WORKFLOW (mandatory)
 - Never commit directly to main. One branch per feature or agent: feat/, fix/, docs/, test/, chore/ prefixes. Decide sensible names, for example feat/data-tools, feat/news-agent, feat/fundamentals-agent, feat/sentiment-agent, feat/manager-crewai, feat/guardrails, feat/evaluation, feat/api-fastapi, feat/frontend-dashboard, feat/stretch-debate.
