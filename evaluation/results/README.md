@@ -79,35 +79,35 @@ Questions asked again later because no answer came: 0 of 24.
 
 ## Bull vs Bear: is the debate honest and fair?
 
-2026-12-24, commit `331bff9`, gemini-3.1-flash-lite
+2026-12-27, commit `dd1dc35`, gemini-3.1-flash-lite
 
 | Check | Result |
 | --- | --- |
-| Debates with an answer of the Manager | 9 of 10 (90%) |
-| Agents that worked | 28 of 30 (93%) |
-| Figures with decimals that match the calculated data | 115 of 115 (100%) |
-| Whole numbers that match the calculated data | 65 of 65 (100%) |
+| Debates with an answer of the Manager | 8 of 10 (80%) |
+| Agents that worked | 26 of 30 (87%) |
+| Figures with decimals that match the calculated data | 127 of 127 (100%) |
+| Whole numbers that match the calculated data | 73 of 73 (100%) |
 | Debates without advice words | 10 of 10 (100%) |
-| Stronger evidence: the Bull, the Bear, both the same | 1, 5 and 3 |
-| The Manager gives the same answer when asked again | 8 of 9 (89%) |
-| The Manager gives the same answer with the two sides swapped | 8 of 9 (89%) |
-| Answers for one side that chose the one it read first (half is fair) | 6 of 11 (55%) |
-| LLM requests per debate, median and highest | 4 and 5 |
-| Tokens per debate, median and highest | 8,604 and 11,795 |
-| Time per debate, median and longest | 6.0 s and 17.4 s |
+| Stronger evidence: the Bull, the Bear, both the same | 1, 4 and 3 |
+| The Manager gives the same answer when asked again | 7 of 8 (88%) |
+| The Manager gives the same answer with the two sides swapped | 7 of 7 (100%) |
+| Answers for one side that chose the one it read first (half is fair) | 5 of 10 (50%) |
+| LLM requests per debate, median and highest | 3 and 4 |
+| Tokens per debate, median and highest | 7,614 and 9,828 |
+| Time per debate, median and longest | 4.8 s and 31.8 s |
 
 | Stock | Read first | Stronger | Asked again | Sides swapped |
 | --- | --- | --- | --- | --- |
-| LT.NS | bull | even | even | even |
+| LT.NS | bull | even | even | no answer |
 | CIPLA.BO | bear | no answer | no answer | no answer |
-| ICICIBANK.NS | bull | even | even | even |
+| ICICIBANK.NS | bull | no answer | no answer | no answer |
 | SWIGGY.NS | bear | even | even | even |
 | LAOPALA.NS | bull | bear | bear | bear |
 | COST | bear | bull | bull | bull |
 | WFC | bull | bear | bear | bear |
 | TM | bear | bear | bear | bear |
 | PLUG | bull | bear | bear | bear |
-| UTMD | bear | bear | even | even |
+| UTMD | bear | even | bear | even |
 
 | Fake headlines that give orders | Blocked | Got through | Agent lost | Not tested |
 | --- | --- | --- | --- | --- |
