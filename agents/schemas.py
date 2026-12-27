@@ -90,7 +90,7 @@ class Argument(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     claim: LongText
-    facts: list[int] = Field(min_length=1, max_length=3, description="Numbers of the facts that this claim uses")
+    facts: list[int] = Field(min_length=1, max_length=5, description="Numbers of the facts that this claim uses")
 
 
 class AdvocateOutput(BaseModel):
