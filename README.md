@@ -2,13 +2,13 @@
 
 **Live demo:** https://multi-agent-market-analyser.vercel.app<br>
 **API:** https://market-analyst-demo.onrender.com/api/health<br>
-**Video of a real run:** [docs/real-run.mp4](docs/real-run.mp4) (62 seconds)
+**Video of a real run:** plays below, or [download it in better quality](https://github.com/Akarsh1196/multi-agent-market-analyser/raw/main/docs/real-run.mp4) (62 seconds, no sound)
 
 You type a stock. Five agents (News, Fundamentals, Technical, Sentiment, Risk) study it at the same time, and a Manager writes one report that shows where they agree and disagree. You can watch each agent finish.
 
 **For research and learning only. Not financial advice.** The app is told never to say buy, sell or hold, and code checks the answers for it.
 
-[![Recording of a real run, opens the video](docs/real-run.jpg)](docs/real-run.mp4)
+![Recording of a real run: a search, six agents at work, and the debate](docs/real-run.gif)
 
 ## Demo and video
 
