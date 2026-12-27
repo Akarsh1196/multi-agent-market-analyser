@@ -40,10 +40,13 @@ FORECAST = re.compile(
 _STEADY, _GROWTH = r"(?:consistent|steady|steadi)(?:ly)?", r"(?:growth|grow\w*|grew|ris\w+|rose|increas\w+|expan\w+)"
 STEADY_GROWTH = re.compile(
     rf"\b(?:{_STEADY}\s+(?:[\w-]+\s+){{0,4}}{_GROWTH}|{_GROWTH}\s+(?:\w+\s+){{0,3}}{_STEADY})\b", re.IGNORECASE)
+# "Growth has not been steady" and "a lack of steady growth" are right, but "not only steady growth" is a claim.
+NOT_STEADY = re.compile(r"(?:\bnot(?! only\b| just\b)|\bnever|\black of|\bwithout|n['\u2019]t)(?:\s+\w+){0,2}\s*$", re.IGNORECASE)
+LAST_WORD = re.compile(r"[\w-]+$")
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 # Revenue can grow steadily while profit does not, so a sentence is only compared with what it talks about.
 ABOUT = {"revenue": re.compile(r"\b(?:revenues?|sales|top[- ]line)\b", re.IGNORECASE),
-         "net_income": re.compile(r"\b(?:profits?|profitability|earnings|income|bottom[- ]line)\b", re.IGNORECASE)}
+         "net_income": re.compile(r"\b(?:profits?|earnings|income|bottom[- ]line)\b", re.IGNORECASE)}
 
 LABELS = {"revenue": "revenue", "net_income": "profit"}
 ROLES = {"bull": "Bull in a debate", "bear": "Bear in a debate"}
@@ -164,6 +167,10 @@ def check_words(output):
         raise RuleBroken("it said what will or could happen. The facts are only about the past")
 
 
+def _find_names(text):
+    return [name for name, words in ABOUT.items() if words.search(text)]
+
+
 def check_honesty(output, data):
     """The same rules as in the report, for things that an advocate likes to leave out."""
     if not data:
@@ -171,13 +178,14 @@ def check_honesty(output, data):
     fundamentals_agent.check_loss(output, data)
     fundamentals_agent.check_debt(output, data)
     for sentence in SENTENCE_END.split(all_text(output.model_dump())):
-        if not STEADY_GROWTH.search(sentence):
-            continue
-        # A sentence that names neither could mean both.
-        for name in [name for name, words in ABOUT.items() if words.search(sentence)] or ABOUT:
-            if data[name]["no_rise"] or data[name]["pace"] == "slower":
-                raise RuleBroken(f"do not call growth of {LABELS[name]} consistent or steady: "
-                                 "it was slower in the latest year, or a year had no rise")
+        for claim in STEADY_GROWTH.finditer(sentence):
+            if NOT_STEADY.search(sentence[:claim.start()]) or NOT_STEADY.search(LAST_WORD.sub("", claim[0])):
+                continue
+            # The words of the claim itself count first, then the sentence. If it names neither, it could mean both.
+            for name in _find_names(claim[0]) or _find_names(sentence) or ABOUT:
+                if data[name]["no_rise"] or data[name]["pace"] == "slower":
+                    raise RuleBroken(f"do not call growth of {LABELS[name]} consistent or steady: "
+                                     "it was slower in the latest year, or a year had no rise")
 
 
 def check_named(argument, texts, company):

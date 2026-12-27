@@ -162,6 +162,10 @@ def test_bad_verdicts_are_rejected(answer, problem):
     ("Profit growth was steady.", "growth of profit"), ("Growth was steady.", "growth of profit"),
     ("Revenue and profit showed steady growth.", "growth of profit"), ("Profit fell. Growth was steady.", "growth of profit"),
     ("It has no debt.", "no debt"),
+    ("Profit growth has not been steady.", None), ("Profit shows a lack of steady growth.", None),
+    ("Profit did not show steady growth.", None), ("Profit fell, but it shows consistent revenue growth.", None),
+    ("Profit shows not only steady growth.", "growth of profit"), ("Profit did not fall and showed steady growth.", "growth of profit"),
+    ("Profit growth was steady, not weak.", "growth of profit"),
 ])
 def test_steady_growth_is_compared_with_the_right_figure(claim, problem):
     """Here revenue rose faster every year, but profit fell in the last one."""
